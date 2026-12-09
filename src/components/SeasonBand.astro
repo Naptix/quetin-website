@@ -1,0 +1,37 @@
+---
+import { PICKUP_DAYS } from '../data/shop';
+import { SEASON } from '../data/season';
+
+const visible = new Date() <= SEASON.showUntil;
+---
+
+{visible && (
+  <section class="band" aria-labelledby="feest" data-until={SEASON.showUntil.toISOString()} data-order-until={SEASON.orderUntil.toISOString()}>
+    <div class="container inner">
+      <h2 id="feest">Feestbestelling {SEASON.title.toLowerCase()}</h2>
+      <p data-open-text>Bestel online tot {PICKUP_DAYS['24/12'].deadlineLabel} voor kerst en tot {PICKUP_DAYS['31/12'].deadlineLabel} voor nieuwjaar. Afhalen en betalen in de winkel.</p>
+      <a class="btn" href="/feestdagen/">Naar de feestkaart</a>
+    </div>
+  </section>
+)}
+
+<script>
+  const band = document.querySelector<HTMLElement>('.band[data-until]');
+  if (band && new Date() > new Date(band.dataset.until!)) band.hidden = true;
+  else if (band && new Date() > new Date(band.dataset.orderUntil!)) {
+    const text = band.querySelector('[data-open-text]');
+    if (text) text.textContent = 'Online bestellen is gesloten. Bel de winkel voor een late bestelling, of bekijk hoe u alles opwarmt.';
+  }
+</script>
+
+<style>
+  .band { background: var(--color-ink); color: var(--color-on-ink); }
+  .band :focus-visible { outline-color: var(--color-focus-dark); }
+  .inner { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto; gap: var(--gap-columns); align-items: center; padding-block: var(--space-xl); }
+  h2 { font-size: var(--text-3xl); }
+  p { color: var(--color-on-ink-2); }
+  .btn { display: inline-flex; align-items: center; min-height: 52px; padding: var(--space-sm) var(--space-lg); background: var(--color-on-ink); color: var(--color-ink); border-radius: var(--radius); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color var(--dur) var(--ease); }
+  .btn:hover { background: var(--color-paper-2); }
+  .btn:active { transform: translateY(1px); }
+  @media (max-width: 60rem) { .inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); justify-items: start; } }
+</style>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SHOP } from '../data/shop';
+---
+
+<BaseLayout title="Pagina niet gevonden" description="Deze pagina bestaat niet (meer)." noindex>
+  <section class="container section">
+    <h1>Deze pagina vinden we niet.</h1>
+    <p class="lead">Misschien is ze verhuisd toen we de website vernieuwden. Kijk bij <a href="/ons-vlees/">ons vlees</a>, de <a href="/feestdagen/">feestdagen</a> of bel ons op <a href={SHOP.phoneHref}>{SHOP.phone}</a>.</p>
+    <p><a class="btn" href="/">Naar de startpagina</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { font-size: var(--text-display); max-width: 14ch; }
+  .lead { margin-block: var(--space-lg) var(--space-xl); }
+</style>

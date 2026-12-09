@@ -1,0 +1,35 @@
+---
+import WeekHours from './WeekHours.astro';
+import { SHOP } from '../data/shop';
+
+interface Props { title?: string }
+const { title = 'Langskomen' } = Astro.props;
+---
+
+<section class="section visit" aria-labelledby="langskomen">
+  <div class="container grid">
+    <div>
+      <h2 id="langskomen">{title}</h2>
+      <address>
+        <strong>{SHOP.address}</strong><br />{SHOP.city}
+      </address>
+      <p class="tel"><a href={SHOP.phoneHref}>{SHOP.phone}</a></p>
+      <p class="acts">
+        <a class="more" href={SHOP.maps} rel="noopener">Route in Google Maps</a>
+        <a class="more" href="/contact/#parkeren">Parkeren in de buurt</a>
+      </p>
+    </div>
+    <WeekHours />
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: start; }
+  h2 { margin-block-end: var(--space-lg); }
+  address { font-style: normal; font-size: var(--text-lead); }
+  address strong { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-2xl); }
+  .tel { font-family: var(--font-serif); font-size: var(--text-2xl); margin-block: var(--space-md) var(--space-lg); }
+  .tel a { text-decoration: none; }
+  .acts { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+  @media (max-width: 60rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

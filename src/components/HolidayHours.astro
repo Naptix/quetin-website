@@ -1,0 +1,27 @@
+---
+import { holidayRows } from '../lib/hours';
+
+const rows = holidayRows();
+const weeks = [
+  { caption: 'Kerstweek', rows: rows.slice(0, 6) },
+  { caption: 'Nieuwjaarsweek', rows: rows.slice(6) },
+];
+---
+
+<div class="grid">
+  {weeks.map((w) => (
+    <table>
+      <caption>{w.caption}</caption>
+      <tbody>{w.rows.map((r) => <tr><th scope="row">{r.day}</th><td>{r.hours}</td></tr>)}</tbody>
+    </table>
+  ))}
+</div>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-family: var(--font-serif); font-size: var(--text-lg); padding-block-end: var(--space-xs); }
+  th, td { padding-block: var(--space-xs); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-sm); font-weight: 400; text-align: left; }
+  td { text-align: right; white-space: nowrap; }
+  @media (max-width: 40rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

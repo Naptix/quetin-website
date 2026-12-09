@@ -1,0 +1,48 @@
+import { ITEMS, TURKEY_SIZES, type MenuItem } from '../data/menu';
+import { num } from './format';
+
+export type Line = [itemId: string, qty: number];
+
+export const isWeighed = (item: MenuItem) => item.unit === 'kg' || item.unit === 'wholeBird' || item.unit === 'stuffedTurkey';
+
+export const stepOf = (item: MenuItem) => (item.unit === 'kg' ? item.step ?? 0.25 : item.unit === 'litre' ? 0.5 : 1);
+export const minOf = (item: MenuItem) => (item.unit === 'stuffedTurkey' ? 4 : item.min ?? stepOf(item));
+export const maxOf = (item: MenuItem) => (item.unit === 'stuffedTurkey' ? 12 : item.max ?? 99);
+
+/** Next quantity after pressing + or −. Returns 0 when the item leaves the order. */
+export function stepQty(item: MenuItem, current: number, direction: 1 | -1): number {
+  const step = stepOf(item);
+  if (direction > 0) return current ? Math.min(maxOf(item), round(current + step)) : minOf(item);
+  const next = round(current - step);
+  return next < minOf(item) - 1e-9 ? 0 : next;
+}
+
+const round = (v: number) => Math.round(v * 100) / 100;
+
+export function linePrice(item: MenuItem, qty: number): number {
+  if (item.unit === 'stuffedTurkey') {
+    const size = TURKEY_SIZES[qty];
+    return size ? (size.turkeyKg + size.stuffingKg) * item.price : 0;
+  }
+  if (item.unit === 'wholeBird') return qty * (item.approxKg ?? 1) * item.price;
+  return qty * item.price;
+}
+
+export const unitLabel: Record<MenuItem['unit'], string> = {
+  pack: '', piece: 'per stuk', litre: 'per liter', halfLitre: 'per halve liter', person: 'per persoon', kg: 'per kg', wholeBird: 'per kg', stuffedTurkey: 'per kg',
+};
+
+export function qtyLabel(item: MenuItem, qty: number): string {
+  switch (item.unit) {
+    case 'kg': return `${num(qty)} kg`;
+    case 'litre': return `${num(qty)} liter`;
+    case 'halfLitre': return `${qty} × ½ liter`;
+    case 'person': return qty === 1 ? '1 persoon' : `${qty} personen`;
+    case 'stuffedTurkey': return `${qty} gasten`;
+    case 'wholeBird': return qty === 1 ? '1 eend' : `${qty} eenden`;
+    default: return `${qty} ×`;
+  }
+}
+
+export const orderTotal = (lines: Line[]) => lines.reduce((sum, [id, q]) => (ITEMS[id] ? sum + linePrice(ITEMS[id], q) : sum), 0);
+export const hasWeighed = (lines: Line[]) => lines.some(([id]) => ITEMS[id] && isWeighed(ITEMS[id]));

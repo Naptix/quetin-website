@@ -1,0 +1,5 @@
+.overlay { position: fixed; inset: 0; background: var(--color-scrim); z-index: var(--z-modal); }
+.content { position: fixed; z-index: var(--z-modal); top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100% - var(--space-xl))); max-height: calc(100dvh - var(--space-xl)); overflow: auto; background: var(--color-card); border: var(--hair) solid var(--color-ink); border-radius: var(--radius); padding: var(--space-xl); }
+.content h2 { font-size: var(--text-3xl); }
+.nr { font-family: var(--font-display); font-size: var(--text-3xl); margin-block: var(--space-xs) var(--space-md); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-block-start: var(--space-lg); }

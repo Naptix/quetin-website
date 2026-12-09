@@ -1,0 +1,17 @@
+.group { display: grid; border-top: var(--hair) solid var(--color-ink); margin-block-end: var(--space-md); }
+.legend { display: block; font-weight: 500; margin-block: var(--space-md) var(--space-xs); }
+.option { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); cursor: pointer; transition: background-color var(--dur) var(--ease); }
+.option:hover:not([data-state="checked"]):not([data-disabled]) { background: var(--color-paper-3); }
+.option:active:not([data-disabled]) { background: var(--color-paper-3); }
+.option:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.option[data-state="checked"] { background: var(--color-ink); color: var(--color-on-ink); }
+.option[data-disabled] { opacity: 0.45; cursor: not-allowed; }
+.option strong { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-lg); }
+.label { display: block; font-weight: 500; margin-block: var(--space-md) var(--space-xs); }
+.field { width: 100%; min-height: 48px; padding: var(--space-xs) var(--space-sm); border: var(--hair) solid var(--color-muted); border-radius: var(--radius); background: var(--color-card); font-size: var(--text-md); transition: border-color var(--dur) var(--ease); }
+.field:hover { border-color: var(--color-ink); }
+.field[aria-invalid="true"] { border-color: var(--color-error); }
+/* grows downwards only, so the panel around it never shifts sideways */
+textarea.field { resize: vertical; min-height: 96px; max-height: 320px; display: block; }
+.err { color: var(--color-error); min-height: 1.5em; margin-block-start: var(--space-sm); }
+.back { margin-block-start: var(--space-md); }

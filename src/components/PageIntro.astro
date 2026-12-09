@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  title: string;
+  lead?: string;
+  parent?: { href: string; label: string };
+  image?: ImageMetadata;
+  imageAlt?: string;
+}
+const { title, lead, parent, image, imageAlt = '' } = Astro.props;
+---
+
+<section class:list={['intro', { 'with-image': image }]}>
+  <div class="container grid">
+    <div>
+      {parent && <p class="crumb"><a href={parent.href}>{parent.label}</a></p>}
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+    {image && <Image src={image} alt={imageAlt} widths={[480, 800, 1200]} sizes="(max-width: 60rem) 100vw, 45vw" loading="eager" />}
+  </div>
+</section>
+
+<style>
+  .intro { border-bottom: var(--hair) solid var(--color-rule); }
+  .grid { display: grid; gap: var(--gap-columns); padding-block: var(--space-2xl); align-items: center; }
+  .with-image .grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  h1 { font-size: var(--text-display); max-width: 16ch; }
+  .lead { margin-block-start: var(--space-lg); }
+  .crumb { font-size: var(--text-sm); margin-block-end: var(--space-md); }
+  .crumb a { color: var(--color-muted); }
+  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (max-width: 60rem) { .with-image .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,24 @@
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 156px; gap: var(--space-sm) var(--space-xl); align-items: center; padding-block: var(--space-md); border-bottom: var(--hair) solid var(--color-rule); }
+.line { display: flex; align-items: baseline; gap: var(--space-xs); }
+.dots { flex: 1; min-width: var(--space-lg); border-bottom: var(--hair) dotted var(--color-muted); transform: translateY(-0.3em); }
+.price { font-family: var(--font-serif); font-size: var(--text-title); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.detail { grid-column: 1; font-size: var(--text-sm); color: var(--color-muted); margin-block-start: var(--space-2xs); }
+.ctl { grid-column: 2; grid-row: 1 / span 2; }
+.add { width: 100%; min-height: 44px; border: var(--hair) solid var(--color-ink); border-radius: var(--radius); background: transparent; transition: background-color var(--dur) var(--ease); }
+.add:hover { background: var(--color-paper-2); }
+.add:active { background: var(--color-paper-3); }
+.qty { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; border: var(--hair) solid var(--color-ink); border-radius: var(--radius); background: var(--color-ink); color: var(--color-on-ink); min-height: 44px; }
+.qty button { min-height: 42px; border: 0; background: transparent; font-size: var(--text-lg); transition: background-color var(--dur) var(--ease); }
+.qty button:hover { background: var(--color-ink-2); }
+.qty button:active { background: var(--color-muted); }
+.qty button:focus-visible { outline-color: var(--color-focus-dark); outline-offset: -3px; }
+.qty output { text-align: center; font-size: var(--text-sm); white-space: nowrap; }
+.guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-lg); padding-block: var(--space-md); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.guide p { grid-column: 1 / -1; color: var(--color-ink-2); }
+.guide span { display: flex; justify-content: space-between; gap: var(--space-sm); border-bottom: var(--hair) dotted var(--color-rule); }
+.guide .on { color: var(--color-ink); font-weight: 500; }
+@media (max-width: 40rem) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .ctl { grid-column: 1; grid-row: auto; justify-self: end; width: 156px; }
+  .guide { grid-template-columns: minmax(0, 1fr); }
+}

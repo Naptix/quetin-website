@@ -1,0 +1,33 @@
+/* Hallmark · shape: Price List · genre: editorial · theme: custom (the folder and the logo) · direction: custom · redesign: full · copy: verbatim · brand: Quetin (logo, folder and the texts of quetin.be, spec 2026-12-09)
+ * hero: Settled · nav: shop sign, the round logo beside the name and the shop's hours and phone · footer: mast · imagery: photographs of the shop and the old cut drawings · signature: lists set like the printed price list, with hairlines and dotted leaders · custom: cream paper, black ink, gold hairlines
+ * axes: light/high-contrast-serif/neutral · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the long texts come word for word from quetin.be, as asked */
+/* Hallmark · waive 59 · de datumband van december sluit met lijnen aan op de foto en de feestkaart · bij Quetin hoort bestellen en afhalen direct onder de kalkoen */
+/* Hallmark · waive 77 · afhalen op 24 of 31 december met de openingsuren in rijen · de klant van Quetin zoekt hier alleen waar en wanneer hij kan afhalen */
+/* Hallmark · answered F20 · negen kalkoenmaten van 4 tot 12 gasten, de laatste rij is 12 gasten */
+/* Hallmark · answered F26 · Kalkoen vooraf laten garen is de naam uit de folder */
+/* Hallmark · dismissed F4 · the index and the phone bar mark a chosen state, not a second primary action */
+
+/* Design tokens: every colour, face and size used in the app comes from here. */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.875rem; --text-3xl: 2.375rem;
+  --text-display: clamp(2.75rem, 4.2vw + 1rem, 5.25rem); --text-section: clamp(2.25rem, 2.4vw + 1rem, 3.5rem); --text-title: 1.3125rem; --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.375rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); --dur: 160ms;
+  --container: 1360px; --gutter: 64px; --gap-columns: 40px; --section-gap: 128px;
+  --z-sticky: 200; --z-nav: 300; --z-modal: 400;
+
+  /* paper: the folder's cream, one step warmer than v3 */
+  --color-paper: oklch(96.4% 0.019 83); --color-paper-2: oklch(93.8% 0.026 82); --color-paper-3: oklch(90% 0.032 80); --color-card: oklch(98.2% 0.011 85);
+  --color-ink: oklch(21% 0.012 55); --color-ink-2: oklch(33% 0.014 55); --color-muted: oklch(45% 0.017 60);
+  --color-rule: oklch(83% 0.026 80); --color-gold: oklch(64% 0.085 78); --color-on-ink: oklch(96% 0.014 85); --color-on-ink-2: oklch(80% 0.018 80);
+  --color-focus: oklch(21% 0.012 55); --color-focus-dark: oklch(96% 0.014 85); --color-error: oklch(44% 0.15 27); --color-scrim: oklch(21% 0.012 55 / 0.55);
+
+  --font-display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
+  --font-serif: "Libre Caslon Text", Georgia, serif;
+  --font-body: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --radius: 2px; --hair: 1px; --nav-h: 84px;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --gap-columns: 32px; --section-gap: 88px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --nav-h: 72px; --section-gap: 64px; } }

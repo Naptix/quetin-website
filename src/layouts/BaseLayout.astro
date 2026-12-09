@@ -1,0 +1,78 @@
+---
+import '@fontsource/libre-caslon-display/latin-400.css';
+import '@fontsource/libre-caslon-text/latin-400.css';
+import '@fontsource/libre-caslon-text/latin-400-italic.css';
+import '@fontsource/libre-franklin/latin-400.css';
+import '@fontsource/libre-franklin/latin-500.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { getImage } from 'astro:assets';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { SHOP, WEEK } from '../data/shop';
+import shopfront from '../assets/photos/winkel-gevel.jpg';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Social preview image; defaults to the shop front. */
+  image?: ImageMetadata;
+  noindex?: boolean;
+}
+
+const { title, description, image = shopfront, noindex = false } = Astro.props;
+const fullTitle = title === SHOP.name ? `Slagerij ${SHOP.name}, beenhouwerij en traiteur in Hasselt` : `${title} | Slagerij ${SHOP.name}, Hasselt`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: image, width: 1200, format: 'jpg' });
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: `Slagerij ${SHOP.name}`,
+  alternateName: 'Beenhouwerij-Traiteur Quetin',
+  url: Astro.site?.href,
+  telephone: SHOP.phoneIntl,
+  email: SHOP.email,
+  foundingDate: String(SHOP.since),
+  image: new URL(og.src, Astro.site).href,
+  address: { '@type': 'PostalAddress', streetAddress: SHOP.address, postalCode: SHOP.postalCode, addressLocality: SHOP.town, addressCountry: 'BE' },
+  openingHoursSpecification: WEEK.filter((d) => 'open' in d).map((d) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: `https://schema.org/${{ Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' }[d.schema]}`,
+    opens: 'open' in d ? d.open : undefined,
+    closes: 'close' in d ? d.close : undefined,
+  })),
+  sameAs: [SHOP.facebook, SHOP.instagram],
+};
+---
+
+<!doctype html>
+<html lang="nl-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#f6efe2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:site_name" content={`Slagerij ${SHOP.name}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(og.src, Astro.site)} />
+    <script type="application/ld+json" set:html={JSON.stringify(business)} />
+  </head>
+  <body>
+    <a class="skip" href="#inhoud">Naar de inhoud</a>
+    <SiteHeader />
+    <main id="inhoud">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

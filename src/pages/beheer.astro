@@ -1,0 +1,17 @@
+---
+import BeheerApp from '../features/admin/BeheerApp';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Overzicht zaak" description="Overzicht van de feestbestellingen voor de winkel." noindex>
+  <p class="proto">Proefversie met voorbeeldbestellingen. In de echte site staat deze pagina achter een login.</p>
+  <BeheerApp client:only="react">
+    <p slot="fallback" class="container loading">Het overzicht wordt geladen.</p>
+  </BeheerApp>
+</BaseLayout>
+
+<style>
+  .proto { background: var(--color-paper-3); font-size: var(--text-sm); text-align: center; padding: var(--space-xs) var(--gutter); }
+  .loading { padding-block: var(--section-gap); color: var(--color-muted); }
+  @media print { .proto { display: none; } }
+</style>

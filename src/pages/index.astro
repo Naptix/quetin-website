@@ -1,0 +1,169 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import SeasonBand from '../components/SeasonBand.astro';
+import VisitBlock from '../components/VisitBlock.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import shopfront from '../assets/photos/winkel-gevel.jpg';
+import fre from '../assets/photos/fre-mestre-rijpingskast.jpg';
+import slagerij from '../assets/photos/vlees-snijden.jpg';
+import traiteur from '../assets/photos/winkel-traiteur.jpg';
+import charcuterie from '../assets/photos/charcuterie.jpg';
+import barbecue from '../assets/photos/barbecue.jpg';
+import kazen from '../assets/photos/kazen.jpg';
+
+const meats = (await getCollection('vlees')).sort((a, b) => a.data.order - b.data.order);
+
+const departments = [
+  { title: 'Slagerij', text: 'Rund, varken, kalf, lam, gevogelte en in het najaar wild, zelf uitgezocht.', photo: slagerij, alt: 'Een slager snijdt een stuk rundvlees' },
+  { title: 'Traiteur', text: 'Elke dag verse gerechten van onze chefs. Probeer zeker de dagmenu’s.', photo: traiteur, alt: 'De toonbank met traiteurgerechten in de winkel' },
+  { title: 'Charcuterie', text: 'Huisbereid, van boterhamworst tot kipkap. Ook te koop bij Albert Heijn.', photo: charcuterie, alt: 'Gedroogde worsten en ham op een snijplank' },
+  { title: 'Barbecue', text: 'Topvlees voor op het rooster, van apero sticks tot côte de boeuf.', photo: barbecue, alt: 'Steaks op een barbecue' },
+  { title: 'Kazen', text: 'Een grote selectie binnen- en buitenlandse kazen.', photo: kazen, alt: 'Blauwe kaas met vijgen en noten' },
+];
+---
+
+<BaseLayout title="Quetin" description="Slagerij en traiteur Quetin in de Maastrichterstraat in Hasselt, sinds 1923. Vers vlees, dry-aged Angus, huisbereide charcuterie en dagverse gerechten.">
+  <section class="hero">
+    <div class="container grid">
+      <div>
+        <h1>Slagerij en traiteur in het hart van Hasselt.</h1>
+        <p class="lead">Sinds 1923 in de Maastrichterstraat. Vlees van kwekers die we kennen, dry-aged Angus uit onze eigen rijpingskast en elke dag verse gerechten van onze chefs.</p>
+        <div class="acts">
+          <a class="btn" href="/ons-vlees/">Bekijk ons vlees</a>
+          <a class="more" href="/contact/">Openingsuren en route</a>
+        </div>
+      </div>
+      <figure>
+        <Image src={shopfront} alt="De gevel van Slagerij Quetin in de Maastrichterstraat, met de toonbank zichtbaar door het raam" widths={[600, 900, 1200]} sizes="(max-width: 60rem) 100vw, 45vw" loading="eager" fetchpriority="high" />
+        <figcaption>De winkel, Maastrichterstraat 14</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <SeasonBand />
+
+  <section class="section" aria-labelledby="aanbod">
+    <div class="container split">
+      <div class="side">
+        <h2 id="aanbod">Wat u bij ons vindt</h2>
+        <p class="lead">Een volledige slagerij en traiteur onder één dak, al honderd jaar een familiezaak.</p>
+      </div>
+      <ul class="departments">
+        {departments.map((d) => (
+          <li>
+            <Image src={d.photo} alt={d.alt} width={320} height={240} />
+            <div><h3>{d.title}</h3><p>{d.text}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="aged" aria-labelledby="dry-aged">
+    <div class="container aged-grid">
+      <Image src={fre} alt="Fréderic Mestré bij de rijpingskast vol ribstukken in de winkel" widths={[500, 800, 1100]} sizes="(max-width: 60rem) 100vw, 40vw" />
+      <div>
+        <h2 id="dry-aged">Dry-aged Angus, gerijpt in de winkel.</h2>
+        <p>Quetin is een van de weinige slagers in Hasselt die zelf vlees droog laat rijpen. De mooiste stukken van Schotse Angus-runderen hangen wekenlang in een koelcel die speciaal voor ons werd gebouwd. Zo krijgt een côte de boeuf of rib-eye een malse structuur en een smaak die u niet snel vergeet.</p>
+        <dl class="facts">
+          <div><dt>Rijptijd</dt><dd>minstens 21 dagen</dd></div>
+          <div><dt>Temperatuur</dt><dd>tussen 0 en 1 °C</dd></div>
+          <div><dt>Luchtvochtigheid</dt><dd>85 procent</dd></div>
+        </dl>
+        <a class="more" href="/dry-aged-beef/">Alles over ons dry-aged vlees</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="vlees">
+    <div class="container split">
+      <div class="side">
+        <h2 id="vlees">Ons vlees</h2>
+        <p class="lead">Per soort: waar het vandaan komt, hoe lang het rijpt en welk stuk u voor welk gerecht vraagt.</p>
+      </div>
+      <ul class="meats">
+        {meats.map((m) => (
+          <li>
+            <a href={`/ons-vlees/${m.id}/`}>
+              <span class="name">{m.data.title}</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="origin">{m.data.origin}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="since section-tint" aria-labelledby="sinds">
+    <div class="container since-grid">
+      <p class="year" aria-hidden="true">1923</p>
+      <div>
+        <h2 id="sinds">Honderd jaar vakmanschap in Hasselt.</h2>
+        <p class="lead">Gustaaf Quetin begon de zaak in 1923. Vandaag staan Fréderic en Anthony Mestré aan het hoofd, en de kipkap wordt nog altijd gemaakt volgens het recept van grootvader.</p>
+        <a class="more" href="/over-ons/">Onze geschiedenis</a>
+      </div>
+    </div>
+  </section>
+
+  <VisitBlock />
+</BaseLayout>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-2xl); }
+  h1 { font-size: var(--text-display); max-width: 13ch; }
+  .lead { margin-block: var(--space-lg) var(--space-xl); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+  figure { margin: 0; }
+  figure img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
+  figcaption { padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+
+  .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; }
+  .side { position: sticky; top: calc(var(--nav-h) + var(--space-xl)); }
+  .side .lead { margin-block: var(--space-lg) 0; }
+
+  .departments { list-style: none; margin: 0; padding: 0; border-top: var(--hair) solid var(--color-ink); }
+  .departments li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-lg); align-items: center; padding-block: var(--space-lg); border-bottom: var(--hair) solid var(--color-rule); }
+  .departments img { width: 160px; aspect-ratio: 4 / 3; object-fit: cover; }
+  .departments h3 { font-size: var(--text-2xl); margin-block-end: var(--space-2xs); }
+  .departments p { color: var(--color-ink-2); max-width: 52ch; }
+
+  .aged { background: var(--color-ink); color: var(--color-on-ink); padding-block: var(--section-gap); }
+  .aged :focus-visible { outline-color: var(--color-focus-dark); }
+  .aged-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; }
+  .aged img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .aged h2 { margin-block-end: var(--space-lg); max-width: 14ch; }
+  .aged p { color: var(--color-on-ink-2); max-width: 52ch; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-xl) 0; border-top: var(--hair) solid var(--color-gold); }
+  .facts div { padding-block: var(--space-md); }
+  .facts div + div { border-inline-start: var(--hair) solid var(--color-ink-2); padding-inline-start: var(--space-md); }
+  .facts dt { font-size: var(--text-sm); color: var(--color-on-ink-2); }
+  .facts dd { margin: 0; font-family: var(--font-serif); font-size: var(--text-xl); }
+
+  .meats { list-style: none; margin: 0; padding: 0; border-top: var(--hair) solid var(--color-ink); }
+  .meats a { display: flex; align-items: baseline; gap: var(--space-sm); padding-block: var(--space-md); border-bottom: var(--hair) solid var(--color-rule); text-decoration: none; }
+  .meats a:hover .name { text-decoration: underline; text-decoration-color: var(--color-gold); }
+  .meats a:active { background: var(--color-paper-2); }
+  .name { font-family: var(--font-serif); font-size: var(--text-xl); white-space: nowrap; }
+  .dots { flex: 1; min-width: var(--space-xl); border-bottom: var(--hair) dotted var(--color-muted); transform: translateY(-0.3em); }
+  .origin { font-size: var(--text-sm); color: var(--color-muted); text-align: right; max-width: 28ch; }
+
+  .since-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-3xl); }
+  .year { font-family: var(--font-display); font-size: clamp(6rem, 14vw, 13rem); line-height: 0.85; letter-spacing: -0.02em; }
+  .since .lead { margin-block: var(--space-lg); }
+
+  @media (max-width: 60rem) {
+    .grid, .split, .aged-grid, .since-grid { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .facts div + div { border-inline-start: 0; padding-inline-start: 0; border-top: var(--hair) solid var(--color-ink-2); }
+  }
+  @media (max-width: 40rem) {
+    .departments li { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
+    .departments img { width: 96px; }
+    .meats a { flex-wrap: wrap; }
+    .dots { display: none; }
+    .origin { text-align: left; width: 100%; }
+  }
+</style>

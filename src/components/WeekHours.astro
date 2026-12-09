@@ -1,0 +1,28 @@
+---
+import { WEEK } from '../data/shop';
+
+interface Props { caption?: string }
+const { caption = 'Openingsuren' } = Astro.props;
+---
+
+<table class="hours">
+  <caption>{caption}</caption>
+  <tbody>
+    {WEEK.map((d) => <tr data-day={d.schema}><th scope="row">{d.day}</th><td>{d.hours}</td></tr>)}
+  </tbody>
+</table>
+
+<script>
+  const codes = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const today = codes[new Date().getDay()];
+  document.querySelectorAll(`.hours tr[data-day="${today}"]`).forEach((row) => row.setAttribute('aria-current', 'date'));
+</script>
+
+<style>
+  .hours { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-family: var(--font-serif); font-size: var(--text-lg); padding-block-end: var(--space-xs); }
+  th, td { padding-block: var(--space-xs); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-sm); font-weight: 400; text-align: left; }
+  td { text-align: right; white-space: nowrap; }
+  tr[aria-current] th, tr[aria-current] td { font-weight: 500; color: var(--color-ink); }
+  tr[aria-current] th::after { content: ' (vandaag)'; font-weight: 400; color: var(--color-muted); }
+</style>

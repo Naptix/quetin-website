@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import PageIntro from '../components/PageIntro.astro';
+import VisitBlock from '../components/VisitBlock.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import fre from '../assets/photos/fre-mestre-rijpingskast.jpg';
+import cabinet from '../assets/photos/rijpingskast.jpg';
+
+const VIDEO = 'https://www.youtube.com/watch?v=3nbZ7QHdqik';
+
+const questions = [
+  {
+    q: 'Wat is dry-aged?',
+    a: ['In België eten we rundvlees vaak te vers. Voor een echt unieke smaak moet vlees enkele weken rijpen, zoals vroeger gebruikelijk was, en bij voorkeur aan het been. Vroeger gebeurde dat op de boerderij in de schuur. Vandaag bootsen we het na in een speciale koelcel, en dat heet dry-ageing.'],
+  },
+  {
+    q: 'Wat gebeurt er in de koelcel?',
+    a: ['Onze koelcel werd speciaal voor Quetin ontworpen. Luchtvochtigheid, luchtcirculatie en temperatuur worden er voortdurend streng gecontroleerd. Tijdens het rijpen, dat minstens 21 dagen duurt, verdampt tot dertig procent van het vocht en breken de natuurlijke enzymen het spierweefsel af. Het vlees wordt daardoor heel mals en krijgt een intense smaak.'],
+  },
+  {
+    q: 'En na het rijpen?',
+    a: ['Vlees dat uit de cel komt, eet u nog niet meteen. Het voelt hard en droog aan en is aan de buitenkant zwart. Die natuurlijke korst beschermt het vlees tijdens het rijpen tegen uitdrogen en bacteriën. Wij snijden het droge, zwarte deel eraf en halen het vlees van het been. Snijdt u het daarna door, dan is het vanbinnen helder rood en boterzacht.'],
+  },
+  {
+    q: 'Wat is nep dry-aged?',
+    a: [
+      'Veel slagerijen en restaurants laten vlees zonder bot invliegen, bijvoorbeeld uit Argentinië of de Verenigde Staten. Dat vlees zit vacuüm verpakt, en rijpt dus niet maar verzuurt. Dat heet wet-aged.',
+      'Soms gaat dat vlees na het uitpakken nog even in een droogkast, en wordt het daarna als dry-aged verkocht. Wet-aged vlees verliest veel minder vocht en is daardoor lang niet zo smaakvol. U proeft het verschil.',
+    ],
+  },
+  {
+    q: 'Waar komt het vlees vandaan?',
+    a: [
+      'Ons dry-aged rundvlees komt, net als ons dry-aged lamsvlees, uit de Schotse Highlands. De runderen grazen er het hele jaar buiten, op kruidige weiden langs rivieren en meren. Het voer wordt strikt gecontroleerd en komt niet in aanraking met hormonen of antibiotica.',
+      'Samen met de natuurlijke aanleg van het Aberdeen Angus-ras geeft dat uitzonderlijk mals en smaakvol vlees. Na het slachten blijven de karkassen in Schotland vier keer 24 uur in de koelcel, zodat het rijpen al op gang komt.',
+    ],
+  },
+  {
+    q: 'Welke stukken zijn er?',
+    a: ['Naast rundvlees, zoals côte de boeuf, rib-eye, biefstuk en T-bone, rijpen ook kalfs- en lamsvlees in onze kast: lamsbout, lamscarré, lamsrug, kalfsentrecote en côte de veau. U ziet ze hangen in de rijpingskast in de winkel.'],
+  },
+];
+---
+
+<BaseLayout title="Dry-aged beef" description="Dry-aged Angus bij Slagerij Quetin in Hasselt: minstens 21 dagen gerijpt in een eigen koelcel bij 0 tot 1 °C en 85% luchtvochtigheid. Wat het is, waar het vandaan komt en hoe u het bakt." image={fre}>
+  <PageIntro
+    title="Dry-aged beef"
+    lead="De mooiste stukken van Angus-runderen rijpen wekenlang in onze eigen rijpingskast, gewoon in de winkel. Fréderic en Anthony Mestré vertellen u graag meer."
+    image={fre}
+    imageAlt="Fréderic Mestré met een hakmes bij de rijpingskast vol ribstukken"
+  />
+
+  <section class="section">
+    <div class="container layout">
+      <div class="qa">
+        {questions.map((item) => (
+          <article>
+            <h2>{item.q}</h2>
+            {item.a.map((p) => <p>{p}</p>)}
+          </article>
+        ))}
+      </div>
+      <aside>
+        <figure>
+          <Image src={cabinet} alt="Ribstukken aan het been in de rijpingskast" widths={[400, 600, 800]} sizes="(max-width: 60rem) 100vw, 30vw" />
+          <figcaption>De rijpingskast in de winkel</figcaption>
+        </figure>
+        <dl class="facts">
+          <div><dt>Rijptijd</dt><dd>minstens 21 dagen</dd></div>
+          <div><dt>Temperatuur</dt><dd>tussen 0 en 1 °C</dd></div>
+          <div><dt>Luchtvochtigheid</dt><dd>85 procent</dd></div>
+          <div><dt>Vochtverlies</dt><dd>tot 30 procent</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-tint" aria-labelledby="bakken">
+    <div class="container bake">
+      <h2 id="bakken">Zo bakt u dry‑aged vlees</h2>
+      <div>
+        <p class="lead">Bak dry-aged vlees nooit op hoge temperatuur. Het heeft al een deel van zijn vocht verloren, en te veel hitte maakt het taai.</p>
+        <ol>
+          <li>Schroei het vlees kort en krachtig dicht.</li>
+          <li>Laat het daarna heel zachtjes rosé worden.</li>
+        </ol>
+        <a class="more" href={VIDEO} rel="noopener">Bekijk ons filmpje op YouTube</a>
+      </div>
+    </div>
+  </section>
+
+  <VisitBlock title="Kom kiezen aan de kast" />
+</BaseLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--gap-columns); align-items: start; }
+  .qa article { padding-block: var(--space-xl); border-top: var(--hair) solid var(--color-rule); }
+  .qa article:first-child { border-top-color: var(--color-ink); padding-block-start: var(--space-lg); }
+  .qa h2 { margin-block-end: var(--space-md); }
+  .qa p { color: var(--color-ink-2); max-width: 62ch; font-size: var(--text-lead); }
+  .qa p + p { margin-block-start: var(--space-md); }
+  aside { position: sticky; top: calc(var(--nav-h) + var(--space-xl)); }
+  figure { margin: 0; }
+  figure img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+  figcaption { padding-block: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+  .facts { margin: var(--space-md) 0 0; border-top: var(--hair) solid var(--color-ink); }
+  .facts div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); }
+  .facts dt { color: var(--color-muted); font-size: var(--text-sm); }
+  .facts dd { margin: 0; font-family: var(--font-serif); }
+  .bake { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; }
+  ol { margin: var(--space-lg) 0; padding-inline-start: var(--space-lg); font-size: var(--text-lead); }
+  ol li + li { margin-block-start: var(--space-2xs); }
+  @media (max-width: 60rem) {
+    .layout, .bake { grid-template-columns: minmax(0, 1fr); }
+    aside { position: static; }
+    figure img { aspect-ratio: 4 / 3; }
+  }
+</style>
