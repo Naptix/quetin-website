@@ -37,3 +37,5 @@ button { cursor: pointer; }
 .btn-line:hover { background: var(--color-paper-2); }
 .more { font-weight: 500; text-decoration-color: var(--color-gold); }
 .more:active { color: var(--color-ink-2); }
+.preview { background: var(--color-ink); color: var(--color-on-ink); font-size: var(--text-xs); text-align: center; padding: var(--space-2xs) var(--gutter); }
+@media print { .preview { display: none; } }

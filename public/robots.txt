@@ -1,3 +1,0 @@
-User-agent: *
-Disallow: /beheer/
-Sitemap: https://quetin.be/sitemap-index.xml

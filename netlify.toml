@@ -1,0 +1,19 @@
+# Netlify bouwt de site bij elke push naar main.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Tot de lancering: geen indexering door zoekmachines, ook niet via headers.
+# Verwijder dit blok en zet SITE_LIVE=true wanneer de site quetin.be vervangt.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

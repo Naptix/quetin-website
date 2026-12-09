@@ -54,6 +54,18 @@ tests/               Playwright-tests
 - **Tekst over een vleessoort**: het Markdown-bestand in `src/content/vlees/`.
 - **Opwarmingsgids**: `src/data/reheat.ts`.
 
+## Voorbeeldsite (Netlify)
+
+`netlify.toml` bevat de instellingen. Netlify bouwt de site opnieuw bij elke push naar `main`, dus elke aanpassing staat binnen een paar minuten online.
+
+Zolang `SITE_LIVE` niet op `true` staat:
+- toont elke pagina bovenaan "Voorbeeldversie";
+- vragen de `robots.txt`, de meta-tag en de header `X-Robots-Tag` zoekmachines om niets te indexeren.
+
+Op de dag van de lancering:
+1. Zet in Netlify onder *Site configuration > Environment variables* `SITE_LIVE` op `true`.
+2. Haal het blok met `X-Robots-Tag` uit `netlify.toml`.
+
 ## Oude adressen
 
 Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`redirects` in `astro.config.mjs`), zodat Google en bladwijzers blijven werken.
@@ -62,7 +74,7 @@ Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`r
 
 1. **Bestellingen opslaan in een database.** Nu blijven proefbestellingen in de browser (`localStorage`). Plan: Supabase, met een bevestigingsmail naar de klant en een melding naar bestelling@quetin.be. `useOrders` in `src/store/orders.ts` is de enige plek die moet veranderen.
 2. **Login voor `/beheer/`.** Het overzicht voor de zaak mag pas online met een login (Supabase Auth). Tot dan staat het op `noindex` en in `robots.txt`.
-3. **Hosting en domein.** Bijvoorbeeld Netlify, Vercel of Cloudflare Pages (gratis voor een statische site), daarna quetin.be laten wijzen naar de nieuwe site. Daarvoor is toegang van de zaakvoerder nodig.
+3. **Domein.** quetin.be laten wijzen naar de Netlify-site (toegang van de zaakvoerder nodig) en de stappen onder *Voorbeeldsite* volgen.
 4. **Teksten laten nakijken door de zaak:**
    - de klantenquotes op Over ons komen van de vorige site (2016-2017): nog akkoord?
    - de algemene voorwaarden zijn overgenomen van de vorige site en gaan over een webshop met levering; het e-mailadres in artikel 12 stond als info@bbqbutler.be en is hier info@quetin.be;
