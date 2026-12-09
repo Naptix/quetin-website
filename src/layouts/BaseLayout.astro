@@ -71,7 +71,7 @@ const business = {
   </head>
   <body>
     <a class="skip" href="#inhoud">Naar de inhoud</a>
-    {!SITE_LIVE && <p class="preview">Voorbeeldversie van de nieuwe website, nog niet de officiële site van Quetin.</p>}
+    {!SITE_LIVE && <aside class="preview" aria-label="Voorbeeldversie"><p>Voorbeeldversie van de nieuwe website, nog niet de officiële site van Quetin.</p></aside>}
     <SiteHeader />
     <main id="inhoud">
       <slot />
