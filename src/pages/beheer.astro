@@ -1,10 +1,16 @@
 ---
 import BeheerApp from '../features/admin/BeheerApp';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { BACKEND } from '../lib/backend';
+import { SITE_LIVE } from '../lib/site';
+
+if (SITE_LIVE && !BACKEND) {
+  throw new Error('SITE_LIVE staat aan zonder database: bestellingen zouden verloren gaan. Vul PUBLIC_SUPABASE_URL en PUBLIC_SUPABASE_KEY in (zie README).');
+}
 ---
 
 <BaseLayout title="Overzicht zaak" description="Overzicht van de feestbestellingen voor de winkel." noindex>
-  <p class="proto">Proefversie met voorbeeldbestellingen. In de echte site staat deze pagina achter een login.</p>
+  {!BACKEND && <p class="proto">Proefversie met voorbeeldbestellingen. Met een gekoppelde database staat deze pagina achter een login.</p>}
   <BeheerApp client:only="react">
     <p slot="fallback" class="container loading">Het overzicht wordt geladen.</p>
   </BeheerApp>

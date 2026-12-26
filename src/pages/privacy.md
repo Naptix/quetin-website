@@ -15,6 +15,10 @@ U kunt de hele website bekijken zonder ons iets over uzelf te vertellen. Enkel w
 
 Uitsluitend om uw bestelling klaar te maken, u te bellen of te mailen als er een vraag is, en de bestelling aan u mee te geven bij het afhalen. Wij verkopen of verhuren uw gegevens nooit aan anderen en sturen u geen reclame zonder dat u daar uitdrukkelijk om vraagt.
 
+## Waar wij ze bewaren
+
+Uw bestelling staat in een beveiligde database bij Supabase, een bedrijf dat die opslag voor ons verzorgt. Enkel de zaak kan de bestellingen bekijken, met een persoonlijke login.
+
 ## Cookies en statistieken
 
 Deze website plaatst geen cookies om u te volgen. Uw winkelmandje wordt enkel in uw eigen browser bewaard. De kaart van Google Maps op de contactpagina laden we pas als u erop klikt; vanaf dan gelden de regels van Google.

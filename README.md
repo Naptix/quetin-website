@@ -17,6 +17,8 @@ npm run dev        # http://localhost:4321
 | `npm run lint` | ESLint (TypeScript, React hooks, Astro) |
 | `npm test` | Unittests met Vitest (prijsberekening) |
 | `npm run test:e2e` | Playwright: elke pagina op desktop en gsm, toegankelijkheid (axe), geen horizontale scroll, een volledige proefbestelling |
+| `npm run db:start` / `db:stop` | Lokale testdatabase starten of stoppen (Docker nodig) |
+| `npm run test:e2e:live` | Playwright tegen de lokale database: wie mag wat zien, een echte bestelling van klant tot overzicht |
 | `npm run verify` | Lint, typecheck, unittests en build na elkaar |
 
 GitHub Actions draait dezelfde controles bij elke push (`.github/workflows/ci.yml`).
@@ -43,7 +45,9 @@ src/
   lib/               prijsberekening, openingsuren, opslag
   pages/             één bestand per pagina; de URL volgt de bestandsnaam
   store/             winkelmandje en bestellingen
-tests/               Playwright-tests
+tests/               Playwright-tests van de site
+tests-live/          Playwright-tests van bestellingen en login, met database
+supabase/            de database: tabellen, toegangsregels en instellingen voor lokaal testen
 ```
 
 ## Inhoud aanpassen
@@ -66,14 +70,52 @@ Op de dag van de lancering:
 1. Zet in Netlify onder *Site configuration > Environment variables* `SITE_LIVE` op `true`.
 2. Haal het blok met `X-Robots-Tag` uit `netlify.toml`.
 
+## Bestellingen en het overzicht voor de zaak
+
+Bestellingen gaan naar een Supabase-database. Op `/beheer/` meldt de zaak zich aan en ziet dan alle bestellingen en de productielijst. De database zelf bewaakt de toegang (`supabase/migrations/`): een bezoeker kan enkel een bestelling plaatsen, en enkel accounts in de tabel `staff` kunnen bestellingen lezen of hun status wijzigen.
+
+Zonder `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` draait de site als proefversie met voorbeeldbestellingen in de browser.
+
+### Eenmalig instellen
+
+1. Maak op supabase.com een project aan, met een regio in de EU.
+2. Voer de inhoud van `supabase/migrations/20261226230000_orders.sql` uit in de *SQL Editor*.
+3. Zet bij *Authentication* het zelf aanmaken van accounts uit en de minimale wachtwoordlengte op 10.
+4. Maak bij *Authentication > Users* een gebruiker aan met het e-mailadres van de zaakvoerder en een tijdelijk wachtwoord. Geef die daarna toegang in de *SQL Editor*:
+   ```sql
+   insert into public.staff (user_id) select id from auth.users where email = 'ADRES VAN DE ZAAKVOERDER';
+   ```
+5. Zet in Netlify `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` (de *publishable* sleutel, nooit de *secret* sleutel) en bouw de site opnieuw.
+6. De zaakvoerder meldt zich aan op `/beheer/` en kiest via *Wachtwoord wijzigen* een eigen wachtwoord.
+
+Iemand de toegang ontnemen: verwijder de gebruiker bij *Authentication > Users*. Wachtwoord vergeten: stel daar een nieuw tijdelijk wachtwoord in.
+
+### Elk seizoen
+
+Pas `src/data/season.ts` en `src/data/shop.ts` aan, en voeg de afhaaldagen toe aan de database. Het seizoen moet gelijk zijn aan `folderYear`:
+
+```sql
+insert into public.pickup_days (season, day, deadline) values
+  ('2027-2028', '24/12', '2027-12-14 23:59 Europe/Brussels'),
+  ('2027-2028', '31/12', '2027-12-21 23:59 Europe/Brussels');
+```
+
+Bestellingen van een vorig seizoen wissen, zodat klantgegevens niet onnodig bewaard blijven:
+
+```sql
+delete from public.orders where season = '2026-2027';
+```
+
+Een gratis Supabase-project pauzeert na ongeveer een week zonder gebruik. Hervat het voor het seizoen begint in het Supabase-dashboard.
+
 ## Oude adressen
 
 Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`redirects` in `astro.config.mjs`), zodat Google en bladwijzers blijven werken.
 
 ## Nog te doen voor livegang
 
-1. **Bestellingen opslaan in een database.** Nu blijven proefbestellingen in de browser (`localStorage`). Plan: Supabase, met een bevestigingsmail naar de klant en een melding naar bestelling@quetin.be. `useOrders` in `src/store/orders.ts` is de enige plek die moet veranderen.
-2. **Login voor `/beheer/`.** Het overzicht voor de zaak mag pas online met een login (Supabase Auth). Tot dan staat het op `noindex` en in `robots.txt`.
+1. **Database koppelen.** De code is klaar; volg de stappen onder *Bestellingen en het overzicht voor de zaak*. `SITE_LIVE` weigert te bouwen zolang dit niet gebeurd is.
+2. **E-mails.** Er gaat nog geen bevestiging naar de klant of melding naar bestelling@quetin.be. De klant ziet het bestelnummer op het scherm.
 3. **Domein.** quetin.be laten wijzen naar de Netlify-site (toegang van de zaakvoerder nodig) en de stappen onder *Voorbeeldsite* volgen.
 4. **Teksten laten nakijken door de zaak:**
    - de klantenquotes op Over ons komen van de vorige site (2016-2017): nog akkoord?

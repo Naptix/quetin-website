@@ -44,5 +44,11 @@ export function qtyLabel(item: MenuItem, qty: number): string {
   }
 }
 
+/** Orders come in from the open internet: only count lines that exist on the menu, in a quantity we sell. */
+export const isValidLine = ([id, qty]: Line) => {
+  const item = ITEMS[id];
+  return !!item && qty >= minOf(item) && qty <= maxOf(item) && (item.unit !== 'stuffedTurkey' || qty in TURKEY_SIZES);
+};
+
 export const orderTotal = (lines: Line[]) => lines.reduce((sum, [id, q]) => (ITEMS[id] ? sum + linePrice(ITEMS[id], q) : sum), 0);
 export const hasWeighed = (lines: Line[]) => lines.some(([id]) => ITEMS[id] && isWeighed(ITEMS[id]));

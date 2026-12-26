@@ -12,7 +12,7 @@ interface Props {
   onStep: (step: 'cart' | 'checkout') => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onPlace: (v: Parameters<Parameters<typeof CheckoutForm>[0]['onSubmit']>[0]) => void;
+  onPlace: (v: Parameters<Parameters<typeof CheckoutForm>[0]['onSubmit']>[0]) => Promise<void>;
 }
 
 export type PlacedValues = Required<CheckoutValues>;

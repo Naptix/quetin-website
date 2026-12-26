@@ -1,0 +1,79 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useCallback, useEffect, useState } from 'react';
+import { SEASON } from '../data/season';
+import type { LocationId, PickupDay } from '../data/shop';
+import { isValidLine, type Line } from '../lib/pricing';
+import type { Order, Status } from './orders';
+
+interface Row {
+  no: number; created_at: string; day: PickupDay; location: LocationId; time: string;
+  name: string; phone: string; email: string; note: string; lines: Line[]; status: Status;
+}
+
+const PAGE = 500;
+const REFRESH_MS = 60_000;
+
+const toOrder = (r: Row): Order => {
+  const lines = r.lines.filter(isValidLine);
+  return {
+    no: `Q-${r.no}`, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
+    note: r.note, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.length - lines.length,
+  };
+};
+
+/** Every order of this season. Reads page by page, because the database caps the rows per request. */
+async function fetchOrders(db: SupabaseClient): Promise<Order[]> {
+  const orders: Order[] = [];
+  let after = 0;
+  for (;;) {
+    const { data, error } = await db.from('orders')
+      .select('no, created_at, day, location, time, name, phone, email, note, lines, status')
+      .eq('season', SEASON.folderYear).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
+    if (error) throw error;
+    orders.push(...data.map(toOrder));
+    if (data.length < PAGE) return orders;
+    after = data[data.length - 1].no;
+  }
+}
+
+/** Live orders for the shop: refreshed every minute and when the tab comes back into view. */
+export function useLiveOrders(db: SupabaseClient) {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [problem, setProblem] = useState('');
+
+  const refresh = useCallback(async () => {
+    try {
+      const next = await fetchOrders(db);
+      setOrders(next);
+      setUpdatedAt(new Date());
+      setProblem('');
+    } catch {
+      setProblem('De bestellingen konden niet vernieuwd worden. Controleer de internetverbinding.');
+    }
+  }, [db]);
+
+  useEffect(() => {
+    const whenVisible = () => { if (!document.hidden) void refresh(); };
+    const first = setTimeout(whenVisible);
+    const timer = setInterval(whenVisible, REFRESH_MS);
+    document.addEventListener('visibilitychange', whenVisible);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', whenVisible);
+    };
+  }, [refresh]);
+
+  const setStatus = async (no: string, status: Status) => {
+    const { data, error } = await db.from('orders').update({ status }).eq('no', Number(no.slice(2))).select('no');
+    if (error || !data.length) {
+      setProblem(`De status van ${no} is niet bewaard. Probeer het opnieuw.`);
+      return;
+    }
+    setProblem('');
+    setOrders((list) => list && list.map((o) => (o.no === no ? { ...o, status } : o)));
+  };
+
+  return { orders, updatedAt, problem, refresh, setStatus };
+}

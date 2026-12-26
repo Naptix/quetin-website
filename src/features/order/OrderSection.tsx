@@ -3,13 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { MENU } from '../../data/menu';
 import { storage } from '../../lib/storage';
 import { useCart } from '../../store/cart';
-import type { Order } from '../../store/orders';
+import type { NewOrder, Order } from '../../store/orders';
 import { ConfirmDialog } from './ConfirmDialog';
 import { MenuRow } from './MenuRow';
 import { OrderPanel } from './OrderPanel';
 import s from './Menu.module.css';
 
-type Place = (o: Omit<Order, 'no' | 'status'>) => string;
+type Place = (id: string, o: NewOrder) => Promise<string>;
 
 export function OrderSection({ placeOrder }: { placeOrder: Place }) {
   const { cart, lines, clear } = useCart();
@@ -17,6 +17,8 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
   const [step, setStep] = useState<'cart' | 'checkout'>('cart');
   const [open, setOpen] = useState(false);
   const [placed, setPlaced] = useState<Order | null>(null);
+  /** One id per order: pressing the button again after a failed request must not create a second order. */
+  const attempt = useRef({ id: '', content: '' });
   const panelTop = useRef<HTMLDivElement>(null);
 
   useEffect(() => storage.set('quetin.tab.v4', tab), [tab]);
@@ -65,9 +67,12 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
             onStep={setStep}
             open={open}
             onOpenChange={setOpen}
-            onPlace={(v) => {
+            onPlace={async (v) => {
               const order = { ...v, lines };
-              const no = placeOrder(order);
+              const content = JSON.stringify(order);
+              if (attempt.current.content !== content) attempt.current = { id: crypto.randomUUID(), content };
+              const no = await placeOrder(attempt.current.id, order);
+              attempt.current = { id: '', content: '' };
               setPlaced({ ...order, no, status: 'nieuw' });
               clear();
               setStep('cart');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../data/menu';
-import { linePrice, orderTotal, qtyLabel, stepQty } from './pricing';
+import { isValidLine, linePrice, orderTotal, qtyLabel, stepQty } from './pricing';
 
 describe('pricing', () => {
   it('prices a stuffed turkey on turkey plus stuffing weight', () => {
@@ -21,6 +21,12 @@ describe('pricing', () => {
   it('steps a whole turkey per half kilo from 3 kg', () => {
     expect(stepQty(ITEMS.k2, 0, 1)).toBe(3);
     expect(stepQty(ITEMS.k2, 3, 1)).toBe(3.5);
+  });
+  it('rejects lines that are not on the menu', () => {
+    expect(isValidLine(['k1', 5])).toBe(true);
+    expect(isValidLine(['k1', 4.5])).toBe(false);
+    expect(isValidLine(['k1', 40])).toBe(false);
+    expect(isValidLine(['x99', 1])).toBe(false);
   });
   it('labels quantities in Dutch', () => {
     expect(qtyLabel(ITEMS.s1, 1.5)).toBe('1,5 liter');

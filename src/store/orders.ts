@@ -4,7 +4,7 @@ import type { LocationId, PickupDay } from '../data/shop';
 import type { Line } from '../lib/pricing';
 import { storage } from '../lib/storage';
 
-export const STATUSES = ['nieuw', 'bevestigd', 'klaargezet', 'afgehaald'] as const;
+export const STATUSES = ['nieuw', 'bevestigd', 'klaargezet', 'afgehaald', 'geannuleerd'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export interface Order {
@@ -19,15 +19,16 @@ export interface Order {
   lines: Line[];
   status: Status;
   sample?: boolean;
+  createdAt?: string;
+  /** Lines that no longer match the menu and are left out of `lines`. */
+  unreadable?: number;
 }
+export type NewOrder = Omit<Order, 'no' | 'status'>;
 
 const KEY = 'quetin.orders.v4';
 
-/**
- * Prototype order store in localStorage. In production this hook becomes a thin wrapper
- * around the database (e.g. Supabase) with the same shape.
- */
-export function useOrders() {
+/** Demo order store in localStorage, used while no database is configured (see lib/backend.ts). */
+export function useDemoOrders() {
   const [orders, setOrders] = useState<Order[]>(() => storage.get(KEY, SAMPLE_ORDERS));
   const commit = useCallback((next: Order[]) => {
     setOrders(next);
@@ -36,7 +37,7 @@ export function useOrders() {
 
   return {
     orders,
-    add: (o: Omit<Order, 'no' | 'status'>) => {
+    add: (o: NewOrder) => {
       const fresh = storage.get<Order[]>(KEY, orders);
       const no = `Q-${1207 + fresh.filter((x) => !x.sample).length}`;
       commit([{ ...o, no, status: 'nieuw' }, ...fresh]);
