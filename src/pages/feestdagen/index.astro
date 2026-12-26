@@ -5,6 +5,7 @@ import { SEASON } from '../../data/season';
 import { LOCATIONS, PICKUP_DAYS, SHOP } from '../../data/shop';
 import FeestbestellingApp from '../../features/order/FeestbestellingApp';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_LIVE } from '../../lib/site';
 import turkey from '../../assets/gevulde-kalkoen.jpg';
 
 const places = [
@@ -14,7 +15,7 @@ const places = [
 ---
 
 <BaseLayout title="Feestbestelling kerst en nieuwjaar" description={`Bestel het kerst- en nieuwjaarsmenu van Slagerij Quetin online. Gevulde kalkoen, hapjes, wild en desserts. Afhalen op 24 of 31 december in Hasselt, betalen in de winkel.`} image={turkey}>
-  <p class="proto">Proefversie: bestellingen worden nog niet naar de winkel verstuurd. Bestel voorlopig via {SHOP.orderEmail} of {SHOP.phone}.</p>
+  {!SITE_LIVE && <p class="proto">Testversie: bestellingen op deze site worden niet klaargemaakt. Echt bestellen kan via {SHOP.orderEmail} of {SHOP.phone}.</p>}
 
   <section class="hero">
     <div class="container grid">

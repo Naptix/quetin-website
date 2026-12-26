@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { LOCATIONS, PICKUP_DAYS } from '../../data/shop';
 import { BACKEND } from '../../lib/backend';
 import { euro } from '../../lib/format';
+import { SITE_LIVE } from '../../lib/site';
 import { hasWeighed, orderTotal } from '../../lib/pricing';
 import type { Order } from '../../store/orders';
 import { Button, ButtonLink } from '../../components/Button';
@@ -17,14 +18,14 @@ export function ConfirmDialog({ order, onClose }: { order: Order | null; onClose
         <Dialog.Content className={s.content}>
           {order && (
             <>
-              <Dialog.Title>{BACKEND ? 'Uw bestelling is ontvangen' : 'Proefbestelling bewaard'}</Dialog.Title>
+              <Dialog.Title>{SITE_LIVE ? 'Uw bestelling is ontvangen' : 'Testbestelling bewaard'}</Dialog.Title>
               <p className={s.nr}>{order.no}</p>
               <Dialog.Description>Afhalen op {PICKUP_DAYS[order.date].label} om {order.time}, {LOCATIONS[order.loc].full}.</Dialog.Description>
               {order.lines.map(([id, q]) => <OrderLine key={id} id={id} qty={q} />)}
               <div className={panel.sum}><span>Bij afhalen</span><strong>{hasWeighed(order.lines) ? '± ' : ''}{euro(orderTotal(order.lines))}</strong></div>
-              <p className="small">{BACKEND ? 'Noteer uw bestelnummer of neem een schermafbeelding. U betaalt bij het afhalen.' : 'Niets is naar de winkel verstuurd: dit prototype is nog niet gekoppeld. De bestelling staat wel in het overzicht van de zaak in deze browser.'}</p>
+              <p className="small">{SITE_LIVE ? 'Noteer uw bestelnummer of neem een schermafbeelding. U betaalt bij het afhalen.' : `Dit is een test: de winkel maakt deze bestelling niet klaar. Ze staat wel in het overzicht van de zaak${BACKEND ? '' : ' in deze browser'}.`}</p>
               <div className={s.acts}>
-                {!BACKEND && <ButtonLink href="/beheer/" onClick={onClose}>Bekijk als de zaak</ButtonLink>}
+                {!SITE_LIVE && <ButtonLink href="/beheer/" onClick={onClose}>Bekijk als de zaak</ButtonLink>}
                 <Dialog.Close asChild><Button variant="line">Sluiten</Button></Dialog.Close>
               </div>
             </>

@@ -1,4 +1,5 @@
-import { PICKUP_DAYS } from './shop';
+import { SITE_LIVE } from '../lib/site';
+import { PICKUP_DAYS, type PickupDay } from './shop';
 
 /**
  * The holiday season the site is selling for. Update once a year with the new folder.
@@ -11,4 +12,7 @@ export const SEASON = {
   showUntil: new Date(2027, 0, 2, 23, 59),
 };
 
-export const seasonOpen = (now = new Date()) => now <= SEASON.orderUntil;
+/** Until launch every order is a test order: kept apart in the database and possible after the deadline. */
+export const ORDER_SEASON = SITE_LIVE ? SEASON.folderYear : 'test';
+
+export const dayClosed = (day: PickupDay, now = new Date()) => SITE_LIVE && PICKUP_DAYS[day].deadline < now;

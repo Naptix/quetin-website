@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
+import { SITE_LIVE } from '../../lib/site';
 import { useLiveOrders } from '../../store/liveOrders';
 import { AdminPage } from './AdminPage';
 import { Login } from './Login';
@@ -30,7 +31,7 @@ function Orders({ db }: { db: SupabaseClient }) {
       orders={orders}
       onStatus={setStatus}
       problem={problem}
-      intro={`Bijgewerkt om ${updatedAt?.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}. Nieuwe bestellingen verschijnen vanzelf.`}
+      intro={`${SITE_LIVE ? '' : 'Testbestellingen van de voorbeeldsite. '}Bijgewerkt om ${updatedAt?.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}. Nieuwe bestellingen verschijnen vanzelf.`}
       actions={(
         <>
           <button type="button" className={s.linkBtn} onClick={() => void refresh()}>Vernieuwen</button>

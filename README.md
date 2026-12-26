@@ -63,12 +63,18 @@ supabase/            de database: tabellen, toegangsregels en instellingen voor 
 `netlify.toml` bevat de instellingen. Netlify bouwt de site opnieuw bij elke push naar `main`, dus elke aanpassing staat binnen een paar minuten online.
 
 Zolang `SITE_LIVE` niet op `true` staat:
+- zijn alle bestellingen testbestellingen: ze kunnen ook na de deadline en staan in de database onder het seizoen `test`, los van echte bestellingen;
 - toont elke pagina bovenaan "Voorbeeldversie";
 - vragen de `robots.txt`, de meta-tag en de header `X-Robots-Tag` zoekmachines om niets te indexeren.
 
 Op de dag van de lancering:
 1. Zet in Netlify onder *Site configuration > Environment variables* `SITE_LIVE` op `true`.
 2. Haal het blok met `X-Robots-Tag` uit `netlify.toml`.
+3. Sluit de testbestellingen af in de *SQL Editor* van Supabase:
+   ```sql
+   delete from public.orders where season = 'test';
+   delete from public.pickup_days where season = 'test';
+   ```
 
 ## Bestellingen en het overzicht voor de zaak
 

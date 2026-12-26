@@ -28,7 +28,6 @@ test('old WordPress addresses redirect', async ({ page }) => {
 });
 
 test('a holiday order can be placed and shows up for the shop', async ({ page, isMobile }) => {
-  await page.clock.setFixedTime('2026-12-10T10:00:00+01:00'); // while online ordering is open
   await page.goto('/feestdagen/');
   await page.getByRole('tab', { name: /Soepen/ }).click();
   await page.getByRole('button', { name: /Toevoegen/ }).first().click();

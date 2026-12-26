@@ -1,4 +1,4 @@
-import { SEASON } from '../data/season';
+import { ORDER_SEASON } from '../data/season';
 import type { NewOrder } from './orders';
 
 interface Backend { url: string; key: string }
@@ -17,7 +17,7 @@ export async function placeOrder({ url, key }: Backend, id: string, o: NewOrder)
       method: 'POST',
       headers: { apikey: key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        p_id: id, p_season: SEASON.folderYear, p_day: o.date, p_location: o.loc, p_time: o.time,
+        p_id: id, p_season: ORDER_SEASON, p_day: o.date, p_location: o.loc, p_time: o.time,
         p_name: o.name, p_phone: o.tel, p_email: o.mail, p_note: o.note, p_lines: o.lines,
       }),
       signal: AbortSignal.timeout(20_000),

@@ -15,7 +15,7 @@ const boss = `baas-${run}@example.com`;
 const outsider = `ander-${run}@example.com`;
 
 const order = (patch: Record<string, unknown> = {}) => ({
-  p_id: randomUUID(), p_season: '2026-2027', p_day: '31/12', p_location: 'M', p_time: '10:00',
+  p_id: randomUUID(), p_season: 'test', p_day: '31/12', p_location: 'M', p_time: '10:00',
   p_name: `Klant ${run}`, p_phone: '0470 12 34 56', p_email: '', p_note: '', p_lines: [['s1', 1.5]], ...patch,
 });
 
@@ -66,8 +66,7 @@ test('the database refuses broken and late orders, and stores a retry once', asy
   }
   expect((await anon.rpc('place_order', order({ p_name: ' ' }))).error).not.toBeNull();
 
-  const { error } = await admin.from('pickup_days').upsert({ season: `oud-${run}`, day: '31/12', deadline: '2020-12-21T23:59:00Z' });
-  expect(error).toBeNull();
+  await admin.from('pickup_days').upsert({ season: `oud-${run}`, day: '31/12', deadline: '2020-12-21T23:59:00Z' }).throwOnError();
   expect((await anon.rpc('place_order', order({ p_season: `oud-${run}` }))).error?.message).toBe('order_closed');
 
   const same = order();
@@ -79,7 +78,6 @@ test('the database refuses broken and late orders, and stores a retry once', asy
 test('an order from the website reaches the boss, who can process it', async ({ page, browser }) => {
   const name = `Webklant ${run}`;
   const customer = await (await browser.newContext()).newPage();
-  await customer.clock.setFixedTime('2026-12-10T10:00:00+01:00');
   await customer.goto('/feestdagen/');
   await customer.getByRole('tab', { name: /Soepen/ }).click();
   await customer.getByRole('button', { name: /Toevoegen/ }).first().click();
@@ -94,7 +92,7 @@ test('an order from the website reaches the boss, who can process it', async ({ 
   await customer.getByRole('button', { name: 'Bestelling plaatsen' }).click();
   await expect(customer.getByText(/niet verzonden/)).toBeVisible();
   await customer.getByRole('button', { name: 'Bestelling plaatsen' }).click();
-  await expect(customer.getByRole('dialog')).toContainText('Uw bestelling is ontvangen');
+  await expect(customer.getByRole('dialog')).toContainText('Testbestelling bewaard');
   await expect(customer.getByRole('dialog')).toContainText(/Q-\d+/);
 
   await signIn(page, boss);

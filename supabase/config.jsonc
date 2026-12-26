@@ -3,7 +3,7 @@
   "$schema": "https://supabase.com/schemas/config/v1.json",
   "project_id": "quetin-website",
   "api": { "port": 54321, "schemas": ["public"], "max_rows": 1000 },
-  "db": { "port": 54322, "major_version": 17, "seed": { "enabled": true, "sql_paths": ["./seed.sql"] } },
+  "db": { "port": 54322, "major_version": 17, "seed": { "enabled": false } },
   "auth": {
     "site_url": "http://localhost:4321",
     // Niemand kan zelf een account aanmaken.

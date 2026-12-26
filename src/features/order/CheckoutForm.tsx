@@ -1,5 +1,6 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { useId, useState, type SubmitEvent } from 'react';
+import { dayClosed } from '../../data/season';
 import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { hasWeighed, orderTotal } from '../../lib/pricing';
@@ -20,7 +21,6 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
   const [sending, setSending] = useState(false);
   const [touched, setTouched] = useState(false);
   const id = useId();
-  const now = new Date();
 
   const update = (patch: Partial<CheckoutValues>) => {
     const next = { ...v, ...patch };
@@ -51,7 +51,7 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
       <span className={s.legend} id={`${id}-day`}>Afhaaldag</span>
       <RadioGroup.Root className={s.group} aria-labelledby={`${id}-day`} value={v.date} onValueChange={(date) => update({ date: date as PickupDay })}>
         {(Object.keys(PICKUP_DAYS) as PickupDay[]).map((d) => {
-          const closed = PICKUP_DAYS[d].deadline < now;
+          const closed = dayClosed(d);
           return (
             <RadioGroup.Item key={d} value={d} disabled={closed} className={s.option}>
               <strong>{d}</strong><span>{closed ? 'Afgesloten' : PICKUP_DAYS[d].occasion}</span>

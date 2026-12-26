@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
-import { SEASON } from '../data/season';
+import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
 import { isValidLine, type Line } from '../lib/pricing';
 import type { Order, Status } from './orders';
@@ -28,7 +28,7 @@ async function fetchOrders(db: SupabaseClient): Promise<Order[]> {
   for (;;) {
     const { data, error } = await db.from('orders')
       .select('no, created_at, day, location, time, name, phone, email, note, lines, status')
-      .eq('season', SEASON.folderYear).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
+      .eq('season', ORDER_SEASON).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
     if (error) throw error;
     orders.push(...data.map(toOrder));
     if (data.length < PAGE) return orders;

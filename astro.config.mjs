@@ -29,6 +29,8 @@ export default defineConfig({
   integrations: [react(), sitemap({ filter: (page) => !page.includes('/beheer') })],
   redirects,
   vite: {
+    // Also readable in the browser, where the order form needs it.
+    define: { __SITE_LIVE__: JSON.stringify(process.env.SITE_LIVE === 'true') },
     css: { modules: { localsConvention: 'camelCaseOnly' } },
   },
 });
