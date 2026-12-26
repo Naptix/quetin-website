@@ -76,17 +76,16 @@ Bestellingen gaan naar een Supabase-database. Op `/beheer/` meldt de zaak zich a
 
 Zonder `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` draait de site als proefversie met voorbeeldbestellingen in de browser.
 
-### Eenmalig instellen
+### Toegang geven
 
-1. Maak op supabase.com een project aan, met een regio in de EU.
-2. Voer de inhoud van `supabase/migrations/20261226230000_orders.sql` uit in de *SQL Editor*.
-3. Zet bij *Authentication* het zelf aanmaken van accounts uit en de minimale wachtwoordlengte op 10.
-4. Maak bij *Authentication > Users* een gebruiker aan met het e-mailadres van de zaakvoerder en een tijdelijk wachtwoord. Geef die daarna toegang in de *SQL Editor*:
+Het Supabase-project `quetin-website` (Frankfurt) bestaat al en de site op Netlify is eraan gekoppeld via `netlify.toml`.
+
+1. Zet in Supabase bij *Authentication* het zelf aanmaken van accounts uit en de minimale wachtwoordlengte op 10.
+2. Maak bij *Authentication > Users* een gebruiker aan met het e-mailadres van de zaakvoerder en een tijdelijk wachtwoord. Geef die daarna toegang in de *SQL Editor*:
    ```sql
    insert into public.staff (user_id) select id from auth.users where email = 'ADRES VAN DE ZAAKVOERDER';
    ```
-5. Zet in Netlify `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` (de *publishable* sleutel, nooit de *secret* sleutel) en bouw de site opnieuw.
-6. De zaakvoerder meldt zich aan op `/beheer/` en kiest via *Wachtwoord wijzigen* een eigen wachtwoord.
+3. De zaakvoerder meldt zich aan op `/beheer/` en kiest via *Wachtwoord wijzigen* een eigen wachtwoord.
 
 Iemand de toegang ontnemen: verwijder de gebruiker bij *Authentication > Users*. Wachtwoord vergeten: stel daar een nieuw tijdelijk wachtwoord in.
 
@@ -114,7 +113,7 @@ Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`r
 
 ## Nog te doen voor livegang
 
-1. **Database koppelen.** De code is klaar; volg de stappen onder *Bestellingen en het overzicht voor de zaak*. `SITE_LIVE` weigert te bouwen zolang dit niet gebeurd is.
+1. **Account voor de zaakvoerder.** Volg de stappen onder *Toegang geven*.
 2. **E-mails.** Er gaat nog geen bevestiging naar de klant of melding naar bestelling@quetin.be. De klant ziet het bestelnummer op het scherm.
 3. **Domein.** quetin.be laten wijzen naar de Netlify-site (toegang van de zaakvoerder nodig) en de stappen onder *Voorbeeldsite* volgen.
 4. **Teksten laten nakijken door de zaak:**

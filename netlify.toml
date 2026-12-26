@@ -5,6 +5,10 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # De database voor de feestbestellingen. Beide waarden zijn publiek (ze staan in elke browser);
+  # de toegangsregels in supabase/migrations beschermen de bestellingen. Zet hier nooit een "secret" sleutel.
+  PUBLIC_SUPABASE_URL = "https://wfacvbiktkvpfngzzlqj.supabase.co"
+  PUBLIC_SUPABASE_KEY = "sb_publishable_GSmUz0orgz1ufWiTb2AaIQ_FCG9qk98"
 
 # Tot de lancering: geen indexering door zoekmachines, ook niet via headers.
 # Verwijder dit blok en zet SITE_LIVE=true wanneer de site quetin.be vervangt.
