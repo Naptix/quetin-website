@@ -405,6 +405,8 @@ test('orders and the pick-up list print as plain lists', async ({ page }) => {
 
 test('a note goes to the kitchen with its own dish, typed by the customer or placed by the shop', async ({ page }) => {
   const name = `Nota ${run}`;
+  // Contrast is measured on the settled order, not while a dish is still fading in.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/feestdagen/');
   await page.getByRole('tab', { name: /Soepen/ }).click();
   await page.getByRole('button', { name: /Toevoegen/ }).first().click();
