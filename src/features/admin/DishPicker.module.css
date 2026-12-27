@@ -1,0 +1,10 @@
+.picker { position: relative; }
+.picker input { padding-inline-end: 2.5rem; }
+.arrow { position: absolute; right: var(--space-sm); top: 15px; pointer-events: none; }
+.list { position: absolute; z-index: 1; inset: calc(100% + 4px) 0 auto; max-height: min(20rem, 45dvh); overflow-y: auto; overscroll-behavior: contain; background: var(--color-card); border: var(--hair) solid var(--color-ink); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / 0.14); }
+.group { padding: var(--space-sm) var(--space-sm) var(--space-2xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+.option { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; padding: var(--space-2xs) var(--space-sm); cursor: pointer; }
+.option[aria-selected="true"] { background: var(--color-paper-3); }
+.chosen { flex: none; font-size: var(--text-sm); color: var(--color-ink-2); }
+.none { margin-block: var(--space-xs) 0; }
+.none:empty { display: none; }

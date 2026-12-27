@@ -2,7 +2,7 @@ import { ITEMS, MENU, type MenuItem } from '../data/menu';
 import type { LocationId, PickupDay } from '../data/shop';
 import type { Order } from '../store/orders';
 import { num } from './format';
-import { qtyLabel, sizeLabel, type Line } from './pricing';
+import { fullName, qtyLabel, sizeLabel, type Line } from './pricing';
 
 /** `roast` is null for dishes that are never roasted beforehand. */
 export interface ProductionRow { no: string; quantity: string; roast: boolean | null; pickup: string; name: string; note: string }
@@ -15,14 +15,14 @@ const CATEGORY_COLORS: Record<string, string> = {
   saus: '#8a5a06', bij: '#15803d', gevogelte: '#4d7c0f', wild: '#5b3a1e', dry: '#374151', dessert: '#be185d',
 };
 export const NOTE_COLOR = '#fef08a';
-export const ROAST_COLORS = { yes: '#fb923c', no: '#e0f2fe' };
+export const ROAST_COLOR = '#fdba74';
 
 const lighten = (hex: string, amount: number) =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - amount) + 255 * amount).toString(16).padStart(2, '0')).join('')}`;
 
 export function categoryColors(id: string) {
   const bar = CATEGORY_COLORS[id] ?? '#374151';
-  return { bar, item: lighten(bar, 0.72), total: lighten(bar, 0.88) };
+  return { bar, item: lighten(bar, 0.85) };
 }
 
 function totalLabel(item: MenuItem, lines: Line[]) {
@@ -48,7 +48,7 @@ export function productionList(orders: Order[]): ProductionCategory[] {
       if (!entries.length) return [];
       return [{
         id,
-        name: item.unit === 'pack' && item.detail ? `${item.name}, ${item.detail}` : item.name,
+        name: fullName(item),
         rows: entries.map(({ order, line }) => ({
           no: order.no,
           quantity: item.roastable ? sizeLabel(line) : qtyLabel(item, line[1]),

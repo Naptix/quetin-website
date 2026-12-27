@@ -1,21 +1,21 @@
 import { useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '../../components/Button';
-import { ITEMS, MENU, type MenuItem } from '../../data/menu';
+import { ITEMS, type MenuItem } from '../../data/menu';
 import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
-import { hasWeighed, isValidLine, MAX_NOTE, maxOf, minOf, orderTotal, stepOf, toLine } from '../../lib/pricing';
+import { fullName, hasWeighed, isValidLine, MAX_NOTE, maxOf, minOf, orderTotal, stepOf, toLine } from '../../lib/pricing';
 import type { CartLine } from '../../store/cart';
 import type { NewOrder } from '../../store/orders';
 import f from '../order/Checkout.module.css';
 import d from '../order/ConfirmDialog.module.css';
+import { DishPicker } from './DishPicker';
 import { useAction } from './Modal';
 import s from './OrderEditor.module.css';
 
 const UNITS: Record<MenuItem['unit'], string> = {
   pack: '×', piece: 'stuks', litre: 'liter', halfLitre: '× ½ liter', person: 'personen', kg: 'kg', wholeBird: 'stuks', stuffedTurkey: 'gasten',
 };
-
-const nameOf = (item: MenuItem) => (item.unit === 'pack' && item.detail ? `${item.name}, ${item.detail}` : item.name);
 
 /** What the form starts from. A new order has no number yet, and its day and place may still have to be chosen. */
 export type Draft = Omit<NewOrder, 'date' | 'loc'> & { no?: string; date: PickupDay | ''; loc: LocationId | '' };
@@ -41,9 +41,13 @@ export function OrderEditor({ order, onSave, onClose }: Props) {
   const choose = <option value="" disabled>Kies</option>;
 
   const change = (key: string, patch: Partial<CartLine>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const picker = useRef<HTMLInputElement>(null);
+  const chosenRow = (item: MenuItem) => (item.roastable ? undefined : rows.find((r) => r.id === item.id));
+  /** Adds a dish, or goes to the one that is already there, ready to type the quantity. */
   const add = (item: MenuItem) => {
-    const key = String(nextKey.current++);
-    setRows((all) => [...all, { key, id: item.id, qty: minOf(item), precooked: false }]);
+    const key = chosenRow(item)?.key ?? String(nextKey.current++);
+    if (!chosenRow(item)) flushSync(() => setRows((all) => [...all, { key, id: item.id, qty: minOf(item), precooked: false }]));
+    (document.getElementById(`${id}-${key}`) as HTMLInputElement | null)?.select();
   };
 
   return (
@@ -116,13 +120,19 @@ export function OrderEditor({ order, onSave, onClose }: Props) {
           const item = ITEMS[itemId];
           return (
             <li key={key}>
-              <label htmlFor={`${id}-${key}`}>{nameOf(item)}</label>
+              <label htmlFor={`${id}-${key}`}>{fullName(item)}</label>
               <span className={s.qty}>
                 <input
                   id={`${id}-${key}`} type="number" inputMode="decimal" required
                   min={minOf(item)} max={maxOf(item)} step={item.unit === 'kg' ? 0.01 : stepOf(item)}
                   value={Number.isNaN(qty) ? '' : qty}
                   onChange={(e) => change(key, { qty: e.target.valueAsNumber })}
+                  onKeyDown={(e) => {
+                    // Enter goes on to the next dish instead of saving a half-finished order.
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    picker.current?.focus();
+                  }}
                 />
                 {UNITS[item.unit]}
               </span>
@@ -138,16 +148,7 @@ export function OrderEditor({ order, onSave, onClose }: Props) {
         })}
       </ul>
       <label className={f.label} htmlFor={`${id}-add`}>Gerecht toevoegen</label>
-      <select className={f.field} id={`${id}-add`} value="" onChange={(e) => add(ITEMS[e.target.value])}>
-        <option value="" disabled>Kies een gerecht</option>
-        {MENU.map((category) => (
-          <optgroup key={category.id} label={category.title}>
-            {category.items.map((item) => (
-              <option key={item.id} value={item.id} disabled={!item.roastable && lines.some(([chosen]) => chosen === item.id)}>{nameOf(item)}</option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
+      <DishPicker id={`${id}-add`} ref={picker} isChosen={(item) => !!chosenRow(item)} onPick={add} />
 
       <label className={f.label} htmlFor={`${id}-note`}>Opmerking voor de hele bestelling</label>
       <textarea className={f.field} id={`${id}-note`} name="note" maxLength={2000} rows={3} defaultValue={order.note} />

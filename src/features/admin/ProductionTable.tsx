@@ -1,12 +1,12 @@
 import { Fragment, type CSSProperties } from 'react';
 import type { LocationId, PickupDay } from '../../data/shop';
-import { categoryColors, productionList, ROAST_COLORS, scopeLabel } from '../../lib/production';
+import { categoryColors, NOTE_COLOR, productionList, ROAST_COLOR, scopeLabel } from '../../lib/production';
 import { byNumber, hasOpenNote, type Order } from '../../store/orders';
 import s from './Admin.module.css';
 
 const paint = (id: string) => {
-  const { bar, item, total } = categoryColors(id);
-  return { '--bar': bar, '--item': item, '--total': total, '--yes': ROAST_COLORS.yes, '--no': ROAST_COLORS.no } as CSSProperties;
+  const { bar, item } = categoryColors(id);
+  return { '--bar': bar, '--item': item, '--yes': ROAST_COLOR, '--note': NOTE_COLOR } as CSSProperties;
 };
 
 /** What the kitchen has to prepare. One table per category; on paper each starts on its own sheet. */
@@ -32,14 +32,14 @@ export function ProductionTable({ orders, days, locations }: { orders: Order[]; 
                 <tr className={s.item}><th scope="rowgroup" colSpan={columns}>{item.name}</th></tr>
                 {item.rows.map((r, i) => (
                   <Fragment key={i}>
-                  <tr>
+                  <tr className={r.note ? s.noted : undefined}>
                     <td className={s.code}><b>{r.no}</b></td>
                     <td>{r.quantity}</td>
-                    {category.hasRoast && <td className={r.roast === null ? undefined : r.roast ? s.yes : s.not}>{r.roast === null ? '' : r.roast ? 'Ja' : 'Nee'}</td>}
+                    {category.hasRoast && <td>{r.roast === null ? '' : r.roast ? <mark className={s.yes}>Ja</mark> : 'Nee'}</td>}
                     <td>{r.pickup}</td>
                     <td>{r.name}</td>
                   </tr>
-                  {r.note && <tr className={s.remark}><td /><td colSpan={columns - 1}>Opmerking: {r.note}</td></tr>}
+                  {r.note && <tr className={s.remark}><td /><td colSpan={columns - 1}><mark>Opmerking: {r.note}</mark></td></tr>}
                   </Fragment>
                 ))}
                 <tr className={s.total}>

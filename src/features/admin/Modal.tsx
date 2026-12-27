@@ -7,6 +7,11 @@ import s from './Admin.module.css';
 
 interface Props { trigger: ReactNode; title: string; description?: string; wide?: boolean; children: (close: () => void) => ReactNode }
 
+/** Escape first closes an open list in the form, and only then the dialog. */
+const keepWhileChoosing = (e: Event) => {
+  if (document.activeElement?.matches('[role=combobox][aria-expanded=true]')) e.preventDefault();
+};
+
 /** A dialog with its own open state. The contents start fresh each time it opens. */
 export function Modal({ trigger, title, description, wide, children }: Props) {
   const [open, setOpen] = useState(false);
@@ -16,7 +21,7 @@ export function Modal({ trigger, title, description, wide, children }: Props) {
       <Dialog.Portal>
         <Dialog.Overlay className={d.overlay} />
         {/* A click beside the form must not throw away what was typed. */}
-        <Dialog.Content className={`${d.content} ${wide ? s.wide : ''}`} onInteractOutside={(e) => e.preventDefault()} {...(!description && { 'aria-describedby': undefined })}>
+        <Dialog.Content className={`${d.content} ${wide ? s.wide : ''}`} onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={keepWhileChoosing} {...(!description && { 'aria-describedby': undefined })}>
           <Dialog.Title>{title}</Dialog.Title>
           {description && <Dialog.Description className={s.about}>{description}</Dialog.Description>}
           {children(() => setOpen(false))}

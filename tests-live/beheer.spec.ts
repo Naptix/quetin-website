@@ -216,8 +216,12 @@ test('the shop changes an order, gets a new number when it moves, and the boss r
   await expect(editor).toContainText('nieuw nummer');
   await editor.getByLabel(/^Consommé/).fill('2.5');
   await editor.getByLabel('Afbakken').check();
-  await editor.getByLabel('Gerecht toevoegen').selectOption('b9');
-  await editor.getByLabel(/^Gekaramelliseerd/).fill('7');
+  const dishes = editor.getByRole('combobox', { name: 'Gerecht toevoegen' });
+  await dishes.fill('gekaram');
+  await dishes.press('Enter');
+  await page.keyboard.type('7');
+  await page.keyboard.press('Enter');
+  await expect(dishes).toBeFocused();
   await editor.getByLabel('Opmerking voor de hele bestelling').fill('Gebeld');
   await editor.getByRole('button', { name: 'Bewaren' }).click();
   await expect(editor).toHaveCount(0);
@@ -262,7 +266,18 @@ test('the shop enters an order itself, also after the deadline', async ({ page }
   await editor.getByLabel('Opmerking voor de hele bestelling').fill('Gebeld');
   await editor.getByRole('button', { name: 'Bestelling toevoegen' }).click();
   await expect(editor).toContainText('minstens één gerecht');
-  await editor.getByLabel('Gerecht toevoegen').selectOption('k1');
+  const dishes = editor.getByRole('combobox', { name: 'Gerecht toevoegen' });
+  await dishes.click();
+  await expect(editor.getByRole('option', { name: 'Consommé van bosduif' })).toBeVisible();
+  await dishes.fill('zzz');
+  await expect(editor).toContainText('Geen gerecht gevonden');
+  await dishes.fill('GEVULDE kalkoen');
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  // Escape closes the list, not the form.
+  await dishes.press('Escape');
+  await expect(editor.getByRole('listbox')).toHaveCount(0);
+  await dishes.click();
+  await editor.getByRole('option', { name: /^Gevulde kalkoen$/ }).click();
   await editor.getByLabel('Afbakken').check();
   await editor.getByLabel('Opmerking bij Gevulde kalkoen').fill('niet ontbeend');
   await editor.getByRole('button', { name: 'Bestelling toevoegen' }).click();

@@ -74,3 +74,6 @@ export function sizeLabel([id, qty]: Line): string {
 
 export const orderTotal = (lines: Line[]) => lines.reduce((sum, line) => (ITEMS[line[0]] ? sum + linePrice(line) : sum), 0);
 export const hasWeighed = (lines: Line[]) => lines.some(([id]) => ITEMS[id] && isWeighed(ITEMS[id]));
+
+/** Tells packs apart by their size: "Hartige wafeltjes, 9 stuks". */
+export const fullName = (item: MenuItem) => (item.unit === 'pack' && item.detail ? `${item.name}, ${item.detail}` : item.name);
