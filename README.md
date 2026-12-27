@@ -106,6 +106,7 @@ Profielen beheren kan enkel met de geheime sleutel van de database. Dat gebeurt 
 - **Wachtwoorden.** Minstens 10 tekens, en geen wachtwoord uit een bekend datalek (`supabase/functions/accounts/leaked.ts`, via Have I Been Pwned; enkel de eerste 5 tekens van een code van het wachtwoord gaan naar buiten). Supabase remt zelf eindeloos gokken af.
 - **Valse bestellingen.** Hoogstens 20 bestellingen per uur vanaf één internetverbinding. De zaak zelf heeft geen limiet. Internetadressen worden na een tot twee uur gewist.
 - **Browser.** Elke pagina laat enkel eigen scripts en verbindingen met de eigen database toe (`security.csp` in `astro.config.mjs`). Komt er een externe dienst bij, voeg die daar dan toe. De overige beveiligingsheaders staan in `netlify.toml`.
+- **Beheeraccounts.** Wie in Supabase, Netlify of GitHub van dit project raakt, raakt ook bij de site en de klantgegevens. Zet op die drie accounts tweestapsverificatie aan.
 
 #### Een bestelling terughalen
 
