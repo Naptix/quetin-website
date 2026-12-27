@@ -327,7 +327,7 @@ test('everyone changes their own name, address and password', async ({ page }) =
 });
 
 test('orders and the pick-up list print as plain lists', async ({ page }) => {
-  await visitor().rpc('place_order', order({ p_name: `Druk ${run}`, p_email: 'druk@example.com', p_lines: [['b9', 3], ['k1', 6, true]] })).throwOnError();
+  await visitor().rpc('place_order', order({ p_name: `Druk ${run}`, p_email: 'druk@example.com', p_lines: [['b9', 3], ['k1', 6, true], ['h1', 2]] })).throwOnError();
   await signIn(page, boss);
   await page.getByRole('radio', { name: '31 december' }).click();
   await page.evaluate(() => { window.print = () => {}; });
@@ -335,6 +335,7 @@ test('orders and the pick-up list print as plain lists', async ({ page }) => {
   const slip = page.getByRole('rowgroup').filter({ hasText: `Druk ${run}` });
   await expect(slip).toContainText(/W31-\d+.*0470 12 34 56.*druk@example.com.*31\/12 om 10:00/);
   await expect(slip).toContainText('afbakken');
+  await expect(slip.getByRole('listitem')).toContainText(['Bladerdeeg', 'Gevulde kalkoen', 'Gekaramelliseerd']);
   await expect(slip).toContainText('Totaal ±');
   await expect(page.getByRole('navigation')).toBeHidden();
 

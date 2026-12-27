@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../data/menu';
-import { isValidLine, linePrice, orderTotal, qtyLabel, stepQty } from './pricing';
+import { inMenuOrder, isValidLine, linePrice, orderTotal, qtyLabel, stepQty } from './pricing';
 
 describe('pricing', () => {
   it('prices a stuffed turkey on turkey plus stuffing weight', () => {
@@ -15,6 +15,9 @@ describe('pricing', () => {
   });
   it('adds up an order', () => {
     expect(orderTotal([['z3', 2], ['h1', 1]])).toBeCloseTo(2 * 12.21 + 27.2, 5);
+  });
+  it('lists dishes in the order of the folder and keeps turkeys as they were', () => {
+    expect(inMenuOrder([['e1', 1], ['k1', 8, true], ['z3', 2], ['k1', 5, false], ['h1', 1]]).map(([id, qty]) => `${id} ${qty}`)).toEqual(['h1 1', 'k1 8', 'k1 5', 'z3 2', 'e1 1']);
   });
   it('steps the turkey between 4 and 12 guests', () => {
     expect(stepQty(ITEMS.k1, 0, 1)).toBe(4);

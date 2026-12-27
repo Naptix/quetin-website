@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import { ITEMS } from '../data/menu';
-import { minOf, stepQty, type Line } from '../lib/pricing';
+import { byMenu, minOf, stepQty, type Line } from '../lib/pricing';
 import { storage } from '../lib/storage';
 
 /** One choice in the cart. Most dishes have one line (key = item id); every turkey has its own. */
@@ -14,13 +14,15 @@ type Action =
 
 const KEY = 'quetin.cart.v5';
 
+const inOrder = (cart: CartLine[]) => [...cart].sort((a, b) => byMenu(a.id, b.id));
+
 function reducer(cart: CartLine[], action: Action): CartLine[] {
   switch (action.type) {
     case 'add': {
       const item = ITEMS[action.id];
       if (!item) return cart;
       const next = Math.max(0, ...cart.filter((l) => l.id === item.id).map((l) => Number(l.key.split('-')[1] ?? 0))) + 1;
-      return [...cart, { key: item.roastable ? `${item.id}-${next}` : item.id, id: item.id, qty: minOf(item), precooked: false }];
+      return inOrder([...cart, { key: item.roastable ? `${item.id}-${next}` : item.id, id: item.id, qty: minOf(item), precooked: false }]);
     }
     case 'step':
       return cart
@@ -50,7 +52,7 @@ interface CartApi {
 const CartContext = createContext<CartApi | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, dispatch] = useReducer(reducer, undefined, () => storage.get<CartLine[]>(KEY, []).filter((l) => ITEMS[l.id]));
+  const [cart, dispatch] = useReducer(reducer, undefined, () => inOrder(storage.get<CartLine[]>(KEY, []).filter((l) => ITEMS[l.id])));
   useEffect(() => storage.set(KEY, cart), [cart]);
   const api = useMemo<CartApi>(
     () => ({

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
-import { isValidLine, type Line } from '../lib/pricing';
+import { inMenuOrder, isValidLine, type Line } from '../lib/pricing';
 import type { Order, OrderChanges, Status } from './orders';
 
 interface Row {
@@ -14,7 +14,7 @@ const PAGE = 500;
 const REFRESH_MS = 60_000;
 
 const toOrder = (r: Row): Order => {
-  const lines = r.lines.filter(isValidLine);
+  const lines = inMenuOrder(r.lines.filter(isValidLine));
   return {
     no: r.code, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
     note: r.note, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.length - lines.length,

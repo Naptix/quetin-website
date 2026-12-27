@@ -8,6 +8,7 @@ import { STATUSES, type Order, type OrderChanges, type Status } from '../../stor
 import { Confirm, Modal } from './Modal';
 import { OrderEditor } from './OrderEditor';
 import { OrdersPrint } from './PrintLists';
+import { RowButton } from './RowButton';
 import s from './Admin.module.css';
 
 interface Props {
@@ -42,6 +43,20 @@ export function OrdersList({ orders, scope, onStatus, onSave, onDelete }: Props)
               <span className={s.tot}>{hasWeighed(o.lines) ? '± ' : ''}{euro(orderTotal(o.lines))}</span>
             </summary>
             <div className={s.det}>
+              <div className={s.rowActions}>
+                <Modal wide trigger={<RowButton action="edit" of={o.no} />} title={`Bestelling ${o.no} aanpassen`}>
+                  {(close) => <OrderEditor order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}
+                </Modal>
+                {onDelete && (
+                  <Confirm
+                    trigger={<RowButton action="remove" of={o.no} />}
+                    title={`Bestelling ${o.no} verwijderen?`}
+                    description={`De bestelling van ${o.name} verdwijnt voorgoed. Wilt u ze nog kunnen terugzien, kies dan de status geannuleerd.`}
+                    action="Bestelling verwijderen"
+                    onConfirm={() => onDelete(o.no)}
+                  />
+                )}
+              </div>
               <ul>
                 {o.lines.map((line, i) => {
                   const [id, qty, precooked] = line;
@@ -56,20 +71,6 @@ export function OrdersList({ orders, scope, onStatus, onSave, onDelete }: Props)
                 Contact: <a href={`tel:${o.tel.replace(/[^\d+]/g, '')}`}>{o.tel}</a>{o.mail && <>, <a href={`mailto:${encodeURIComponent(o.mail)}`}>{o.mail}</a></>}
                 {o.createdAt && <>. Besteld op {new Date(o.createdAt).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })}</>}
               </p>
-              <div className={s.rowActions}>
-                <Modal wide trigger={<button type="button" className={s.linkBtn}>Aanpassen<span className="vh">: {o.no}</span></button>} title={`Bestelling ${o.no} aanpassen`}>
-                  {(close) => <OrderEditor order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}
-                </Modal>
-                {onDelete && (
-                  <Confirm
-                    trigger={<button type="button" className={s.linkBtn}>Verwijderen<span className="vh">: {o.no}</span></button>}
-                    title={`Bestelling ${o.no} verwijderen?`}
-                    description={`De bestelling van ${o.name} verdwijnt voorgoed. Wilt u ze nog kunnen terugzien, kies dan de status geannuleerd.`}
-                    action="Bestelling verwijderen"
-                    onConfirm={() => onDelete(o.no)}
-                  />
-                )}
-              </div>
             </div>
           </details>
           <div className={s.st}>

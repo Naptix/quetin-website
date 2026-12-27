@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { SAMPLE_ORDERS } from '../data/sampleOrders';
 import type { LocationId, PickupDay } from '../data/shop';
-import type { Line } from '../lib/pricing';
+import { inMenuOrder, type Line } from '../lib/pricing';
 import { storage } from '../lib/storage';
 
 export const STATUSES = ['nieuw', 'bevestigd', 'klaargezet', 'afgehaald', 'geannuleerd'] as const;
@@ -47,7 +47,7 @@ export function useDemoOrders() {
   }, []);
 
   return {
-    orders,
+    orders: orders.map((o) => ({ ...o, lines: inMenuOrder(o.lines) })),
     add: (o: NewOrder) => {
       const fresh = storage.get<Order[]>(KEY, orders);
       const no = nextNo(fresh, o.loc, o.date);

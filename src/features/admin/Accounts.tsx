@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { accountsApi, type Account } from '../../store/accounts';
 import { AccountForm } from './AccountForm';
 import { Confirm, Modal } from './Modal';
+import { RowButton } from './RowButton';
 import s from './Admin.module.css';
 
 /** For the boss: who can open this tool, and as what. */
@@ -48,7 +49,7 @@ export function Accounts({ db, userId }: { db: SupabaseClient; userId: string })
               <div className={s.rowActions}>
                 {a.id === userId ? <a href="#profiel">Mijn profiel</a> : (
                   <>
-                    <Modal trigger={<button type="button" className={s.linkBtn}>Aanpassen<span className="vh">: {a.name}</span></button>} title={`Profiel van ${a.name || a.email}`}>
+                    <Modal trigger={<RowButton action="edit" of={a.name || a.email} />} title={`Profiel van ${a.name || a.email}`}>
                       {(close) => (
                         <AccountForm account={a} onSave={async (values) => { await api.update(a.id, values); close(); reload(); }}>
                           <Button variant="line" onClick={close}>Annuleren</Button>
@@ -56,7 +57,7 @@ export function Accounts({ db, userId }: { db: SupabaseClient; userId: string })
                       )}
                     </Modal>
                     <Confirm
-                      trigger={<button type="button" className={s.linkBtn}>Verwijderen<span className="vh">: {a.name}</span></button>}
+                      trigger={<RowButton action="remove" of={a.name || a.email} />}
                       title={`Profiel van ${a.name || a.email} verwijderen?`}
                       description="Deze persoon kan zich dan niet meer aanmelden. De bestellingen blijven bewaard."
                       action="Profiel verwijderen"

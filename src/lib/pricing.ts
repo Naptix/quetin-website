@@ -18,6 +18,11 @@ export function stepQty(item: MenuItem, current: number, direction: 1 | -1): num
   return next < minOf(item) - 1e-9 ? 0 : next;
 }
 
+const MENU_ORDER = new Map(Object.keys(ITEMS).map((id, i) => [id, i]));
+/** The order of the folder: starters first, desserts last. */
+export const byMenu = (a: string, b: string) => (MENU_ORDER.get(a) ?? Infinity) - (MENU_ORDER.get(b) ?? Infinity);
+export const inMenuOrder = (lines: Line[]) => [...lines].sort((a, b) => byMenu(a[0], b[0]));
+
 const round = (v: number) => Math.round(v * 100) / 100;
 
 export const linePrice = ([id, qty, precooked]: Line) => itemPrice(ITEMS[id], qty) + (precooked ? PRECOOK_PRICE : 0);
