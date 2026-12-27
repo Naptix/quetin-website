@@ -94,7 +94,7 @@ Het Supabase-project `quetin-website` (Frankfurt) bestaat al en de site op Netli
    insert into public.staff (user_id, name, role) select id, 'NAAM', 'baas' from auth.users where email = 'ADRES';
    ```
 
-Verder gaat alles op `/beheer/` zelf. Een baas voegt bij *Profielen* mensen toe met een tijdelijk wachtwoord, geeft iemand een nieuw wachtwoord of neemt de toegang weg. Iedereen past bij *Mijn profiel* de eigen naam, het e-mailadres en het wachtwoord aan. Is een baas het eigen wachtwoord kwijt en is er geen andere baas, stel dan een nieuw in bij *Authentication > Users*.
+Verder gaat alles op `/beheer/` zelf. Een baas voegt bij *Profielen* mensen toe met een tijdelijk wachtwoord, geeft iemand een nieuw wachtwoord of neemt de toegang weg. Iedereen past bij *Mijn profiel* de eigen foto, naam, het e-mailadres en het wachtwoord aan. Is een baas het eigen wachtwoord kwijt en is er geen andere baas, stel dan een nieuw in bij *Authentication > Users*.
 
 Profielen beheren kan enkel met de geheime sleutel van de database. Dat gebeurt daarom in de Edge Function `accounts` (`supabase/functions/accounts/`), die bij elke vraag nakijkt wie er belt. Zet een aangepaste versie online met `npx supabase functions deploy accounts`.
 

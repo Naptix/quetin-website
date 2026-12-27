@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useState } from 'react';
 import { accountsApi, type Account } from '../../store/accounts';
 import { AccountForm } from './AccountForm';
+import { PhotoField } from './PhotoField';
 import s from './Admin.module.css';
 
 export function Profile({ db, account, onSaved }: { db: SupabaseClient; account: Account; onSaved: () => void }) {
@@ -11,6 +12,7 @@ export function Profile({ db, account, onSaved }: { db: SupabaseClient; account:
       <h1>Mijn profiel</h1>
       <p className="small">Uw rol is {account.role}.</p>
       <div className={s.login}>
+        <PhotoField db={db} account={account} onSaved={onSaved} />
         <AccountForm
           own
           account={account}

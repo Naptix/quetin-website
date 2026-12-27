@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { SITE_LIVE } from '../../lib/site';
 import type { Account } from '../../store/accounts';
 import { useLiveOrders } from '../../store/liveOrders';
+import { AccountMenu } from './AccountMenu';
 import { AdminPage } from './AdminPage';
 import { Login } from './Login';
 import { Accounts } from './Accounts';
@@ -37,7 +38,6 @@ function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
       onDelete={isBoss ? remove : undefined}
       problem={problem}
       intro={`${SITE_LIVE ? '' : 'Testbestellingen van de voorbeeldsite. '}Bijgewerkt om ${updatedAt?.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}. Nieuwe bestellingen verschijnen vanzelf.`}
-      actions={<button type="button" className={s.linkBtn} onClick={() => void refresh()}>Vernieuwen</button>}
     />
   );
 }
@@ -48,8 +48,8 @@ function StaffOnly({ db, userId, email }: { db: SupabaseClient; userId: string; 
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    void db.from('staff').select('name, role').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
-      if (current) setAccess(error ? 'error' : data ? { id: userId, email, name: data.name, role: data.role } : 'denied');
+    void db.from('staff').select('name, role, photo').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+      if (current) setAccess(error ? 'error' : data ? { id: userId, email, name: data.name, role: data.role, photo: data.photo } : 'denied');
     });
     return () => { current = false; };
   }, [db, userId, email, attempt]);
@@ -59,9 +59,9 @@ function StaffOnly({ db, userId, email }: { db: SupabaseClient; userId: string; 
     const views: View[] = [
       { id: 'bestellingen', label: 'Bestellingen', content: <Orders db={db} isBoss={isBoss} /> },
       ...(isBoss ? [{ id: 'profielen', label: 'Profielen', content: <Accounts db={db} userId={userId} /> }] : []),
-      { id: 'profiel', label: 'Mijn profiel', content: <Profile db={db} account={access} onSaved={() => setAttempt((n) => n + 1)} /> },
+      { id: 'profiel', label: 'Mijn profiel', hidden: true, content: <Profile db={db} account={access} onSaved={() => setAttempt((n) => n + 1)} /> },
     ];
-    return <Shell views={views} account={<button type="button" onClick={() => signOut(db)}>Afmelden</button>} />;
+    return <Shell views={views} account={<AccountMenu account={access} onSignOut={() => signOut(db)} />} />;
   }
   if (access === 'checking') return <Shell><Message><p role="status">Uw toegang wordt nagekeken.</p></Message></Shell>;
   return (

@@ -45,7 +45,7 @@ export function PickupPrint({ orders, days, locations }: { orders: Order[]; days
   return sheets.filter((sheet) => sheet.list.length).map(({ day, loc, list }) => (
     <table key={day + loc} className={s.pickup}>
       <thead>
-        <tr className={s.sheet}><th colSpan={3}>Afhaallijst, {LOCATIONS[loc].full}, {PICKUP_DAYS[day].label}</th></tr>
+        <tr className={s.sheet}><th colSpan={3}>Afhaallijst, {LOCATIONS[loc].label}, {PICKUP_DAYS[day].label}</th></tr>
         <tr><th>Nr.</th><th>Naam</th><th>Telefoon</th></tr>
       </thead>
       <tbody>{list.map((o) => <tr key={o.no}><td><b>{o.no}</b></td><td>{o.name}</td><td>{o.tel}</td></tr>)}</tbody>

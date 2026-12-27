@@ -1,30 +1,8 @@
-import { useState, type CSSProperties } from 'react';
-import { Button } from '../../components/Button';
+import type { CSSProperties } from 'react';
 import type { LocationId, PickupDay } from '../../data/shop';
-import { categoryColors, productionList, ROAST_COLORS, scopeLabel, type ProductionCategory } from '../../lib/production';
+import { categoryColors, productionList, ROAST_COLORS, scopeLabel } from '../../lib/production';
 import type { Order } from '../../store/orders';
 import s from './Admin.module.css';
-
-function DownloadButton({ categories, scope }: { categories: ProductionCategory[]; scope: string }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
-  const download = async () => {
-    setState('busy');
-    try {
-      // Loaded on demand: the PDF library is large and only needed here.
-      const { downloadProductionPdf } = await import('./productionPdf');
-      await downloadProductionPdf(categories, scope);
-      setState('idle');
-    } catch {
-      setState('failed');
-    }
-  };
-  return (
-    <div className={s.download}>
-      <Button onClick={() => void download()} disabled={state === 'busy'}>{state === 'busy' ? 'Even geduld' : 'Download als pdf'}</Button>
-      <p className={s.problem} role="status">{state === 'failed' && 'De pdf kon niet gemaakt worden. Probeer het opnieuw.'}</p>
-    </div>
-  );
-}
 
 const paint = (id: string) => {
   const { bar, item, total } = categoryColors(id);
@@ -39,7 +17,6 @@ export function ProductionTable({ orders, days, locations }: { orders: Order[]; 
 
   return (
     <div className={s.production}>
-      <DownloadButton categories={categories} scope={scope} />
       {categories.map((category) => {
         const columns = category.hasRoast ? 5 : 4;
         return (

@@ -2,9 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const ROLES = ['baas', 'medewerker'] as const;
 export type Role = (typeof ROLES)[number];
-export interface Account { id: string; name: string; email: string; role: Role }
+export interface Account { id: string; name: string; email: string; role: Role; photo?: string }
 /** `current_password` is needed to change your own e-mail address or password. */
-export type AccountForm = Omit<Account, 'id'> & { password: string; current_password?: string };
+export type AccountForm = Omit<Account, 'id' | 'photo'> & { password: string; current_password?: string };
 
 const PROBLEMS: Record<string, string> = {
   email_exists: 'Voor dit e-mailadres bestaat al een account.',

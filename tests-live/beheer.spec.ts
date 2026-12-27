@@ -13,6 +13,7 @@ const PASSWORD = 'een-lang-testwachtwoord';
 const run = randomUUID().slice(0, 8);
 const boss = `baas-${run}@example.com`;
 const outsider = `ander-${run}@example.com`;
+let bossId = '';
 const helper = `hulp-${run}@example.com`;
 
 const order = (patch: Record<string, unknown> = {}) => ({
@@ -24,6 +25,7 @@ test.beforeAll(async () => {
   for (const email of [boss, outsider, helper]) {
     const { data, error } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
     if (error) throw error;
+    if (email === boss) bossId = data.user.id;
     if (email !== outsider) {
       const added = await admin.from('staff').insert({ user_id: data.user.id, name: email === boss ? `Baas ${run}` : `Hulp ${run}`, role: email === boss ? 'baas' : 'medewerker' });
       if (added.error) throw added.error;
@@ -109,11 +111,12 @@ test('an order from the website reaches the boss, who can process it', async ({ 
   await page.getByLabel('Zoek een bestelling').fill(name);
   await expect(row.getByRole('combobox')).toHaveValue('klaargezet');
 
-  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   await page.getByRole('tab', { name: 'Productielijst' }).click();
   await expect(page.getByRole('table', { name: /^Soepen/ })).toContainText('Consommé van bosduif');
 
-  await page.getByRole('button', { name: 'Afmelden' }).click();
+  await page.getByRole('button', { name: /^Menu van/ }).click();
+  await page.getByRole('menuitem', { name: 'Afmelden' }).click();
   await expect(page.getByRole('heading', { name: 'Aanmelden' })).toBeVisible();
   await expect(page.getByText(name)).toHaveCount(0);
 });
@@ -156,7 +159,7 @@ test('each turkey keeps its own choice to be roasted, up to the production list'
   await add.click();
   await page.getByRole('button', { name: 'Meer Gevulde kalkoen 2' }).click();
   await page.getByRole('listitem').filter({ hasText: 'Gevulde kalkoen 2' }).getByRole('checkbox').check();
-  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   await page.getByRole('button', { name: 'Afhaling kiezen' }).click();
   await page.getByRole('radio', { name: /31\/12/ }).click();
   await page.getByRole('radio', { name: /Winkel/ }).click();
@@ -167,7 +170,7 @@ test('each turkey keeps its own choice to be roasted, up to the production list'
 
   await signIn(page, boss);
   await page.getByRole('tab', { name: 'Productielijst' }).click();
-  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   const mine = page.getByRole('row', { name: new RegExp(`Kalkoen ${run}`) });
   await expect(mine).toHaveCount(2);
   await expect(mine.filter({ hasText: '4 gasten' })).toContainText('Nee');
@@ -208,7 +211,7 @@ test('the shop changes an order, gets a new number when it moves, and the boss r
   await row.getByRole('button', { name: /^Aanpassen/ }).click();
 
   const editor = page.getByRole('dialog');
-  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => v.id)).toEqual([]);
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   await editor.getByLabel('Afhaalplaats').selectOption('S');
   await expect(editor).toContainText('nieuw nummer');
   await editor.getByLabel(/^Consommé/).fill('2.5');
@@ -250,6 +253,9 @@ test('staff can change orders, but not remove them, break them or manage profile
   expect(await ask(db, { action: 'update', ...own, password: 'nog-een-wachtwoord', current_password: 'fout-wachtwoord' })).toBe(400);
   expect(await ask(db, { action: 'update', ...own, name: `Hulp ${run}`, role: 'baas' })).toBeUndefined();
   expect((await admin.from('staff').select('role').eq('user_id', own.id).single()).data).toEqual({ role: 'medewerker' });
+  expect((await db.from('staff').update({ role: 'baas' }).eq('user_id', own.id)).error).not.toBeNull();
+  expect((await db.from('staff').update({ photo: '' }).eq('user_id', bossId).select('user_id')).data).toEqual([]);
+  expect((await db.from('staff').update({ photo: 'https://example.com/x.jpg' }).eq('user_id', own.id)).error).not.toBeNull();
   expect(await ask(visitor(), { action: 'list' })).toBe(403);
   const other = visitor();
   const { data: stranger } = await other.auth.signInWithPassword({ email: outsider, password: PASSWORD });
@@ -260,7 +266,7 @@ test('staff can change orders, but not remove them, break them or manage profile
   expect(await ask(chief, { action: 'remove', id: stranger.user!.id })).toBe(404);
 
   await signIn(page, helper);
-  await expect(page.getByRole('link', { name: 'Mijn profiel' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Bestellingen' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Profielen' })).toHaveCount(0);
 });
 
@@ -279,7 +285,7 @@ test('the boss adds, changes and removes a profile', async ({ page, browser }) =
   await form.getByRole('button', { name: 'Bewaren' }).click();
   const row = page.getByRole('listitem').filter({ hasText: email });
   await expect(row).toContainText('medewerker');
-  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 
   const colleague = await (await browser.newContext()).newPage();
   await signIn(colleague, email);
@@ -300,8 +306,13 @@ test('the boss adds, changes and removes a profile', async ({ page, browser }) =
 test('everyone changes their own name, address and password', async ({ page }) => {
   const email = `verhuisd-${run}@example.com`;
   await signIn(page, helper);
-  await page.getByRole('link', { name: 'Mijn profiel' }).click();
-  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole('button', { name: /^Menu van/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Profielen beheren' })).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  await page.getByRole('menuitem', { name: 'Profiel aanpassen' }).click();
+  await page.getByLabel('Foto kiezen').setInputFiles('src/assets/logo.png');
+  await expect(page.getByRole('button', { name: /^Menu van/ }).locator('img')).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
   await page.getByLabel(/^E-mailadres/).fill(email);
   await page.getByLabel('Nieuw wachtwoord').fill(`${PASSWORD}-nieuw`);
   await page.getByRole('button', { name: 'Bewaren' }).click();
@@ -330,7 +341,7 @@ test('orders and the pick-up list print as plain lists', async ({ page }) => {
   await page.emulateMedia({ media: 'screen' });
   await page.getByRole('button', { name: 'Afhaallijst afdrukken' }).click();
   await page.emulateMedia({ media: 'print' });
-  const list = page.getByRole('table', { name: '' }).filter({ hasText: 'Afhaallijst, Winkel, Maastrichterstraat 14, donderdag 31 december' });
+  const list = page.getByRole('table', { name: '' }).filter({ hasText: 'Afhaallijst, Winkel, donderdag 31 december' });
   const numbers = (await list.locator('tbody td:first-child').allInnerTexts()).map((n) => Number(n.split('-')[1]));
   expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
   await expect(list).toContainText(`Druk ${run}`);

@@ -8,6 +8,7 @@ import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
 import { scopeLabel } from '../../lib/production';
 import type { Order, OrderChanges, Status } from '../../store/orders';
+import { DownloadButton } from './DownloadButton';
 import { OrdersList } from './OrdersList';
 import { PickupPrint } from './PrintLists';
 import { ProductionTable } from './ProductionTable';
@@ -61,6 +62,7 @@ export function AdminPage({ orders, onStatus, onSave, onDelete, intro, problem, 
   const toRoast = active.flatMap((o) => o.lines.filter(([, , precooked]) => precooked)).length;
   const days: PickupDay[] = day === 'alle' ? ['24/12', '31/12'] : [day];
   const locations: LocationId[] = loc === 'alle' ? ['M', 'S'] : [loc];
+  const scope = scopeLabel(days, locations);
 
   return (
     <div className={`container ${s.page}`}>
@@ -80,21 +82,25 @@ export function AdminPage({ orders, onStatus, onSave, onDelete, intro, problem, 
 
       <div className={s.toolbar}>
         <Segmented label="Afhaaldag" value={day} onChange={setDay} options={[['alle', 'Alle dagen'], ['24/12', '24 december'], ['31/12', '31 december']]} />
-        <Segmented label="Afhaalplaats" value={loc} onChange={setLoc} options={[['alle', 'Beide'], ['M', 'Winkel'], ['S', 'Singelbeekstraat']]} />
-        <div className={s.actions}>
-          <button type="button" className={s.linkBtn} onClick={() => window.print()}>{tab === 'orders' ? 'Bestellingen afdrukken' : 'Productielijst afdrukken'}</button>
-          <button type="button" className={s.linkBtn} onClick={printPickup}>Afhaallijst afdrukken</button>
-          {actions}
-        </div>
+        <Segmented label="Afhaalplaats" value={loc} onChange={setLoc} options={[['alle', 'Beide'], ['M', 'Winkel'], ['S', 'Afhaalpunt']]} />
+        {actions && <div className={s.actions}>{actions}</div>}
       </div>
 
       {pickup && <div className={s.printOnly}><PickupPrint orders={filtered} days={days} locations={locations} /></div>}
       <Tabs.Root value={tab} onValueChange={setTab} className={clsx(pickup && s.screenOnly)}>
-        <Tabs.List className={s.tabsList} aria-label="Weergave">
-          <Tabs.Trigger value="orders">Bestellingen</Tabs.Trigger>
-          <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
-        </Tabs.List>
-        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scopeLabel(days, locations)} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
+        <div className={s.tabsRow}>
+          <Tabs.List className={s.tabsList} aria-label="Weergave">
+            <Tabs.Trigger value="orders">Bestellingen</Tabs.Trigger>
+            <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
+          </Tabs.List>
+          <div className={s.tools}>
+            <button type="button" className={s.tool} onClick={() => window.print()}>{tab === 'orders' ? 'Bestellingen afdrukken' : 'Productielijst afdrukken'}</button>
+            {tab === 'orders'
+              ? <button type="button" className={s.tool} onClick={printPickup}>Afhaallijst afdrukken</button>
+              : <DownloadButton orders={active} scope={scope} />}
+          </div>
+        </div>
+        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scope} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
         <Tabs.Content value="production"><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
       </Tabs.Root>
     </div>

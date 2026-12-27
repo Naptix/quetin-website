@@ -43,7 +43,7 @@ export const PARKING_STREETS = [
 
 export const LOCATIONS: Record<LocationId, { label: string; full: string; hours: string; slots: string[] }> = {
   M: {
-    label: 'De winkel', full: 'Winkel, Maastrichterstraat 14', hours: '9 tot 15 uur',
+    label: 'Winkel', full: 'Winkel, Maastrichterstraat 14', hours: '9 tot 15 uur',
     slots: ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30'],
   },
   S: { label: 'Afhaalpunt', full: 'Afhaalpunt, Singelbeekstraat 71', hours: '11 tot 13 uur', slots: ['11:00', '11:30', '12:00', '12:30'] },

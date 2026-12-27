@@ -1,7 +1,9 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
+import logo from '../../assets/logo.png';
 import s from './Shell.module.css';
 
-export interface View { id: string; label: string; content: ReactNode }
+/** `hidden` pages are reached from the account menu instead of the bar. */
+export interface View { id: string; label: string; content: ReactNode; hidden?: boolean }
 
 const subscribe = (changed: () => void) => {
   window.addEventListener('hashchange', changed);
@@ -16,10 +18,10 @@ export function Shell({ views = [], account, children }: { views?: View[]; accou
     <>
       <header className={s.bar}>
         <div className={`container ${s.in}`}>
-          <span className={s.brand}>Quetin beheer</span>
-          {views.length > 1 && (
+          <a className={s.brand} href="#bestellingen"><img src={logo.src} alt="" width={44} height={44} /> Quetin beheer</a>
+          {views.length > 0 && (
             <nav aria-label="Beheer">
-              {views.map((v) => <a key={v.id} href={`#${v.id}`} aria-current={v === view ? 'page' : undefined}>{v.label}</a>)}
+              {views.filter((v) => !v.hidden).map((v) => <a key={v.id} href={`#${v.id}`} aria-current={v === view ? 'page' : undefined}>{v.label}</a>)}
             </nav>
           )}
           {account}
