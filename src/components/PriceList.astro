@@ -1,0 +1,21 @@
+---
+/** The holiday menu as plain text, for search engines and visitors without JavaScript; the order form replaces it. */
+import { MENU } from '../data/menu';
+import { euro } from '../lib/format';
+import { unitLabel } from '../lib/pricing';
+---
+
+<div class="container section plain">
+  <h2>De feestkaart</h2>
+  {MENU.map((c) => (
+    <section>
+      <h3>{c.title}</h3>
+      <ul>{c.items.map((i) => <li>{[i.name, i.detail].filter(Boolean).join(', ')}: {euro(i.price)} {unitLabel[i.unit]}</li>)}</ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  :global(.js) .plain { display: none; }
+  h3 { margin-block: var(--space-lg) var(--space-xs); }
+</style>

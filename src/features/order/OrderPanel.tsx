@@ -25,9 +25,10 @@ export function OrderPanel({ step, onStep, open, onOpenChange, onPlace }: Props)
 
   return (
     <>
-      <aside className={clsx(s.panel, open && s.open)} aria-label="Uw bestelling">
+      <aside data-cart className={clsx(s.panel, open && s.open)} aria-label="Uw bestelling">
         <h2>
           {step === 'cart' ? 'Uw bestelling' : 'Afhaling'}
+          {count > 0 && <span key={count} className={s.count} aria-hidden="true">{count}</span>}
           <button type="button" className={s.close} onClick={() => onOpenChange(false)} aria-label="Sluiten">×</button>
         </h2>
         {step === 'cart' ? (
@@ -41,7 +42,7 @@ export function OrderPanel({ step, onStep, open, onOpenChange, onPlace }: Props)
           <CheckoutForm onBack={() => onStep('cart')} onSubmit={onPlace} />
         )}
       </aside>
-      <div className={s.bar}>
+      <div className={s.bar} data-cart>
         <div><span>{count ? `${count} ${count === 1 ? 'gerecht' : 'gerechten'}` : 'Nog niets gekozen'}</span><strong>{approx}{euro(total)}</strong></div>
         <Button variant="light" onClick={() => onOpenChange(true)}>Bekijk</Button>
       </div>

@@ -1,6 +1,7 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { useEffect, useRef, useState } from 'react';
 import { MENU } from '../../data/menu';
+import { glideTo } from '../../lib/glide';
 import { storage } from '../../lib/storage';
 import { useCart } from '../../store/cart';
 import type { NewOrder, Order } from '../../store/orders';
@@ -28,8 +29,8 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
 
   const changeTab = (next: string) => {
     setTab(next);
-    const top = panelTop.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) panelTop.current?.scrollIntoView({ block: 'start' });
+    const top = panelTop.current;
+    if (top && top.getBoundingClientRect().top < 0) glideTo(top);
   };
 
   return (
@@ -53,8 +54,9 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
               })}
             </Tabs.List>
             <div ref={panelTop}>
+              {/* Every category stays in the page, so search engines find all dishes and not only the open tab. */}
               {MENU.map((c) => (
-                <Tabs.Content key={c.id} value={c.id} className={s.panel}>
+                <Tabs.Content key={c.id} value={c.id} className={s.panel} forceMount hidden={c.id !== tab}>
                   <h2>{c.title}</h2>
                   <p className={s.intro}>{c.intro ?? 'Prijzen zoals in de folder.'}</p>
                   {c.items.map((item) => <MenuRow key={item.id} item={item} />)}

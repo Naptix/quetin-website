@@ -14,7 +14,7 @@
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 1.875rem; --text-3xl: 2.375rem;
   --text-display: clamp(2.75rem, 4.2vw + 1rem, 5.25rem); --text-section: clamp(2.25rem, 2.4vw + 1rem, 3.5rem); --text-title: 1.3125rem; --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.375rem);
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); --dur: 160ms; --ease-long: cubic-bezier(0.16, 1, 0.3, 1); --dur-long: 900ms;
   --container: 1360px; --gutter: 64px; --gap-columns: 40px; --section-gap: 128px;
   --z-sticky: 200; --z-nav: 300; --z-modal: 400;
 
@@ -23,6 +23,12 @@
   --color-ink: oklch(21% 0.012 55); --color-ink-2: oklch(33% 0.014 55); --color-muted: oklch(45% 0.017 60);
   --color-rule: oklch(83% 0.026 80); --color-gold: oklch(64% 0.085 78); --color-on-ink: oklch(96% 0.014 85); --color-on-ink-2: oklch(80% 0.018 80);
   --color-focus: oklch(21% 0.012 55); --color-focus-dark: oklch(96% 0.014 85); --color-error: oklch(44% 0.15 27); --color-scrim: oklch(21% 0.012 55 / 0.55);
+
+  /* colour: the red of the meat, the green of the herbs beside it, and tints of both */
+  --color-wine: oklch(35% 0.115 18); --color-wine-2: oklch(42% 0.135 20); --color-wine-deep: oklch(23% 0.06 18); --color-forest: oklch(32% 0.05 160); --color-forest-deep: oklch(25% 0.04 160);
+  --color-blush: oklch(89.5% 0.036 42); --color-sage: oklch(89% 0.032 125); --color-honey: oklch(90.5% 0.055 82); --color-brass: oklch(83% 0.095 82);
+  /* accent: main buttons and chosen states; the shop's own tool sets its own */
+  --color-accent: var(--color-wine); --color-accent-2: var(--color-wine-2);
 
   --font-display: "Libre Caslon Display", "Libre Caslon Text", Georgia, serif;
   --font-serif: "Libre Caslon Text", Georgia, serif;

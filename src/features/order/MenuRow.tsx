@@ -1,5 +1,6 @@
 import { PRECOOK_PRICE, TURKEY_SIZES, type MenuItem } from '../../data/menu';
 import { euro, num } from '../../lib/format';
+import { flyToCart } from '../../lib/flyToCart';
 import { qtyLabel, unitLabel } from '../../lib/pricing';
 import { useCart, type CartLine } from '../../store/cart';
 import s from './MenuRow.module.css';
@@ -67,7 +68,7 @@ export function MenuRow({ item }: { item: MenuItem }) {
         {sub && <p className={s.detail}>{sub.charAt(0).toUpperCase() + sub.slice(1)}</p>}
         <div className={s.ctl}>
           {chosen.length && !item.roastable ? <Stepper line={chosen[0]} item={item} /> : (
-            <button type="button" className={s.add} onClick={() => add(item.id)}>
+            <button type="button" className={s.add} onClick={(e) => { flyToCart(e.currentTarget); add(item.id); }}>
               {chosen.length ? 'Nog een' : 'Toevoegen'}<span className="vh">: {item.name}</span>
             </button>
           )}

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from './Photo.astro';
 import { isCurrent, NAV } from '../data/nav';
 import { SHOP } from '../data/shop';
 import logo from '../assets/logo.png';
@@ -10,7 +10,7 @@ const path = Astro.url.pathname;
 <header class="nav">
   <div class="container inner">
     <a class="mark" href="/" aria-label={`Slagerij ${SHOP.name}, naar de startpagina`}>
-      <Image src={logo} alt="" width={60} height={60} loading="eager" />
+      <Photo src={logo} alt="" widths={[60, 120, 180]} sizes="60px" loading="eager" />
       <span><b>{SHOP.name}</b><small>Beenhouwerij en traiteur sinds {SHOP.since}</small></span>
     </a>
 
@@ -47,16 +47,17 @@ const path = Astro.url.pathname;
 </script>
 
 <style>
-  .nav { position: sticky; top: 0; z-index: var(--z-nav); background: var(--color-paper); border-bottom: var(--hair) solid var(--color-ink); }
+  .nav { position: sticky; top: 0; z-index: var(--z-nav); background: var(--color-paper); view-transition-name: kop; }
+  .mark img { transition: rotate 700ms var(--ease-long); }
+  .mark:hover img { rotate: -12deg; }
   .inner { display: flex; align-items: center; gap: var(--space-lg); min-height: var(--nav-h); padding-block: var(--space-xs); }
   .mark { display: flex; align-items: center; gap: var(--space-md); text-decoration: none; flex: none; }
   .mark img { width: 60px; height: 60px; }
   .mark b { display: block; font-family: var(--font-display); font-weight: 400; font-size: var(--text-2xl); line-height: 1; }
   .mark small { font-size: var(--text-sm); color: var(--color-muted); }
   .links { display: flex; gap: var(--space-md) var(--space-lg); }
-  .links a { text-decoration: none; padding-block: var(--space-xs); border-bottom: var(--hair) solid transparent; transition: border-color var(--dur) var(--ease); white-space: nowrap; }
-  .links a:hover { border-color: var(--color-gold); }
-  .links a[aria-current] { border-color: var(--color-ink); }
+  .links a { text-decoration: none; padding-block: var(--space-xs); white-space: nowrap; background: linear-gradient(var(--color-wine), var(--color-wine)) 0 100% / 0 2px no-repeat; transition: background-size 320ms var(--ease-long); }
+  .links a:hover, .links a[aria-current] { background-size: 100% 2px; }
   .links .ext { color: var(--color-muted); }
   .shop { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-lg); text-align: right; flex: none; }
   .open { font-size: var(--text-sm); line-height: 1.4; }
@@ -67,14 +68,18 @@ const path = Astro.url.pathname;
   .toggle { display: none; min-height: 44px; padding-inline: var(--space-md); border: var(--hair) solid var(--color-ink); border-radius: var(--radius); background: transparent; }
   .toggle:active { background: var(--color-paper-2); }
 
+  .open b { color: var(--color-wine); }
+  @keyframes menu-open { from { opacity: 0; transform: translateY(-10px); } }
   @media (max-width: 92rem) { .mark small { display: none; } }
   @media (max-width: 80rem) { .open a { display: none; } }
-  @media (max-width: 64rem) {
+  /* wide screens: the menu needs the room; the number stands in the footer, at "Langskomen" and on the contact page */
+  @media (min-width: 72.01rem) { .tel { display: none; } }
+  @media (max-width: 72rem) {
     .inner { flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
     .toggle { display: inline-flex; align-items: center; order: 2; margin-inline-start: auto; }
     .shop { order: 1; margin-inline-start: auto; }
     .links { order: 3; display: none; width: 100%; flex-direction: column; gap: 0; padding-block: var(--space-xs) var(--space-md); }
-    .links[data-open] { display: flex; }
+    .links[data-open] { display: flex; animation: menu-open 320ms var(--ease-long); }
     .links a { padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-lg); }
   }
   @media (max-width: 40rem) {

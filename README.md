@@ -25,24 +25,25 @@ GitHub Actions draait dezelfde controles bij elke push (`.github/workflows/ci.ym
 
 ## Stack
 
-- **Astro 7**: statische pagina's, snel en goed voor zoekmachines. Afbeeldingen worden automatisch verkleind naar WebP.
+- **Astro 7**: statische pagina's, snel en goed voor zoekmachines. Foto's worden automatisch verkleind naar AVIF, met WebP voor oudere browsers.
 - **React 19 + Radix UI** enkel waar interactie nodig is: de feestbestelling en het overzicht voor de zaak (islands).
 - **TypeScript strict**, **CSS Modules** in de React-delen en gewone scoped CSS in de Astro-pagina's.
 - Lettertypes zelf gehost via Fontsource (geen verzoeken naar Google).
-- Ontwerp: crème papier, zwarte inkt en gouden haarlijnen, Libre Caslon en Libre Franklin. Alle kleuren, maten en lettertypes staan in `src/styles/tokens.css`.
+- Ontwerp: crème papier met bordeaux (vlees), donkergroen (kruiden) en zachte tinten daarvan, Libre Caslon en Libre Franklin. Alle kleuren, maten en lettertypes staan in `src/styles/tokens.css`.
+- Beweging: `src/styles/motion.css` en `src/scripts/motion.ts`. Zet `data-reveal`, `data-reveal="image"` of `data-stagger` op een element om het te laten binnenkomen bij het scrollen, `data-count` op een getal dat moet oplopen, en `frame drift` rond een foto die mee moet schuiven. Links naar een plek op dezelfde pagina scrollen vanzelf vloeiend (`src/lib/glide.ts`). Wie op zijn toestel "minder beweging" aanzet, krijgt alles stil.
 
 ## Structuur
 
 ```
 src/
-  assets/            foto's, tekeningen en labels (van de vorige site)
+  assets/            foto's, tekeningen en labels (van de vorige site), en vrije sfeerfoto's in stock/
   components/        header, footer, openingsuren, blokken die op meerdere pagina's terugkomen
   content/vlees/     één Markdown-bestand per vleessoort (tekst, herkomst, stukken)
   data/              winkelgegevens, menu en prijzen van de folder, feestseizoen, opwarmingsgids, geschiedenis
   features/order/    de feestbestelling (React)
   features/admin/    het beheer voor de zaak: bestellingen, productielijst en profielen (React)
-  layouts/           paginasjabloon met SEO (meta, Open Graph, schema.org)
-  lib/               prijsberekening, openingsuren, opslag
+  layouts/           paginasjabloon met SEO (meta, Open Graph)
+  lib/               prijsberekening, openingsuren, opslag, bedrijfsgegevens voor zoekmachines (seo.ts)
   pages/             één bestand per pagina; de URL volgt de bestandsnaam
   store/             winkelmandje en bestellingen
 tests/               Playwright-tests van de site
@@ -165,9 +166,16 @@ Het bezoek wordt geteld op de server van Netlify, door de Edge Function `netlify
 
 Een nieuwe pagina moet in `src/data/pages.ts` staan om mee te tellen. Een test kijkt dat na. Bezoek op een ander adres dan quetin.be telt apart, als test.
 
+## Zoekmachines en snelheid
+
+- **Titel en omschrijving**: elke pagina geeft ze mee aan `BaseLayout`. Hou de titel onder 65 tekens (met de naam van de zaak erbij) en de omschrijving rond 150. `crumb` en `parent` bepalen het pad in de zoekresultaten. `tests/seo.spec.ts` kijkt dit na.
+- **Gegevens voor Google** (`src/lib/seo.ts`): adres, telefoon, openingsuren en afwijkende feesturen komen uit `src/data/shop.ts`. Pas je de uren daar aan, dan volgt de rest bij de volgende build.
+- **Foto's**: gebruik `src/components/Photo.astro`. Geef bij `sizes` de breedte die de foto echt inneemt, en `priority` enkel aan de foto bovenaan de pagina.
+- **Bij de lancering**: meld quetin.be aan in Google Search Console, dien daar `sitemap-index.xml` in en kijk na of het Google-bedrijfsprofiel dezelfde naam, uren en link toont.
+
 ## Oude adressen
 
-Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`redirects` in `astro.config.mjs`), zodat Google en bladwijzers blijven werken.
+De adressen van de vorige WordPress-site met een nieuwe tegenhanger sturen door (`redirects` in `astro.config.mjs`), zodat Google en bladwijzers blijven werken. De build schrijft ze ook als echte 301-doorverwijzingen voor Netlify in `dist/_redirects`. Kortingsbonnen, stempelkaart, paas- en valentijnsmenu hebben geen nieuwe pagina en geven de 404-pagina.
 
 ## Nog te doen voor livegang
 
