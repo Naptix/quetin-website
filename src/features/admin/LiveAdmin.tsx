@@ -9,11 +9,12 @@ import { AdminPage } from './AdminPage';
 import { Analysis } from './Analysis';
 import { Login } from './Login';
 import { Accounts } from './Accounts';
+import { CodeStep } from './CodeStep';
 import { Profile } from './Profile';
 import { Shell, type View } from './Shell';
 import s from './Admin.module.css';
 
-type Access = 'checking' | 'denied' | 'error' | Account;
+type Access = 'checking' | 'denied' | 'error' | { factorId: string } | Account;
 
 const signOut = (db: SupabaseClient) => void db.auth.signOut({ scope: 'local' });
 
@@ -50,18 +51,28 @@ function StaffOnly({ db, userId, email }: { db: SupabaseClient; userId: string; 
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    void db.from('staff').select('name, role, photo').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
-      if (current) setAccess(error ? 'error' : data ? { id: userId, email, name: data.name, role: data.role, photo: data.photo } : 'denied');
-    });
+    const check = async (): Promise<Access> => {
+      const [factors, level] = await Promise.all([db.auth.mfa.listFactors(), db.auth.mfa.getAuthenticatorAssuranceLevel()]);
+      if (factors.error || level.error) return 'error';
+      const factor = factors.data.totp[0];
+      if (factor && level.data.currentLevel !== 'aal2') return { factorId: factor.id };
+      const { data, error } = await db.from('staff').select('name, role, photo').eq('user_id', userId).maybeSingle();
+      return error ? 'error' : data ? { id: userId, email, name: data.name, role: data.role, photo: data.photo, code: !!factor } : 'denied';
+    };
+    void check().catch(() => 'error' as const).then((next) => { if (current) setAccess(next); });
     return () => { current = false; };
   }, [db, userId, email, attempt]);
 
+  const recheck = () => setAttempt((n) => n + 1);
+  if (typeof access === 'object' && 'factorId' in access) {
+    return <Shell><CodeStep db={db} factorId={access.factorId} onDone={recheck} onSignOut={() => signOut(db)} /></Shell>;
+  }
   if (typeof access === 'object') {
     const isBoss = access.role === 'baas';
     const views: View[] = [
       { id: 'bestellingen', label: 'Bestellingen', content: <Orders db={db} isBoss={isBoss} /> },
       ...(isBoss ? [{ id: 'analyse', label: 'Analyse', content: <Analysis db={db} /> }, { id: 'profielen', label: 'Profielen', content: <Accounts db={db} userId={userId} /> }] : []),
-      { id: 'profiel', label: 'Mijn profiel', hidden: true, content: <Profile db={db} account={access} onSaved={() => setAttempt((n) => n + 1)} /> },
+      { id: 'profiel', label: 'Mijn profiel', hidden: true, content: <Profile db={db} account={access} onSaved={recheck} /> },
     ];
     return <Shell views={views} account={<AccountMenu account={access} onSignOut={() => signOut(db)} />} />;
   }
@@ -70,7 +81,7 @@ function StaffOnly({ db, userId, email }: { db: SupabaseClient; userId: string; 
     <Shell><Message>
       <h1>{access === 'denied' ? 'Geen toegang' : 'Even geen verbinding'}</h1>
       <p>{access === 'denied' ? 'Dit account mag de bestellingen niet bekijken.' : 'De database is niet bereikbaar. Controleer de internetverbinding.'}</p>
-      {access === 'error' && <Button onClick={() => setAttempt((n) => n + 1)}>Opnieuw proberen</Button>}{' '}
+      {access === 'error' && <Button onClick={recheck}>Opnieuw proberen</Button>}{' '}
       <Button variant="line" onClick={() => signOut(db)}>Afmelden</Button>
     </Message></Shell>
   );

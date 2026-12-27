@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { accountsApi, type Account } from '../../store/accounts';
 import { AccountForm } from './AccountForm';
 import { PhotoField } from './PhotoField';
+import { TwoStep } from './TwoStep';
 import s from './Admin.module.css';
 
 export function Profile({ db, account, onSaved }: { db: SupabaseClient; account: Account; onSaved: () => void }) {
@@ -28,6 +29,7 @@ export function Profile({ db, account, onSaved }: { db: SupabaseClient; account:
           }}
         />
         <p role="status" className={s.saved}>{saved && 'Uw profiel is bewaard.'}</p>
+        <TwoStep db={db} account={account} onChanged={onSaved} />
       </div>
     </div>
   );

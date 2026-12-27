@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
@@ -7,7 +7,18 @@ const url = process.env.TEST_SUPABASE_URL!;
 const key = process.env.TEST_SUPABASE_KEY!;
 const options = { auth: { persistSession: false } };
 const admin = createClient(url, process.env.TEST_SUPABASE_SECRET!, options);
-const visitor = () => createClient(url, key, options);
+/** Every visitor has an own internet address, because the database limits the orders per address. */
+const address = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
+const visitor = (ip = address()) => createClient(url, key, { ...options, global: { headers: { 'cf-connecting-ip': ip } } });
+
+/** The six digits an app on a phone shows for this key (RFC 6238). `step` 1 is the next code. */
+function totp(secret: string, step = 0) {
+  const bits = [...secret.replace(/=+$/, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + step));
+  const mac = createHmac('sha1', Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))).update(counter).digest();
+  return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
 
 const PASSWORD = 'een-lang-testwachtwoord';
 const run = randomUUID().slice(0, 8);
@@ -152,6 +163,8 @@ test('orders are numbered per place and day, also when they arrive together', as
 });
 
 test('each turkey keeps its own choice to be roasted, up to the production list', async ({ page }) => {
+  // Contrast is measured on the settled page, not while something is still fading in.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/feestdagen/');
   await page.getByRole('tab', { name: /Kalkoen/ }).click();
   const add = page.getByRole('button', { name: /(Toevoegen|Nog een) ?: Gevulde kalkoen/ });
@@ -470,4 +483,93 @@ test('a note goes to the kitchen with its own dish, typed by the customer or pla
   await expect(under(/^Soepen/)).toContainText('Opmerking: zonder groentjes');
   const { data } = await admin.from('orders').select('lines, note_done').eq('name', name).single().throwOnError();
   expect(data).toEqual({ note_done: true, lines: [['s1', 0.5, null, 'zonder groentjes'], ['k1', 4, false, 'Kalkoen niet ontbeend']] });
+});
+
+test('one connection can only place a limited number of orders per hour', async () => {
+  const ip = address();
+  for (let i = 0; i < 20; i++) expect((await visitor(ip).rpc('place_order', order())).error).toBeNull();
+  expect((await visitor(ip).rpc('place_order', order())).error?.message).toBe('too_many_orders');
+  expect((await visitor().rpc('place_order', order())).error).toBeNull();
+  expect((await visitor().rpc('place_order', order({ p_phone: 'geen nummer' }))).error?.message).toBe('invalid_phone');
+});
+
+test('the customer reads why an order is refused', async ({ page }) => {
+  await page.route('**/rpc/place_order', (route) => route.fulfill({ status: 400, json: { message: 'too_many_orders' } }));
+  await page.goto('/feestdagen/');
+  await page.getByRole('tab', { name: /Soepen/ }).click();
+  await page.getByRole('button', { name: /Toevoegen/ }).first().click();
+  await page.getByRole('button', { name: 'Afhaling kiezen' }).click();
+  await page.getByRole('radio', { name: /31\/12/ }).click();
+  await page.getByRole('radio', { name: /Winkel/ }).click();
+  await page.getByLabel(/Naam/).fill('Veel');
+  await page.getByLabel(/Telefoon/).fill('0470 98 76 54');
+  await page.getByRole('button', { name: 'Bestelling plaatsen' }).click();
+  await expect(page.getByText(/veel bestellingen vanaf uw internetverbinding/)).toBeVisible();
+});
+
+test('with the extra code on, a password alone opens nothing, and the boss can turn it off for a lost phone', async ({ page }) => {
+  const email = `code-${run}@example.com`;
+  const { data: made } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+  await admin.from('staff').insert({ user_id: made.user!.id, name: `Code ${run}`, role: 'baas' }).throwOnError();
+  const placed = await visitor().rpc('place_order', order({ p_name: `Geheim ${run}` }));
+
+  await signIn(page, email);
+  await page.getByRole('button', { name: /^Menu van/ }).click();
+  await page.getByRole('menuitem', { name: 'Profiel aanpassen' }).click();
+  await page.getByRole('button', { name: 'Extra code instellen' }).click();
+  await expect(page.getByRole('img', { name: 'QR-code voor de app' })).toBeVisible();
+  expect(await page.getByRole('img', { name: 'QR-code voor de app' }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  const secret = await page.getByText(/^[A-Z2-7]{32}$/).innerText();
+  await page.getByLabel('Code uit de app').fill('000000');
+  await page.getByRole('button', { name: 'Aanzetten' }).click();
+  await expect(page.getByText('Deze code klopt niet')).toBeVisible();
+  await page.getByLabel('Code uit de app').fill(totp(secret));
+  await page.getByRole('button', { name: 'Aanzetten' }).click();
+  await expect(page.getByText('De extra code staat aan')).toBeVisible();
+
+  // The database itself refuses a login without the code.
+  const thief = visitor();
+  await thief.auth.signInWithPassword({ email, password: PASSWORD });
+  expect((await thief.from('orders').select('code')).data).toEqual([]);
+  expect((await thief.from('orders').delete().eq('code', placed.data).select('code')).data).toEqual([]);
+  expect((await thief.functions.invoke('accounts', { body: { action: 'list' } })).error?.context?.status).toBe(403);
+  const { data: factors } = await thief.auth.mfa.listFactors();
+  expect((await thief.auth.mfa.unenroll({ factorId: factors!.totp[0].id })).error).not.toBeNull();
+
+  await page.getByRole('button', { name: /^Menu van/ }).click();
+  await page.getByRole('menuitem', { name: 'Afmelden' }).click();
+  await signIn(page, email);
+  await expect(page.getByRole('heading', { name: 'Extra code' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.getByLabel('Code uit de app').fill(totp(secret, 1));
+  await page.getByRole('button', { name: 'Verder' }).click();
+  await page.getByLabel('Zoek een bestelling').fill(`Geheim ${run}`);
+  await expect(page.getByRole('article')).toHaveCount(1);
+
+  await page.getByRole('button', { name: /^Menu van/ }).click();
+  await page.getByRole('menuitem', { name: 'Afmelden' }).click();
+  await signIn(page, boss);
+  await page.getByRole('link', { name: 'Profielen' }).click();
+  const row = page.getByRole('listitem').filter({ hasText: email });
+  await expect(row).toContainText('met extra code');
+  await row.getByRole('button', { name: /^Extra code uitzetten/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Extra code uitzetten' }).click();
+  await expect(row).not.toContainText('met extra code');
+  const again = visitor();
+  await again.auth.signInWithPassword({ email, password: PASSWORD });
+  expect((await again.from('orders').select('code').eq('code', placed.data).eq('season', 'test')).data).toHaveLength(1);
+});
+
+test('the shop downloads a spare copy, and the history stays out of reach of the browser', async ({ page }) => {
+  await signIn(page, boss);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Reservekopie downloaden' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^reservekopie bestellingen \d{4}-\d\d-\d\d\.csv$/);
+  const db = visitor();
+  await db.auth.signInWithPassword({ email: boss, password: PASSWORD });
+  for (const table of ['order_history', 'order_attempts']) {
+    expect((await db.schema('private').from(table).select('*')).error).not.toBeNull();
+    expect((await db.from(table).select('*')).error).not.toBeNull();
+  }
 });

@@ -44,7 +44,7 @@ export function Accounts({ db, userId }: { db: SupabaseClient; userId: string })
         <ul className={s.accounts}>
           {accounts.map((a) => (
             <li key={a.id}>
-              <div><strong>{a.name || a.email}</strong>{a.id === userId && <span className={s.tag}>uzelf</span>}<br /><span className="small">{a.email}</span></div>
+              <div><strong>{a.name || a.email}</strong>{a.id === userId && <span className={s.tag}>uzelf</span>}<br /><span className="small">{a.email}{a.code && ', met extra code'}</span></div>
               <span className={s.role} data-role={a.role}>{a.role}</span>
               <div className={s.rowActions}>
                 {a.id === userId ? <a href="#profiel">Mijn profiel</a> : (
@@ -56,6 +56,15 @@ export function Accounts({ db, userId }: { db: SupabaseClient; userId: string })
                         </AccountForm>
                       )}
                     </Modal>
+                    {a.code && (
+                      <Confirm
+                        trigger={<button type="button" className={s.linkBtn}>Extra code uitzetten<span className="vh"> van {a.name || a.email}</span></button>}
+                        title={`Extra code van ${a.name || a.email} uitzetten?`}
+                        description="Voor wie zijn gsm kwijt is. Aanmelden kan dan met enkel het wachtwoord, tot deze persoon de extra code opnieuw instelt."
+                        action="Extra code uitzetten"
+                        onConfirm={async () => { await api.resetCode(a.id); reload(); }}
+                      />
+                    )}
                     <Confirm
                       trigger={<RowButton action="remove" of={a.name || a.email} />}
                       title={`Profiel van ${a.name || a.email} verwijderen?`}

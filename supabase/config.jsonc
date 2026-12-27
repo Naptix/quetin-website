@@ -9,7 +9,9 @@
     // Niemand kan zelf een account aanmaken.
     "enable_signup": false,
     "minimum_password_length": 10,
-    "email": { "enabled": true }
+    "email": { "enabled": true },
+    // De extra code bij het aanmelden, uit een app op de gsm.
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
   },
   // De functie kijkt zelf na wie er belt.
   "functions": { "accounts": { "verify_jwt": false } }

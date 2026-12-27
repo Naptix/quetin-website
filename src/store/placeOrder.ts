@@ -5,6 +5,7 @@ interface Backend { url: string; key: string }
 
 const FAILED = 'Uw bestelling is niet verzonden. Controleer uw verbinding en probeer het opnieuw, of bel ons op 011 22 32 92.';
 const CLOSED = 'Voor deze afhaaldag kunt u niet meer online bestellen. Bel ons gerust op 011 22 32 92.';
+const TOO_MANY = 'Er kwamen net veel bestellingen vanaf uw internetverbinding. Probeer het over een uur opnieuw, of bel ons op 011 22 32 92.';
 
 /**
  * Sends an order to the shop and returns its number. A plain request, so customers do not download
@@ -27,7 +28,7 @@ export async function placeOrder({ url, key }: Backend, id: string, o: NewOrder)
   }
   if (!res.ok) {
     const problem = await res.json().catch(() => null) as { message?: string } | null;
-    throw new Error(problem?.message === 'order_closed' ? CLOSED : FAILED);
+    throw new Error(problem?.message === 'order_closed' ? CLOSED : problem?.message === 'too_many_orders' ? TOO_MANY : FAILED);
   }
   return String(await res.json());
 }

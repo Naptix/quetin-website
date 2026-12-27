@@ -17,7 +17,8 @@ export function Login({ db }: { db: SupabaseClient }) {
     const { error: failed } = await db.auth.signInWithPassword({ email: String(form.get('email')).trim(), password: String(form.get('password')) });
     setBusy(false);
     if (failed) {
-      setError(failed.code === 'invalid_credentials' ? 'Dit e-mailadres of wachtwoord klopt niet.' : 'Aanmelden lukt nu niet. Probeer het straks opnieuw.');
+      setError(failed.code === 'invalid_credentials' ? 'Dit e-mailadres of wachtwoord klopt niet.'
+        : failed.status === 429 ? 'Te veel pogingen. Wacht enkele minuten en probeer het opnieuw.' : 'Aanmelden lukt nu niet. Probeer het straks opnieuw.');
     }
   };
 

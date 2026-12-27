@@ -61,7 +61,7 @@ const showHoliday = new Date() <= SEASON.showUntil;
   <section class="section section-tint" aria-labelledby="kaart">
     <div class="container">
       <h2 id="kaart" class="sub">Kaart</h2>
-      <div class="map" data-map>
+      <div class="map" data-map={SHOP.mapsEmbed}>
         <p>De kaart komt van Google Maps. Die laden we pas als u erom vraagt, zodat Google niets over uw bezoek te weten komt.</p>
         <button type="button" class="btn" data-map-load>Kaart tonen</button>
       </div>
@@ -81,12 +81,12 @@ const showHoliday = new Date() <= SEASON.showUntil;
   </section>
 </BaseLayout>
 
-<script define:vars={{ src: SHOP.mapsEmbed }}>
+<script>
   document.querySelector('[data-map-load]')?.addEventListener('click', () => {
-    const box = document.querySelector('[data-map]');
+    const box = document.querySelector<HTMLElement>('[data-map]');
     if (!box) return;
     const frame = document.createElement('iframe');
-    frame.src = src;
+    frame.src = box.dataset.map!;
     frame.title = 'Kaart met de ligging van Slagerij Quetin';
     frame.loading = 'lazy';
     frame.referrerPolicy = 'no-referrer-when-downgrade';

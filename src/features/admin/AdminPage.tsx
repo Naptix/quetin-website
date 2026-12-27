@@ -7,6 +7,7 @@ import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
 import { scopeLabel } from '../../lib/production';
 import type { Order, OrderChanges, Status } from '../../store/orders';
+import { downloadBackup } from './backup';
 import { DownloadButton } from './DownloadButton';
 import { NewOrderButton, type AddOrder } from './NewOrderButton';
 import { OrdersList } from './OrdersList';
@@ -94,7 +95,10 @@ export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, pr
             )}
             <button type="button" className={s.tool} onClick={() => window.print()}>{tab === 'orders' ? 'Bestellingen afdrukken' : 'Productielijst afdrukken'}</button>
             {tab === 'orders'
-              ? <button type="button" className={s.tool} onClick={printPickup}>Afhaallijst afdrukken</button>
+              ? <>
+                <button type="button" className={s.tool} onClick={printPickup}>Afhaallijst afdrukken</button>
+                <button type="button" className={s.tool} onClick={() => downloadBackup(orders)}>Reservekopie downloaden</button>
+              </>
               : <DownloadButton orders={active} scope={scope} />}
           </div>
         </div>

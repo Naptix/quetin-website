@@ -3,10 +3,14 @@ import { expect, test } from '@playwright/test';
 
 const PAGES = ['/', '/ons-vlees/', '/ons-vlees/rundsvlees/', '/dry-aged-beef/', '/over-ons/', '/feestdagen/', '/feestdagen/opwarmingsgids/', '/contact/', '/algemene-voorwaarden/', '/privacy/'];
 
+/** Scripts, styles and requests the page's own security rules (astro.config.mjs) refuse. */
+const REFUSED = /Content Security Policy/;
+
 for (const path of PAGES) {
   test(`${path} has no accessibility violations and no horizontal scroll`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (REFUSED.test(m.text())) errors.push(m.text()); });
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -42,4 +46,20 @@ test('a holiday order can be placed and shows up for the shop', async ({ page, i
   await expect(page.getByRole('dialog')).toContainText('W31-2');
   await page.goto('/beheer/');
   await expect(page.getByRole('article', { name: 'Bestelling W31-2' })).toContainText('Test Klant');
+});
+
+test('the security rules let the map in, and stop scripts and connections from elsewhere', async ({ page }) => {
+  await page.route('https://www.google.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'kaart' }));
+  await page.goto('/contact/');
+  await page.getByRole('button', { name: 'Kaart tonen' }).click();
+  await expect(page.frameLocator('iframe').getByText('kaart')).toBeVisible();
+  const blocked = await page.evaluate(async () => {
+    const script = document.createElement('script');
+    script.textContent = 'window.hacked = true';
+    document.body.append(script);
+    const sent = await fetch('https://example.com/').then(() => true, () => false);
+    return !('hacked' in window) && !sent;
+  });
+  expect(blocked).toBe(true);
+  await expect(page.locator('meta[http-equiv="content-security-policy"]')).toHaveAttribute('content', /connect-src 'self'/);
 });

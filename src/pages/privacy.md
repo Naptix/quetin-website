@@ -17,7 +17,9 @@ Uitsluitend om uw bestelling klaar te maken, u te bellen of te mailen als er een
 
 ## Waar wij ze bewaren
 
-Uw bestelling staat in een beveiligde database bij Supabase, een bedrijf dat die opslag voor ons verzorgt. Enkel de zaak kan de bestellingen bekijken, met een persoonlijke login.
+Uw bestelling staat in een beveiligde database bij Supabase, een bedrijf dat die opslag voor ons verzorgt. Enkel de zaak kan de bestellingen bekijken, met een persoonlijke login. Van een aangepaste of verwijderde bestelling bewaren wij de vorige versie nog 30 dagen, zodat wij een vergissing kunnen rechtzetten.
+
+Bij het verzenden van een bestelling onthouden wij ook enkele uren uw internetadres (IP-adres), om misbruik van het bestelformulier tegen te gaan.
 
 ## Cookies en statistieken
 

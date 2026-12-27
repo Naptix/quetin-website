@@ -58,6 +58,9 @@
 .search { width: 100%; max-width: 26rem; min-height: 44px; margin-block: var(--space-md); padding: var(--space-xs) var(--space-sm); border: var(--hair) solid var(--color-muted); border-radius: var(--radius); background: var(--color-card); }
 .problem { color: var(--color-error); font-weight: 500; margin-block: var(--space-sm); }
 .login { max-width: 26rem; }
+.sub { margin-block: var(--space-xl) var(--space-sm); font-size: var(--text-xl); }
+.qr { display: block; margin-block: var(--space-md); padding: var(--space-xs); border: var(--hair) solid var(--color-rule); background: #fff; }
+.secret { font-family: ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
 .printOnly { display: none; }
 .wide { width: min(820px, calc(100% - var(--space-lg))); }
 .about { margin-block-start: var(--space-sm); }

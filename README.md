@@ -89,15 +89,44 @@ Zonder `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` draait de site als proefve
 
 Het Supabase-project `quetin-website` (Frankfurt) bestaat al en de site op Netlify is eraan gekoppeld via `netlify.toml`.
 
-1. Zet in Supabase bij *Authentication* het zelf aanmaken van accounts uit en de minimale wachtwoordlengte op 10.
+1. Zet in Supabase bij *Authentication* de minimale wachtwoordlengte op 10. Zelf een account aanmaken staat al uit; laat dat zo.
 2. Enkel voor de allereerste baas: maak bij *Authentication > Users* een gebruiker aan en geef die toegang in de *SQL Editor*:
    ```sql
    insert into public.staff (user_id, name, role) select id, 'NAAM', 'baas' from auth.users where email = 'ADRES';
    ```
 
-Verder gaat alles op `/beheer/` zelf. Een baas voegt bij *Profielen* mensen toe met een tijdelijk wachtwoord, geeft iemand een nieuw wachtwoord of neemt de toegang weg. Iedereen past bij *Mijn profiel* de eigen foto, naam, het e-mailadres en het wachtwoord aan. Is een baas het eigen wachtwoord kwijt en is er geen andere baas, stel dan een nieuw in bij *Authentication > Users*.
+Verder gaat alles op `/beheer/` zelf. Een baas voegt bij *Profielen* mensen toe met een tijdelijk wachtwoord, geeft iemand een nieuw wachtwoord, zet de extra code uit of neemt de toegang weg. Iedereen past bij *Mijn profiel* de eigen foto, naam, het e-mailadres en het wachtwoord aan. Is een baas het eigen wachtwoord kwijt en is er geen andere baas, stel dan een nieuw in bij *Authentication > Users*.
 
 Profielen beheren kan enkel met de geheime sleutel van de database. Dat gebeurt daarom in de Edge Function `accounts` (`supabase/functions/accounts/`), die bij elke vraag nakijkt wie er belt. Zet een aangepaste versie online met `npx supabase functions deploy accounts`.
+
+### Beveiliging
+
+- **Klantgegevens.** De database geeft bestellingen enkel aan accounts in `staff` (`private.is_staff()` in `supabase/migrations/`). Dat geldt ook als iemand de website omzeilt.
+- **Extra code bij het aanmelden.** Iedereen zet die zelf aan bij *Mijn profiel*, met een app zoals Google Authenticator. Daarna weigeren ook de database en de functie `accounts` een login zonder code. Gsm kwijt? Een andere baas zet de code uit bij *Profielen*. Is er geen andere baas, verwijder de code dan in de *SQL Editor*: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'ADRES');`
+- **Wachtwoorden.** Minstens 10 tekens, en geen wachtwoord uit een bekend datalek (`supabase/functions/accounts/leaked.ts`, via Have I Been Pwned; enkel de eerste 5 tekens van een code van het wachtwoord gaan naar buiten). Supabase remt zelf eindeloos gokken af.
+- **Valse bestellingen.** Hoogstens 20 bestellingen per uur vanaf één internetverbinding. De zaak zelf heeft geen limiet. Internetadressen worden na een tot twee uur gewist.
+- **Browser.** Elke pagina laat enkel eigen scripts en verbindingen met de eigen database toe (`security.csp` in `astro.config.mjs`). Komt er een externe dienst bij, voeg die daar dan toe. De overige beveiligingsheaders staan in `netlify.toml`.
+
+#### Een bestelling terughalen
+
+De database bewaart 30 dagen lang hoe een bestelling eruitzag vóór elke wijziging of verwijdering. Zoek de juiste versie in de *SQL Editor*:
+
+```sql
+select id, at, action, old_order ->> 'code' as nummer, old_order ->> 'name' as naam, old_order
+from private.order_history order by at desc limit 50;
+```
+
+Een verwijderde bestelling komt met hetzelfde nummer terug via de `id` uit die lijst:
+
+```sql
+insert into public.orders (id, created_at, season, day, location, time, name, phone, email, note, lines, status, seq, note_done, by_shop)
+select o.id, o.created_at, o.season, o.day, o.location, o.time, o.name, o.phone, o.email, o.note, o.lines, o.status, o.seq, o.note_done, o.by_shop
+from private.order_history h, jsonb_populate_record(null::public.orders, h.old_order) o where h.id = 123;
+```
+
+Vraagt een klant om zijn gegevens te wissen, wis ze dan ook hier: `delete from private.order_history where old_order ->> 'phone' = 'NUMMER';`
+
+Het gratis plan van Supabase maakt geen back-ups van de hele database. Download daarom in het seizoen elke avond een *Reservekopie* bij Bestellingen, of neem voor die maanden het Pro-plan, met een dagelijkse back-up. In het bestand staan klantgegevens: bewaar het op een veilige plaats en wis het na het seizoen.
 
 ### Bestelnummers en kalkoenen
 
@@ -119,7 +148,7 @@ insert into public.pickup_days (season, day, deadline) values
   ('2027-2028', '31/12', '2027-12-21 23:59 Europe/Brussels');
 ```
 
-Bestellingen van een vorig seizoen wissen, zodat klantgegevens niet onnodig bewaard blijven:
+Bestellingen van een vorig seizoen wissen, zodat klantgegevens niet onnodig bewaard blijven (in de geschiedenis verdwijnen ze 30 dagen later vanzelf):
 
 ```sql
 delete from public.orders where season = '2026-2027';
