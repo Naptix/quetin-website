@@ -230,6 +230,8 @@ test('the shop changes an order, gets a new number when it moves, and the boss r
   await row.locator('summary').click();
   await row.getByRole('button', { name: /^Verwijderen/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Bestelling verwijderen' }).click();
+  // The page behind an open dialog is hidden from roles, so wait for the dialog first: it closes once the order is gone.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(row).toHaveCount(0);
   expect((await admin.from('orders').select('code').eq('name', `Wijzig ${run}`)).data).toEqual([]);
   // A number is never given to a second customer.
@@ -298,6 +300,7 @@ test('the boss adds, changes and removes a profile', async ({ page, browser }) =
 
   await row.getByRole('button', { name: /^Verwijderen/ }).click();
   await form.getByRole('button', { name: 'Profiel verwijderen' }).click();
+  await expect(form).toHaveCount(0);
   await expect(row).toHaveCount(0);
   await colleague.reload();
   await expect(colleague.getByRole('heading', { name: 'Feestbestellingen' })).toHaveCount(0);
