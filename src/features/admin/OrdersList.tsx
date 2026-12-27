@@ -50,7 +50,7 @@ export function OrdersList({ orders, scope, onStatus, onSave, onDelete }: Props)
             <div className={s.det}>
               <div className={s.rowActions}>
                 <Modal wide trigger={<RowButton action="edit" of={o.no} />} title={`Bestelling ${o.no} aanpassen`}>
-                  {(close) => <OrderEditor order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}
+                  {(close) => <OrderEditor order={o} onSave={({ lines, ...rest }, linesChanged) => onSave(o.no, { ...rest, ...(linesChanged && { lines }) })} onClose={close} />}
                 </Modal>
                 <Modal wide trigger={<RowButton action="note" of={o.no} />} title={`Opmerkingen bij ${o.no}`}>
                   {(close) => <NotesForm order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}

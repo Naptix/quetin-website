@@ -239,6 +239,40 @@ test('the shop changes an order, gets a new number when it moves, and the boss r
   expect(Number(next.data.split('-')[1])).toBeGreaterThan(Number(data!.code.split('-')[1]));
 });
 
+test('the shop enters an order itself, also after the deadline', async ({ page }) => {
+  const closed = order({ p_season: `dicht-${run}`, p_day: '24/12' });
+  await admin.from('pickup_days').insert({ season: `dicht-${run}`, day: '24/12', deadline: '2020-01-01' }).throwOnError();
+  expect((await visitor().rpc('place_order', closed)).error?.message).toBe('order_closed');
+  const db = visitor();
+  await db.auth.signInWithPassword({ email: outsider, password: PASSWORD });
+  expect((await db.rpc('place_order', closed)).error?.message).toBe('order_closed');
+  await db.auth.signInWithPassword({ email: helper, password: PASSWORD });
+  expect((await db.rpc('place_order', closed)).data).toMatch(/^W24-/);
+
+  await signIn(page, boss);
+  await page.getByRole('radio', { name: '31 december' }).click();
+  await page.getByRole('button', { name: 'Bestelling toevoegen' }).click();
+  const editor = page.getByRole('dialog');
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  await expect(editor.getByLabel('Afhaaldag')).toHaveValue('31/12');
+  await editor.getByLabel('Naam').fill(`Telefoon ${run}`);
+  await editor.getByLabel('Telefoonnummer').fill('0470 11 22 33');
+  await editor.getByLabel('Afhaalplaats').selectOption('S');
+  await editor.getByLabel('Afhaaluur').selectOption('11:30');
+  await editor.getByLabel('Opmerking voor de hele bestelling').fill('Gebeld');
+  await editor.getByRole('button', { name: 'Bestelling toevoegen' }).click();
+  await expect(editor).toContainText('minstens één gerecht');
+  await editor.getByLabel('Gerecht toevoegen').selectOption('k1');
+  await editor.getByLabel('Afbakken').check();
+  await editor.getByLabel('Opmerking bij Gevulde kalkoen').fill('niet ontbeend');
+  await editor.getByRole('button', { name: 'Bestelling toevoegen' }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: `van Telefoon ${run} is toegevoegd` })).toContainText(/A31-\d+/);
+  await expect(page.getByRole('article').filter({ hasText: `Telefoon ${run}` })).toBeVisible();
+  const { data } = await admin.from('orders').select('season, day, location, time, status, note, note_done, lines').eq('name', `Telefoon ${run}`).single().throwOnError();
+  expect(data).toMatchObject({ season: 'test', day: '31/12', location: 'S', time: '11:30', status: 'bevestigd', note: 'Gebeld', note_done: true, lines: [['k1', expect.any(Number), true, 'niet ontbeend']] });
+});
+
 test('staff can change orders, but not remove them, break them or manage profiles', async ({ page }) => {
   const placed = await visitor().rpc('place_order', order());
   const db = visitor();

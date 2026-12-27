@@ -52,10 +52,10 @@ export function useDemoOrders() {
 
   return {
     orders: orders.map((o) => ({ ...o, lines: inMenuOrder(o.lines) })),
-    add: (o: NewOrder) => {
+    add: (o: NewOrder, status: Status = 'nieuw') => {
       const fresh = storage.get<Order[]>(KEY, orders);
       const no = nextNo(fresh, o.loc, o.date);
-      commit([{ ...o, no, status: 'nieuw' }, ...fresh]);
+      commit([{ ...o, no, status }, ...fresh]);
       return no;
     },
     setStatus: (no: string, status: Status) => commit(orders.map((o) => (o.no === no ? { ...o, status } : o))),

@@ -8,10 +8,11 @@ import s from './Admin.module.css';
 const LiveAdmin = lazy(() => import('./LiveAdmin'));
 
 function DemoAdmin() {
-  const { orders, setStatus, save, remove, reset } = useDemoOrders();
+  const { orders, add, setStatus, save, remove, reset } = useDemoOrders();
   return (
     <Shell><AdminPage
       orders={orders}
+      onAdd={async (_id, order) => add({ ...order, noteDone: true }, 'bevestigd')}
       onStatus={setStatus}
       onSave={save}
       onDelete={remove}

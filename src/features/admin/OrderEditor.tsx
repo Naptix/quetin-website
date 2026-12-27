@@ -5,7 +5,7 @@ import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../d
 import { euro } from '../../lib/format';
 import { hasWeighed, isValidLine, MAX_NOTE, maxOf, minOf, orderTotal, stepOf, toLine } from '../../lib/pricing';
 import type { CartLine } from '../../store/cart';
-import type { Order, OrderChanges } from '../../store/orders';
+import type { NewOrder } from '../../store/orders';
 import f from '../order/Checkout.module.css';
 import d from '../order/ConfirmDialog.module.css';
 import { useAction } from './Modal';
@@ -17,8 +17,17 @@ const UNITS: Record<MenuItem['unit'], string> = {
 
 const nameOf = (item: MenuItem) => (item.unit === 'pack' && item.detail ? `${item.name}, ${item.detail}` : item.name);
 
-/** The shop changes an order, for example after a phone call. */
-export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: (changes: OrderChanges) => Promise<void>; onClose: () => void }) {
+/** What the form starts from. A new order has no number yet, and its day and place may still have to be chosen. */
+export type Draft = Omit<NewOrder, 'date' | 'loc'> & { no?: string; date: PickupDay | ''; loc: LocationId | '' };
+
+interface Props {
+  order: Draft;
+  onSave: (order: NewOrder, linesChanged: boolean) => Promise<void>;
+  onClose: () => void;
+}
+
+/** The shop changes an order or enters a new one, for example after a phone call. */
+export function OrderEditor({ order, onSave, onClose }: Props) {
   const id = useId();
   const { busy, error, run } = useAction();
   const [date, setDate] = useState(order.date);
@@ -28,7 +37,8 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
   const [rows, setRows] = useState<CartLine[]>(() => order.lines.map(([item, qty, precooked, note], i) => ({ key: String(i), id: item, qty, precooked: !!precooked, note })));
   const lines = rows.map((r) => toLine(r.id, r.qty, r.precooked, r.note));
   const changed = JSON.stringify(lines) !== JSON.stringify(order.lines);
-  const slots = LOCATIONS[loc].slots;
+  const slots = loc ? LOCATIONS[loc].slots : [];
+  const choose = <option value="" disabled>Kies</option>;
 
   const change = (key: string, patch: Partial<CartLine>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const add = (item: MenuItem) => {
@@ -43,10 +53,11 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
         const data = new FormData(e.currentTarget);
         const text = (name: string) => String(data.get(name)).trim();
         void run(async () => {
-          if (!lines.length) throw new Error('Een bestelling heeft minstens één gerecht nodig. Wilt u ze schrappen, zet ze dan op geannuleerd.');
+          if (!lines.length) throw new Error(`Een bestelling heeft minstens één gerecht nodig.${order.no ? ' Wilt u ze schrappen, zet ze dan op geannuleerd.' : ''}`);
           if (changed && !lines.every(isValidLine)) throw new Error('Kijk de hoeveelheden na.');
           if (!text('name')) throw new Error('Vul een naam in.');
-          await onSave({ name: text('name'), tel: text('tel'), mail: text('mail'), note: text('note'), date, loc, time, ...(changed && { lines }) });
+          if (!date || !loc || !time) throw new Error('Kies een afhaaldag, afhaalplaats en afhaaluur.');
+          await onSave({ name: text('name'), tel: text('tel'), mail: text('mail'), note: text('note'), date, loc, time, lines }, changed);
           onClose();
         });
       }}
@@ -66,7 +77,8 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
       <div className={s.trio}>
         <div>
           <label className={f.label} htmlFor={`${id}-day`}>Afhaaldag</label>
-          <select className={f.field} id={`${id}-day`} value={date} onChange={(e) => setDate(e.target.value as PickupDay)}>
+          <select className={f.field} id={`${id}-day`} required value={date} onChange={(e) => setDate(e.target.value as PickupDay)}>
+            {!order.date && choose}
             {(Object.keys(PICKUP_DAYS) as PickupDay[]).map((day) => <option key={day}>{day}</option>)}
           </select>
         </div>
@@ -75,24 +87,27 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
           <select
             className={f.field}
             id={`${id}-loc`}
+            required
             value={loc}
             onChange={(e) => {
               const next = e.target.value as LocationId;
               setLoc(next);
-              if (!LOCATIONS[next].slots.includes(time)) setTime(LOCATIONS[next].slots[0]);
+              if (time && !LOCATIONS[next].slots.includes(time)) setTime(LOCATIONS[next].slots[0]);
             }}
           >
+            {!order.loc && choose}
             {(Object.keys(LOCATIONS) as LocationId[]).map((l) => <option key={l} value={l}>{l === 'M' ? 'Winkel' : 'Afhaalpunt'}</option>)}
           </select>
         </div>
         <div>
           <label className={f.label} htmlFor={`${id}-time`}>Afhaaluur</label>
-          <select className={f.field} id={`${id}-time`} value={time} onChange={(e) => setTime(e.target.value)}>
-            {(slots.includes(time) ? slots : [time, ...slots]).map((t) => <option key={t}>{t}</option>)}
+          <select className={f.field} id={`${id}-time`} required value={time} onChange={(e) => setTime(e.target.value)}>
+            {!order.time && choose}
+            {(!time || slots.includes(time) ? slots : [time, ...slots]).map((t) => <option key={t}>{t}</option>)}
           </select>
         </div>
       </div>
-      {(date !== order.date || loc !== order.loc) && <p className="small" role="status">De bestelling krijgt een nieuw nummer, omdat de dag en de plaats in het nummer staan.</p>}
+      {order.no && (date !== order.date || loc !== order.loc) && <p className="small" role="status">De bestelling krijgt een nieuw nummer, omdat de dag en de plaats in het nummer staan.</p>}
 
       <h3 className={s.title}>Gerechten</h3>
       {!!order.unreadable?.length && <p className={s.warn}>{order.unreadable.length === 1 ? '1 gerecht staat' : `${order.unreadable.length} gerechten staan`} niet meer op de kaart en valt weg als u de gerechten hieronder wijzigt.</p>}
@@ -140,7 +155,7 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
       <p className={s.total}><span>Totaal</span><strong>{hasWeighed(lines) ? '± ' : ''}{euro(orderTotal(lines.map(([i, q, p]) => [i, q || 0, p])))}</strong></p>
       <p className={f.err} aria-live="polite">{error}</p>
       <div className={d.acts}>
-        <Button type="submit" disabled={busy}>{busy ? 'Even geduld' : 'Bewaren'}</Button>
+        <Button type="submit" disabled={busy}>{busy ? 'Even geduld' : order.no ? 'Bewaren' : 'Bestelling toevoegen'}</Button>
         <Button variant="line" onClick={onClose}>Annuleren</Button>
       </div>
     </form>

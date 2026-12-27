@@ -21,7 +21,7 @@ function Message({ children }: { children: React.ReactNode }) {
 }
 
 function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
-  const { orders, updatedAt, problem, refresh, setStatus, save, remove } = useLiveOrders(db);
+  const { orders, updatedAt, problem, refresh, add, setStatus, save, remove } = useLiveOrders(db);
   if (!orders) {
     return (
       <Message>
@@ -33,6 +33,7 @@ function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
   return (
     <AdminPage
       orders={orders}
+      onAdd={add}
       onStatus={setStatus}
       onSave={save}
       onDelete={isBoss ? remove : undefined}

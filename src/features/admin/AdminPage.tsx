@@ -9,6 +9,7 @@ import { orderTotal } from '../../lib/pricing';
 import { scopeLabel } from '../../lib/production';
 import type { Order, OrderChanges, Status } from '../../store/orders';
 import { DownloadButton } from './DownloadButton';
+import { NewOrderButton, type AddOrder } from './NewOrderButton';
 import { OrdersList } from './OrdersList';
 import { PickupPrint } from './PrintLists';
 import { ProductionTable } from './ProductionTable';
@@ -30,6 +31,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 
 interface Props {
   orders: Order[];
+  onAdd: AddOrder;
   onStatus: (no: string, status: Status) => void;
   onSave: (no: string, changes: OrderChanges) => Promise<void>;
   /** Left out for staff who may not remove orders. */
@@ -40,10 +42,11 @@ interface Props {
   actions?: ReactNode;
 }
 
-export function AdminPage({ orders, onStatus, onSave, onDelete, intro, problem, actions }: Props) {
+export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, problem, actions }: Props) {
   const [day, setDay] = useState<DayFilter>('alle');
   const [loc, setLoc] = useState<LocFilter>('alle');
   const [tab, setTab] = useState('orders');
+  const [added, setAdded] = useState('');
   // The pick-up list only exists on paper: it replaces the open tab while its print window is open.
   const [pickup, setPickup] = useState(false);
   useEffect(() => {
@@ -94,12 +97,19 @@ export function AdminPage({ orders, onStatus, onSave, onDelete, intro, problem, 
             <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
           </Tabs.List>
           <div className={s.tools}>
+            {tab === 'orders' && (
+              <NewOrderButton
+                date={day === 'alle' ? '' : day} loc={loc === 'alle' ? '' : loc} onAdd={onAdd}
+                onAdded={(no, name) => setAdded(`Bestelling ${no} van ${name} is toegevoegd.`)}
+              />
+            )}
             <button type="button" className={s.tool} onClick={() => window.print()}>{tab === 'orders' ? 'Bestellingen afdrukken' : 'Productielijst afdrukken'}</button>
             {tab === 'orders'
               ? <button type="button" className={s.tool} onClick={printPickup}>Afhaallijst afdrukken</button>
               : <DownloadButton orders={active} scope={scope} />}
           </div>
         </div>
+        <p className={s.added} role="status">{added}</p>
         <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scope} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
         <Tabs.Content value="production"><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
       </Tabs.Root>

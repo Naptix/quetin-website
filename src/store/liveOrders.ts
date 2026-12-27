@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
 import { inMenuOrder, isValidLine, type Line } from '../lib/pricing';
-import type { Order, OrderChanges, Status } from './orders';
+import type { NewOrder, Order, OrderChanges, Status } from './orders';
 
 interface Row {
   no: number; code: string; created_at: string; day: PickupDay; location: LocationId; time: string;
@@ -75,6 +75,17 @@ export function useLiveOrders(db: SupabaseClient) {
     setOrders((list) => list && list.map((o) => (o.no === no ? { ...o, status } : o)));
   };
 
+  /** An order the shop enters itself: the database accepts it after the deadline too, and counts it as confirmed. */
+  const add = async (id: string, o: NewOrder) => {
+    const { data, error } = await db.rpc('place_order', {
+      p_id: id, p_season: ORDER_SEASON, p_day: o.date, p_location: o.loc, p_time: o.time,
+      p_name: o.name, p_phone: o.tel, p_email: o.mail, p_note: o.note, p_lines: o.lines,
+    });
+    if (error) throw new Error('De bestelling is niet toegevoegd. Controleer de internetverbinding en probeer het opnieuw.');
+    await refresh();
+    return String(data);
+  };
+
   const save = async (no: string, { tel, mail, date, loc, noteDone, ...same }: OrderChanges) => {
     const { data, error } = await db.from('orders').update({ ...same, phone: tel, email: mail, day: date, location: loc, note_done: noteDone })
       .eq('season', ORDER_SEASON).eq('code', no).select('code');
@@ -88,5 +99,5 @@ export function useLiveOrders(db: SupabaseClient) {
     await refresh();
   };
 
-  return { orders, updatedAt, problem, refresh, setStatus, save, remove };
+  return { orders, updatedAt, problem, refresh, add, setStatus, save, remove };
 }

@@ -80,7 +80,7 @@ Op de dag van de lancering:
 
 Bestellingen gaan naar een Supabase-database. Op `/beheer/` meldt de zaak zich aan en ziet dan alle bestellingen en de productielijst. De database zelf bewaakt de toegang (`supabase/migrations/`): een bezoeker kan enkel een bestelling plaatsen, en enkel accounts in de tabel `staff` kunnen bestellingen lezen en aanpassen.
 
-`/beheer/` is een apart onderdeel met een eigen, sobere opmaak (`src/layouts/AdminLayout.astro`), zonder de kop en voet van de website. Een `baas` kan alles. Een `medewerker` kan bestellingen bekijken en aanpassen, maar niet verwijderen, en beheert enkel het eigen profiel.
+`/beheer/` is een apart onderdeel met een eigen, sobere opmaak (`src/layouts/AdminLayout.astro`), zonder de kop en voet van de website. Een `baas` kan alles. Een `medewerker` kan bestellingen bekijken, toevoegen en aanpassen, maar niet verwijderen, en beheert enkel het eigen profiel. Wie van de zaak zelf een bestelling toevoegt, kan dat ook na de deadline; ze is meteen bevestigd.
 
 Zonder `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` draait de site als proefversie met voorbeeldbestellingen in de browser.
 
