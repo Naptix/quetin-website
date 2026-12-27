@@ -7,7 +7,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import cutting from '../../assets/photos/vlees-snijden.jpg';
 import belle from '../../assets/labels/la-belle-flamande.jpg';
 import duroc from '../../assets/labels/duroc-dolives.png';
-import favv from '../../assets/labels/favv-smiley.png';
 
 const meats = (await getCollection('vlees')).sort((a, b) => a.data.order - b.data.order);
 
@@ -24,7 +23,7 @@ const origins = [
   <section class="section" aria-labelledby="soorten">
     <div class="container">
       <h2 id="soorten" class="vh">Vleessoorten</h2>
-      <ul class="cards">
+      <ul class="cards" data-stagger>
         {meats.map((m) => (
           <li>
             <a href={`/ons-vlees/${m.id}/`}>
@@ -44,17 +43,13 @@ const origins = [
         <h2 id="herkomst">Waar het vandaan komt</h2>
         <p class="lead">Goed vlees begint bij de kweker. Daarom kiezen we per soort één herkomst en blijven we die trouw.</p>
       </div>
-      <ul class="origins">
+      <ul class="origins" data-stagger>
         {origins.map((o) => (
           <li>
             {o.logo ? <Image src={o.logo} alt={o.alt} width={96} /> : <span class="blank" aria-hidden="true"></span>}
             <div><h3>{o.title}</h3><p>{o.text}</p></div>
           </li>
         ))}
-        <li>
-          <Image src={favv} alt="Smiley-label van het FAVV" width={96} />
-          <div><h3>Het smiley-label van het FAVV</h3><p>Daar zijn we trots op. Het toont dat we een degelijk systeem hebben om de veiligheid van de voedselketen te garanderen.</p></div>
-        </li>
       </ul>
     </div>
   </section>
@@ -63,11 +58,13 @@ const origins = [
 </BaseLayout>
 
 <style>
-  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-xl) var(--gap-columns); }
-  .cards a { display: block; text-decoration: none; height: 100%; border-top: var(--hair) solid var(--color-ink); padding-block-start: var(--space-md); }
-  .pic { display: block; background: var(--color-card); padding: var(--space-md); margin-block-end: var(--space-md); transition: background-color var(--dur) var(--ease); }
-  .pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; mix-blend-mode: multiply; }
-  .cards a:hover .pic { background: var(--color-paper-2); }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-md); }
+  .cards a { display: block; text-decoration: none; height: 100%; padding: var(--space-lg); background: var(--color-blush); }
+  .cards li:nth-child(3n + 2) a { background: var(--color-honey); }
+  .cards li:nth-child(3n) a { background: var(--color-sage); }
+  .pic { display: block; margin-block-end: var(--space-md); mix-blend-mode: multiply; }
+  .pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; transition: transform 700ms var(--ease-long); }
+  .cards a:hover img { transform: translateY(-6px) scale(1.05); }
   .cards a:hover h3 { text-decoration: underline; text-decoration-color: var(--color-gold); }
   .cards a:active { opacity: 0.85; }
   .cards h3 { font-size: var(--text-2xl); margin-block-end: var(--space-2xs); }

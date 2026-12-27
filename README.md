@@ -29,7 +29,8 @@ GitHub Actions draait dezelfde controles bij elke push (`.github/workflows/ci.ym
 - **React 19 + Radix UI** enkel waar interactie nodig is: de feestbestelling en het overzicht voor de zaak (islands).
 - **TypeScript strict**, **CSS Modules** in de React-delen en gewone scoped CSS in de Astro-pagina's.
 - Lettertypes zelf gehost via Fontsource (geen verzoeken naar Google).
-- Ontwerp: crème papier, zwarte inkt en gouden haarlijnen, Libre Caslon en Libre Franklin. Alle kleuren, maten en lettertypes staan in `src/styles/tokens.css`.
+- Ontwerp: crème papier met bordeaux (vlees), donkergroen (kruiden) en zachte tinten daarvan, Libre Caslon en Libre Franklin. Alle kleuren, maten en lettertypes staan in `src/styles/tokens.css`.
+- Beweging: `src/styles/motion.css` en `src/scripts/motion.ts`. Zet `data-reveal`, `data-reveal="image"` of `data-stagger` op een element om het te laten binnenkomen bij het scrollen, `data-count` op een getal dat moet oplopen, en `frame drift` rond een foto die mee moet schuiven. Links naar een plek op dezelfde pagina scrollen vanzelf vloeiend (`src/lib/glide.ts`). Wie op zijn toestel "minder beweging" aanzet, krijgt alles stil.
 
 ## Structuur
 

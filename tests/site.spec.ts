@@ -7,6 +7,8 @@ for (const path of PAGES) {
   test(`${path} has no accessibility violations and no horizontal scroll`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    // Contrast is measured on the settled page, not halfway through a fade.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -20,6 +22,35 @@ for (const path of PAGES) {
 test('the header shows whether the shop is open', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-open-status]')).toHaveText(/open|Gesloten/);
+});
+
+test('the button to the holiday menu travels there instead of jumping', async ({ page }) => {
+  await page.goto('/feestdagen/');
+  await expect(page.locator('#kaart')).toBeAttached();
+  const positions = await page.evaluate(() => new Promise<number[]>((resolve) => {
+    const seen: number[] = [];
+    const start = performance.now();
+    document.querySelector<HTMLAnchorElement>('a[href="#kaart"]')!.click();
+    const sample = () => {
+      seen.push(scrollY);
+      if (performance.now() - start < 1800) requestAnimationFrame(sample);
+      else resolve(seen);
+    };
+    sample();
+  }));
+  expect(new Set(positions.map(Math.round)).size).toBeGreaterThan(5);
+  await expect(page.locator('#kaart')).toBeInViewport();
+  await expect(page).toHaveURL(/#kaart$/);
+});
+
+test('everything scrolled past becomes visible', async ({ page }) => {
+  await page.goto('/');
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < height; y += 300) {
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(40);
+  }
+  await expect(page.locator('[data-reveal]:not(.in), [data-stagger]:not(.in)')).toHaveCount(0);
 });
 
 test('old WordPress addresses redirect', async ({ page }) => {

@@ -5,8 +5,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Opwarmingsgids" description="Zo warmt u de feestgerechten van Slagerij Quetin op: hapjes, soep, voorgerechten, kalkoen, kalkoenrollade, groenten en sauzen, met temperatuur en tijd.">
-  <PageIntro title="Opwarmingsgids" lead="Temperatuur en tijd per gerecht, zodat alles tegelijk en op zijn best op tafel komt. Wij wensen u alvast een smakelijk feest." parent={{ href: '/feestdagen/', label: 'Feestdagen' }}>
-    <p class="print"><button type="button" class="btn btn-line" data-print>Gids afdrukken</button></p>
+  <PageIntro title="Opwarmingsgids" lead="Temperatuur en tijd per gerecht, zodat alles tegelijk en op zijn best op tafel komt. Wij wensen u alvast een smakelijk feest." parent={{ href: '/feestdagen/', label: 'Feestdagen' }} tone="forest">
+    <p class="print"><button type="button" class="btn btn-light" data-print>Gids afdrukken</button></p>
   </PageIntro>
 
   <div class="container guide">
@@ -19,7 +19,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           <h2 id={`g${i}-t`}>{group.title}</h2>
           {group.note && <p class="note">{group.note}</p>}
           {group.dishes.map((dish) => (
-            <article>
+            <article data-reveal>
               <h3>{dish.name}</h3>
               <ol class="steps">{dish.steps.map((s) => <li>{s}</li>)}</ol>
               {dish.times && (
@@ -51,7 +51,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   .toc a { display: block; padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); text-decoration: none; }
   .toc a:hover { text-decoration: underline; text-decoration-color: var(--color-gold); }
   section + section { margin-block-start: var(--space-3xl); }
-  h2 { padding-block-end: var(--space-md); border-bottom: var(--hair) solid var(--color-ink); }
+  h2 { color: var(--color-wine); padding-block-end: var(--space-md); border-bottom: var(--hair) solid var(--color-ink); }
   .note { margin-block-start: var(--space-md); font-weight: 500; }
   article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-xs) var(--gap-columns); padding-block: var(--space-xl) var(--space-lg); border-bottom: var(--hair) solid var(--color-rule); }
   article > :not(h3) { grid-column: 2; }

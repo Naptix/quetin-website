@@ -1,6 +1,7 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import { useEffect, useRef, useState } from 'react';
 import { MENU } from '../../data/menu';
+import { glideTo } from '../../lib/glide';
 import { storage } from '../../lib/storage';
 import { useCart } from '../../store/cart';
 import type { NewOrder, Order } from '../../store/orders';
@@ -28,8 +29,8 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
 
   const changeTab = (next: string) => {
     setTab(next);
-    const top = panelTop.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) panelTop.current?.scrollIntoView({ block: 'start' });
+    const top = panelTop.current;
+    if (top && top.getBoundingClientRect().top < 0) glideTo(top);
   };
 
   return (

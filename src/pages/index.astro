@@ -4,18 +4,19 @@ import { getCollection } from 'astro:content';
 import SeasonBand from '../components/SeasonBand.astro';
 import VisitBlock from '../components/VisitBlock.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import shopfront from '../assets/photos/winkel-gevel.jpg';
+import jubilee from '../assets/photos/100-jaar-quetin.jpg';
 import fre from '../assets/photos/fre-mestre-rijpingskast.jpg';
 import slagerij from '../assets/photos/vlees-snijden.jpg';
 import traiteur from '../assets/photos/winkel-traiteur.jpg';
 import charcuterie from '../assets/photos/charcuterie.jpg';
 import barbecue from '../assets/photos/barbecue.jpg';
 import kazen from '../assets/photos/kazen.jpg';
+import hero from '../assets/photos/vlees-snijden.jpg';
 
 const meats = (await getCollection('vlees')).sort((a, b) => a.data.order - b.data.order);
 
 const departments = [
-  { title: 'Slagerij', text: 'Rund, varken, kalf, lam, gevogelte en in het najaar wild, zelf uitgezocht.', photo: slagerij, alt: 'Een slager snijdt een stuk rundvlees' },
+  { title: 'Slagerij', href: '/ons-vlees/', text: 'Rund, varken, kalf, lam, gevogelte en in het najaar wild, zelf uitgezocht.', photo: slagerij, alt: 'Een slager snijdt een stuk rundvlees' },
   { title: 'Traiteur', text: 'Elke dag verse gerechten van onze chefs. Probeer zeker de dagmenu’s.', photo: traiteur, alt: 'De toonbank met traiteurgerechten in de winkel' },
   { title: 'Charcuterie', text: 'Huisbereid, van boterhamworst tot kipkap. Ook te koop bij Albert Heijn.', photo: charcuterie, alt: 'Gedroogde worsten en ham op een snijplank' },
   { title: 'Barbecue', text: 'Topvlees voor op het rooster, van apero sticks tot côte de boeuf.', photo: barbecue, alt: 'Steaks op een barbecue' },
@@ -24,86 +25,91 @@ const departments = [
 ---
 
 <BaseLayout title="Quetin" description="Slagerij en traiteur Quetin in de Maastrichterstraat in Hasselt, sinds 1923. Vers vlees, dry-aged Angus, huisbereide charcuterie en dagverse gerechten.">
-  <section class="hero">
-    <div class="container grid">
-      <div>
+  <section class="hero on-dark">
+    <div class="backdrop"><Image src={hero} alt="" widths={[800, 1280, 1800]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+    <div class="container">
+      <div class="enter">
         <h1>Slagerij en traiteur in het hart van Hasselt.</h1>
         <p class="lead">Sinds 1923 in de Maastrichterstraat. Vlees van kwekers die we kennen, dry-aged Angus uit onze eigen rijpingskast en elke dag verse gerechten van onze chefs.</p>
         <div class="acts">
-          <a class="btn" href="/ons-vlees/">Bekijk ons vlees</a>
-          <a class="more" href="/contact/">Openingsuren en route</a>
+          <a class="btn btn-light" href="/ons-vlees/">Bekijk ons vlees</a>
+          <a class="more" href="#langskomen">Openingsuren en route</a>
         </div>
       </div>
-      <figure>
-        <Image src={shopfront} alt="De gevel van Slagerij Quetin in de Maastrichterstraat, met de toonbank zichtbaar door het raam" widths={[600, 900, 1200]} sizes="(max-width: 60rem) 100vw, 45vw" loading="eager" fetchpriority="high" />
-        <figcaption>De winkel, Maastrichterstraat 14</figcaption>
-      </figure>
     </div>
   </section>
 
   <SeasonBand />
 
   <section class="section" aria-labelledby="aanbod">
-    <div class="container split">
-      <div class="side">
+    <div class="container">
+      <div class="head" data-reveal>
         <h2 id="aanbod">Wat u bij ons vindt</h2>
         <p class="lead">Een volledige slagerij en traiteur onder één dak, al honderd jaar een familiezaak.</p>
       </div>
-      <ul class="departments">
+      <ul class="departments" data-stagger>
         {departments.map((d) => (
           <li>
-            <Image src={d.photo} alt={d.alt} width={320} height={240} />
-            <div><h3>{d.title}</h3><p>{d.text}</p></div>
+            <div class="frame"><Image src={d.photo} alt={d.alt} widths={[400, 700, 1000, 1400]} sizes="(max-width: 40rem) 100vw, 50vw" /></div>
+            <div class="label on-dark">
+              <h3>{d.href ? <a href={d.href}>{d.title}</a> : d.title}</h3>
+              <p>{d.text}</p>
+            </div>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="aged" aria-labelledby="dry-aged">
+  <section class="aged on-dark" aria-labelledby="dry-aged">
     <div class="container aged-grid">
-      <Image src={fre} alt="Fréderic Mestré bij de rijpingskast vol ribstukken in de winkel" widths={[500, 800, 1100]} sizes="(max-width: 60rem) 100vw, 40vw" />
-      <div>
+      <div class="portrait frame drift" data-reveal="image"><Image src={fre} alt="Fréderic Mestré bij de rijpingskast vol ribstukken in de winkel" widths={[500, 800, 1100]} sizes="(max-width: 60rem) 100vw, 45vw" /></div>
+      <div data-stagger>
         <h2 id="dry-aged">Dry-aged Angus, gerijpt in de winkel.</h2>
-        <p>Quetin is een van de weinige slagers in Hasselt die zelf vlees droog laat rijpen. De mooiste stukken van Schotse Angus-runderen hangen wekenlang in een koelcel die speciaal voor ons werd gebouwd. Zo krijgt een côte de boeuf of rib-eye een malse structuur en een smaak die u niet snel vergeet.</p>
+        <p class="soft">Quetin is een van de weinige slagers in Hasselt die zelf vlees droog laat rijpen. De mooiste stukken van Schotse Angus-runderen hangen wekenlang in een koelcel die speciaal voor ons werd gebouwd. Zo krijgt een côte de boeuf of rib-eye een malse structuur en een smaak die u niet snel vergeet.</p>
         <dl class="facts">
-          <div><dt>Rijptijd</dt><dd>minstens 21 dagen</dd></div>
-          <div><dt>Temperatuur</dt><dd>tussen 0 en 1 °C</dd></div>
-          <div><dt>Luchtvochtigheid</dt><dd>85 procent</dd></div>
+          <div><dt>dagen rijpen, minstens</dt><dd data-count="21">21</dd></div>
+          <div><dt>graden, hooguit</dt><dd>1</dd></div>
+          <div><dt>procent luchtvochtigheid</dt><dd data-count="85">85</dd></div>
         </dl>
-        <a class="more" href="/dry-aged-beef/">Alles over ons dry-aged vlees</a>
+        <p><a class="btn btn-light" href="/dry-aged-beef/">Alles over ons dry-aged vlees</a></p>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="vlees">
-    <div class="container split">
-      <div class="side">
+  <section class="section meats" aria-labelledby="vlees">
+    <div class="container head" data-reveal>
+      <div>
         <h2 id="vlees">Ons vlees</h2>
         <p class="lead">Per soort: waar het vandaan komt, hoe lang het rijpt en welk stuk u voor welk gerecht vraagt.</p>
       </div>
-      <ul class="meats">
-        {meats.map((m) => (
-          <li>
-            <a href={`/ons-vlees/${m.id}/`}>
-              <span class="name">{m.data.title}</span>
-              <span class="dots" aria-hidden="true"></span>
-              <span class="origin">{m.data.origin}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="arrows">
+        <button type="button" data-rail-for="vleessoorten" data-dir="-1" aria-label="Vorige vleessoorten">←</button>
+        <button type="button" data-rail-for="vleessoorten" data-dir="1" aria-label="Volgende vleessoorten">→</button>
+      </div>
     </div>
+    <ul class="rail" id="vleessoorten" data-rail data-stagger>
+      {meats.map((m) => (
+        <li>
+          <a href={`/ons-vlees/${m.id}/`}>
+            <Image src={m.data.drawing} alt="" width={420} />
+            <span class="name">{m.data.title}</span>
+            <span class="origin">{m.data.origin}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
-  <section class="since section-tint" aria-labelledby="sinds">
+  <section class="since on-dark" aria-labelledby="sinds">
     <div class="container since-grid">
-      <p class="year" aria-hidden="true">1923</p>
-      <div>
+      <div data-stagger>
+        <p class="year" aria-hidden="true" data-count="1923" data-count-from={new Date().getFullYear()}>1923</p>
         <h2 id="sinds">Honderd jaar vakmanschap in Hasselt.</h2>
         <p class="lead">Gustaaf Quetin begon de zaak in 1923. Vandaag staan Fréderic en Anthony Mestré aan het hoofd, en de kipkap wordt nog altijd gemaakt volgens het recept van grootvader.</p>
-        <a class="more" href="/over-ons/">Onze geschiedenis</a>
+        <p><a class="more" href="/over-ons/">Onze geschiedenis</a></p>
       </div>
+      <div class="party frame drift" data-reveal="image"><Image src={jubilee} alt="Feest voor de versierde winkel: vier mensen klinken op honderd jaar Quetin" widths={[500, 800, 1200]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
     </div>
   </section>
 
@@ -111,59 +117,80 @@ const departments = [
 </BaseLayout>
 
 <style>
-  .grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-2xl); }
-  h1 { font-size: var(--text-display); max-width: 13ch; }
-  .lead { margin-block: var(--space-lg) var(--space-xl); }
+  .hero { position: relative; isolation: isolate; overflow: clip; background: var(--color-wine-deep); }
+  .hero .container { display: grid; align-items: center; min-height: min(calc(100svh - var(--nav-h) - 24px), 820px); padding-block: var(--space-2xl) calc(var(--space-2xl) + 88px); }
+  .backdrop { position: absolute; inset: 0; z-index: -1; }
+  .backdrop img { width: 100%; height: 100%; object-fit: cover; }
+  .backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, oklch(20% 0.055 18 / 0.94) 0%, oklch(20% 0.055 18 / 0.78) 42%, oklch(20% 0.055 18 / 0.12) 85%); }
+  h1 { font-size: clamp(2.875rem, 5.4vw + 1rem, 6.5rem); max-width: 11ch; }
+  .hero .lead { margin-block: var(--space-lg) var(--space-xl); color: var(--color-on-ink); }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
-  figure { margin: 0; }
-  figure img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
-  figcaption { padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
 
-  .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; }
-  .side { position: sticky; top: calc(var(--nav-h) + var(--space-xl)); }
-  .side .lead { margin-block: var(--space-lg) 0; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md) var(--gap-columns); margin-block-end: var(--space-xl); }
+  .head div .lead { margin-block-start: var(--space-md); }
 
-  .departments { list-style: none; margin: 0; padding: 0; border-top: var(--hair) solid var(--color-ink); }
-  .departments li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-lg); align-items: center; padding-block: var(--space-lg); border-bottom: var(--hair) solid var(--color-rule); }
-  .departments img { width: 160px; aspect-ratio: 4 / 3; object-fit: cover; }
-  .departments h3 { font-size: var(--text-2xl); margin-block-end: var(--space-2xs); }
-  .departments p { color: var(--color-ink-2); max-width: 52ch; }
+  .departments { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-md); }
+  .departments li { position: relative; grid-column: span 2; height: 340px; background: var(--color-wine-deep); }
+  .departments li:nth-child(1) { grid-column: span 4; }
+  .departments li:nth-child(-n + 2) { height: 440px; }
+  .departments .frame { position: absolute; inset: 0; }
+  .departments .frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%, oklch(18% 0.05 18 / 0.8) 72%, oklch(18% 0.05 18 / 0.94)); }
+  .label { position: absolute; inset: auto 0 0; padding: var(--space-lg); }
+  .label h3 { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.1; margin-block-end: var(--space-2xs); }
+  .label h3 a { text-decoration: none; }
+  .label h3 a::before { content: ''; position: absolute; inset: 0; }
+  .label h3 a::after { content: ' →'; display: inline-block; transition: translate 400ms var(--ease-long); }
+  li:hover .label h3 a::after { translate: 0.25em 0; }
+  .label p { max-width: 44ch; font-size: var(--text-sm); line-height: 1.5; }
 
-  .aged { background: var(--color-ink); color: var(--color-on-ink); padding-block: var(--section-gap); }
-  .aged :focus-visible { outline-color: var(--color-focus-dark); }
-  .aged-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: center; }
-  .aged img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-  .aged h2 { margin-block-end: var(--space-lg); max-width: 14ch; }
-  .aged p { color: var(--color-on-ink-2); max-width: 52ch; }
-  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-xl) 0; border-top: var(--hair) solid var(--color-gold); }
-  .facts div { padding-block: var(--space-md); }
-  .facts div + div { border-inline-start: var(--hair) solid var(--color-ink-2); padding-inline-start: var(--space-md); }
-  .facts dt { font-size: var(--text-sm); color: var(--color-on-ink-2); }
-  .facts dd { margin: 0; font-family: var(--font-serif); font-size: var(--text-xl); }
+  .aged { background: linear-gradient(120deg, var(--color-wine), var(--color-wine-deep)); margin-block-start: var(--space-2xl); }
+  .aged-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); align-items: center; padding-block-end: var(--section-gap); }
+  .portrait { height: 620px; margin-block-start: calc(-1 * var(--space-2xl)); }
+  .aged h2 { margin-block: var(--space-2xl) var(--space-lg); max-width: 14ch; }
+  .aged .soft { max-width: 54ch; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); margin: var(--space-xl) 0; }
+  .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .facts dt { font-size: var(--text-sm); color: var(--color-on-ink-2); max-width: 14ch; }
+  .facts dd { margin: 0; font-family: var(--font-display); font-size: clamp(3.5rem, 6vw, 5.5rem); line-height: 1; color: var(--color-brass); font-variant-numeric: tabular-nums lining-nums; }
 
-  .meats { list-style: none; margin: 0; padding: 0; border-top: var(--hair) solid var(--color-ink); }
-  .meats a { display: flex; align-items: baseline; gap: var(--space-sm); padding-block: var(--space-md); border-bottom: var(--hair) solid var(--color-rule); text-decoration: none; }
-  .meats a:hover .name { text-decoration: underline; text-decoration-color: var(--color-gold); }
-  .meats a:active { background: var(--color-paper-2); }
-  .name { font-family: var(--font-serif); font-size: var(--text-xl); white-space: nowrap; }
-  .dots { flex: 1; min-width: var(--space-xl); border-bottom: var(--hair) dotted var(--color-muted); transform: translateY(-0.3em); }
-  .origin { font-size: var(--text-sm); color: var(--color-muted); text-align: right; max-width: 28ch; }
+  .meats .head { flex-wrap: nowrap; }
+  .arrows { display: flex; gap: var(--space-xs); flex: none; }
+  .arrows button { width: 52px; height: 52px; border: var(--hair) solid var(--color-wine); border-radius: 50%; background: transparent; color: var(--color-wine); font-size: var(--text-lg); transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+  .arrows button:hover:not(:disabled) { background: var(--color-wine); color: var(--color-on-ink); }
+  .arrows button:disabled { opacity: 0.35; cursor: default; }
+  .rail { --edge: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); list-style: none; margin: 0; padding: var(--space-xs) var(--edge) var(--space-md); display: flex; gap: var(--space-md); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+  .rail li { flex: 0 0 min(320px, 78vw); scroll-snap-align: start; background: var(--color-blush); }
+  .rail li:nth-child(3n + 2) { background: var(--color-honey); }
+  .rail li:nth-child(3n) { background: var(--color-sage); }
+  .rail a { display: grid; grid-template-rows: auto auto 1fr; height: 100%; padding: var(--space-lg); text-decoration: none; }
+  .rail img { width: 100%; height: 200px; object-fit: contain; mix-blend-mode: multiply; margin-block-end: var(--space-lg); transition: transform 700ms var(--ease-long); }
+  .rail a:hover img { transform: translateY(-6px) scale(1.05); }
+  .rail a:active { opacity: 0.85; }
+  .name { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.15; margin-block-end: var(--space-2xs); }
+  .origin { font-size: var(--text-sm); color: var(--color-ink-2); }
 
-  .since-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-3xl); }
-  .year { font-family: var(--font-display); font-size: clamp(6rem, 14vw, 13rem); line-height: 0.85; letter-spacing: -0.02em; }
-  .since .lead { margin-block: var(--space-lg); }
+  .since { background: linear-gradient(120deg, var(--color-forest-deep), var(--color-forest)); }
+  .since-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-2xl); align-items: center; padding-block: var(--space-3xl); }
+  .year { font-family: var(--font-display); font-size: clamp(7rem, 17vw, 16rem); line-height: 0.85; letter-spacing: -0.02em; color: var(--color-brass); font-variant-numeric: tabular-nums lining-nums; margin-block-end: var(--space-lg); }
+  .since .lead { margin-block: var(--space-md) var(--space-lg); }
+  .party { height: 460px; }
 
   @media (max-width: 60rem) {
-    .grid, .split, .aged-grid, .since-grid { grid-template-columns: minmax(0, 1fr); }
-    .side { position: static; }
-    .facts { grid-template-columns: minmax(0, 1fr); }
-    .facts div + div { border-inline-start: 0; padding-inline-start: 0; border-top: var(--hair) solid var(--color-ink-2); }
+    .aged-grid, .since-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+    .portrait { height: 100vw; max-height: 560px; }
+    .aged h2 { margin-block-start: 0; }
+    .departments li, .departments li:nth-child(1) { grid-column: span 3; }
+    .departments li:nth-child(1) { grid-column: 1 / -1; }
+    .backdrop::after { background: linear-gradient(oklch(20% 0.055 18 / 0.55), oklch(20% 0.055 18 / 0.88)); }
+    .party { height: 60vw; }
   }
   @media (max-width: 40rem) {
-    .departments li { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-md); align-items: start; }
-    .departments img { width: 96px; }
-    .meats a { flex-wrap: wrap; }
-    .dots { display: none; }
-    .origin { text-align: left; width: 100%; }
+    .departments li:nth-child(n) { grid-column: 1 / -1; height: 260px; }
+    .hero .container { min-height: 78svh; }
+    .arrows { display: none; }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .backdrop img { animation: settle 9s var(--ease-long) both; }
+    @keyframes settle { from { transform: scale(1.14); } }
   }
 </style>

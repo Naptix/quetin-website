@@ -46,9 +46,9 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .foot { background: var(--color-ink); color: var(--color-on-ink); padding-block: var(--space-3xl) var(--space-xl); }
+  .foot { background: var(--color-wine-deep); color: var(--color-on-ink); padding-block: var(--space-3xl) var(--space-xl); }
   .foot :focus-visible { outline-color: var(--color-focus-dark); }
-  .top { display: flex; align-items: center; gap: var(--space-lg); padding-block-end: var(--space-xl); border-bottom: var(--hair) solid var(--color-ink-2); }
+  .top { display: flex; align-items: center; gap: var(--space-lg); padding-block-end: var(--space-xl); border-bottom: var(--hair) solid oklch(100% 0 0 / 0.16); }
   .top img { width: 96px; height: 96px; border-radius: 50%; outline: var(--hair) solid var(--color-gold); outline-offset: var(--space-2xs); }
   .top p { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.1; max-width: 24ch; }
   .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); padding-block: var(--space-xl); }
@@ -58,7 +58,7 @@ const year = new Date().getFullYear();
   dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2xs) var(--space-md); margin: 0; }
   dd { margin: 0; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); }
-  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding-block-start: var(--space-lg); border-top: var(--hair) solid var(--color-ink-2); font-size: var(--text-xs); color: var(--color-on-ink-2); }
+  .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding-block-start: var(--space-lg); border-top: var(--hair) solid oklch(100% 0 0 / 0.16); font-size: var(--text-xs); color: var(--color-on-ink-2); }
   .legal a + a { margin-inline-start: var(--space-lg); }
   @media (max-width: 64rem) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 40rem) { .cols { grid-template-columns: minmax(0, 1fr); } .top p { font-size: var(--text-2xl); } }
