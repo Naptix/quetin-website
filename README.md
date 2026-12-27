@@ -101,7 +101,7 @@ Een bestelnummer zegt waar en wanneer: `W24-1` is de eerste bestelling voor de w
 
 Elke kalkoen of kalkoenrollade is een eigen lijn in de bestelling, met de keuze om die vooraf te laten garen ("afbakken" in het overzicht): `["k1", 8, true]` is een gevulde kalkoen voor 8 gasten die afgebakken moet worden.
 
-De productielijst toont per afhaaldag en categorie elk product met één rij per bestelling, van kleine naar grote hoeveelheid. Op papier begint elke categorie op een nieuw blad.
+De productielijst toont per categorie elk product met één rij per bestelling, van kleine naar grote hoeveelheid, en onderaan het totaal. Boven elke categorie staan de gekozen afhaaldagen. Op papier en in de pdf begint elke categorie op een nieuw blad. De kleuren staan in `src/lib/production.ts`.
 
 ### Elk seizoen
 

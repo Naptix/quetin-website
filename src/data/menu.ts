@@ -173,7 +173,7 @@ export const MENU: MenuCategory[] = [
   },
 ];
 
-/** Folder: "Kalkoen vooraf laten garen", per kalkoen. */
+/** Per kalkoen (folder: "Kalkoen vooraf laten garen") en per kalkoenrollade. */
 export const PRECOOK_PRICE = 10;
 
 export const ITEMS: Record<string, MenuItem & { categoryId: string }> = Object.fromEntries(

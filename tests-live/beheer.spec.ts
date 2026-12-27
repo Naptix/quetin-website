@@ -109,7 +109,7 @@ test('an order from the website reaches the boss, who can process it', async ({ 
 
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
   await page.getByRole('tab', { name: 'Productielijst' }).click();
-  await expect(page.getByRole('table', { name: /Soepen.*24 december/ })).toContainText('Consommé van bosduif');
+  await expect(page.getByRole('table', { name: /^Soepen/ })).toContainText('Consommé van bosduif');
 
   await page.getByRole('button', { name: 'Afmelden' }).click();
   await expect(page.getByRole('heading', { name: 'Aanmelden' })).toBeVisible();
@@ -123,8 +123,9 @@ test('a cancelled order leaves the production list and a strange line does not b
   await signIn(page, boss);
   await expect(page.getByRole('alert')).toContainText('staan nog op de kaart');
   await page.getByRole('tab', { name: 'Productielijst' }).click();
-  const product = page.getByRole('row', { name: /Bolognaisehapjes/ });
-  const before = Number((await product.innerText()).match(/Totaal: (\d+)/)?.[1]);
+  const product = page.getByRole('rowgroup').filter({ hasText: 'Bolognaisehapjes' });
+  const total = product.getByRole('row', { name: /^Totaal/ });
+  const before = parseInt(await total.getByRole('cell').innerText());
   expect(before).toBeGreaterThanOrEqual(7);
   await page.getByRole('tab', { name: 'Bestellingen' }).click();
   const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok());
@@ -132,7 +133,7 @@ test('a cancelled order leaves the production list and a strange line does not b
   await saved;
   await page.getByRole('tab', { name: 'Productielijst' }).click();
   if (before === 7) await expect(product).toHaveCount(0);
-  else await expect(product).toContainText(`Totaal: ${before - 7} st.`);
+  else await expect(total).toContainText(`${before - 7} st.`);
 });
 
 test('orders are numbered per place and day, also when they arrive together', async () => {
@@ -167,8 +168,8 @@ test('each turkey keeps its own choice to be roasted, up to the production list'
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
   const mine = page.getByRole('row', { name: new RegExp(`Kalkoen ${run}`) });
   await expect(mine).toHaveCount(2);
-  await expect(mine.filter({ hasText: '4 gasten' })).toContainText('nee');
-  await expect(mine.filter({ hasText: '5 gasten' })).toContainText('JA');
+  await expect(mine.filter({ hasText: '4 gasten' })).toContainText('Nee');
+  await expect(mine.filter({ hasText: '5 gasten' })).toContainText('Ja');
 });
 
 test('the production list has one row per order for each item, from low to high', async ({ page }) => {
@@ -179,9 +180,15 @@ test('the production list has one row per order for each item, from low to high'
   await signIn(page, boss);
   await page.getByRole('tab', { name: 'Productielijst' }).click();
   const names = (table: RegExp) => page.getByRole('table', { name: table }).getByRole('row', { name: new RegExp(run) }).locator('td:last-child').allInnerTexts();
-  await expect(page.getByRole('table', { name: /Bijgerechten, .*31 december/ })).toBeVisible();
-  expect((await names(/Bijgerechten, .*31 december/)).filter((n) => /^(Twee|Vijf|Negen)/.test(n))).toEqual(['Twee', 'Vijf', 'Negen'].map((n) => `${n} ${run}`));
-  await expect(page.getByRole('table', { name: /^Kalkoen, .*31 december/ }).getByRole('row', { name: new RegExp(`Negen ${run}`) })).toContainText('JA');
+  await expect(page.getByRole('table', { name: /^Bijgerechten, 24 en 31 december/ })).toBeVisible();
+  expect((await names(/^Bijgerechten/)).filter((n) => /^(Twee|Vijf|Negen)/.test(n))).toEqual(['Twee', 'Vijf', 'Negen'].map((n) => `${n} ${run}`));
+  await expect(page.getByRole('table', { name: /^Kalkoen/ }).getByRole('row', { name: new RegExp(`Negen ${run}`) })).toContainText('Ja');
+
+  await page.getByRole('radio', { name: '31 december' }).click();
+  await expect(page.getByRole('table', { name: 'Bijgerechten, 31 december' })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download als pdf' }).click();
+  expect((await download).suggestedFilename()).toBe('productielijst 31 december.pdf');
 });
 
 test('an account outside the shop sees no orders', async ({ page }) => {

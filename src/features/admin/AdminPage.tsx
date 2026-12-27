@@ -4,9 +4,10 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { LocationId, PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
+import { scopeLabel } from '../../lib/production';
 import type { Order, Status } from '../../store/orders';
 import { OrdersList } from './OrdersList';
-import { PrintHeading, ProductionTable } from './ProductionTable';
+import { ProductionTable } from './ProductionTable';
 import s from './Admin.module.css';
 
 type DayFilter = 'alle' | PickupDay;
@@ -73,8 +74,8 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
           <Tabs.Trigger value="orders">Bestellingen</Tabs.Trigger>
           <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="orders"><PrintHeading title="Bestellingen" days={days} locations={locations} /><OrdersList orders={filtered} onStatus={onStatus} /></Tabs.Content>
-        <Tabs.Content value="production"><PrintHeading title="Productielijst" days={days} locations={locations} /><ProductionTable orders={active} days={days} /></Tabs.Content>
+        <Tabs.Content value="orders"><p className={s.printOnly}>Bestellingen, {scopeLabel(days, locations)}</p><OrdersList orders={filtered} onStatus={onStatus} /></Tabs.Content>
+        <Tabs.Content value="production"><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
       </Tabs.Root>
     </div>
   );
