@@ -40,14 +40,14 @@ src/
   content/vlees/     één Markdown-bestand per vleessoort (tekst, herkomst, stukken)
   data/              winkelgegevens, menu en prijzen van de folder, feestseizoen, opwarmingsgids, geschiedenis
   features/order/    de feestbestelling (React)
-  features/admin/    overzicht voor de zaak: bestellingen en productielijst (React)
+  features/admin/    het beheer voor de zaak: bestellingen, productielijst en profielen (React)
   layouts/           paginasjabloon met SEO (meta, Open Graph, schema.org)
   lib/               prijsberekening, openingsuren, opslag
   pages/             één bestand per pagina; de URL volgt de bestandsnaam
   store/             winkelmandje en bestellingen
 tests/               Playwright-tests van de site
 tests-live/          Playwright-tests van bestellingen en login, met database
-supabase/            de database: tabellen, toegangsregels en instellingen voor lokaal testen
+supabase/            de database: tabellen, toegangsregels, de functie voor profielen en instellingen voor lokaal testen
 ```
 
 ## Inhoud aanpassen
@@ -78,7 +78,9 @@ Op de dag van de lancering:
 
 ## Bestellingen en het overzicht voor de zaak
 
-Bestellingen gaan naar een Supabase-database. Op `/beheer/` meldt de zaak zich aan en ziet dan alle bestellingen en de productielijst. De database zelf bewaakt de toegang (`supabase/migrations/`): een bezoeker kan enkel een bestelling plaatsen, en enkel accounts in de tabel `staff` kunnen bestellingen lezen of hun status wijzigen.
+Bestellingen gaan naar een Supabase-database. Op `/beheer/` meldt de zaak zich aan en ziet dan alle bestellingen en de productielijst. De database zelf bewaakt de toegang (`supabase/migrations/`): een bezoeker kan enkel een bestelling plaatsen, en enkel accounts in de tabel `staff` kunnen bestellingen lezen en aanpassen.
+
+`/beheer/` is een apart onderdeel met een eigen, sobere opmaak (`src/layouts/AdminLayout.astro`), zonder de kop en voet van de website. Een `baas` kan alles. Een `medewerker` kan bestellingen bekijken en aanpassen, maar niet verwijderen, en beheert enkel het eigen profiel.
 
 Zonder `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` draait de site als proefversie met voorbeeldbestellingen in de browser.
 
@@ -87,17 +89,18 @@ Zonder `PUBLIC_SUPABASE_URL` en `PUBLIC_SUPABASE_KEY` draait de site als proefve
 Het Supabase-project `quetin-website` (Frankfurt) bestaat al en de site op Netlify is eraan gekoppeld via `netlify.toml`.
 
 1. Zet in Supabase bij *Authentication* het zelf aanmaken van accounts uit en de minimale wachtwoordlengte op 10.
-2. Maak bij *Authentication > Users* een gebruiker aan met het e-mailadres van de zaakvoerder en een tijdelijk wachtwoord. Geef die daarna toegang in de *SQL Editor*:
+2. Enkel voor de allereerste baas: maak bij *Authentication > Users* een gebruiker aan en geef die toegang in de *SQL Editor*:
    ```sql
-   insert into public.staff (user_id) select id from auth.users where email = 'ADRES VAN DE ZAAKVOERDER';
+   insert into public.staff (user_id, name, role) select id, 'NAAM', 'baas' from auth.users where email = 'ADRES';
    ```
-3. De zaakvoerder meldt zich aan op `/beheer/` en kiest via *Wachtwoord wijzigen* een eigen wachtwoord.
 
-Iemand de toegang ontnemen: verwijder de gebruiker bij *Authentication > Users*. Wachtwoord vergeten: stel daar een nieuw tijdelijk wachtwoord in.
+Verder gaat alles op `/beheer/` zelf. Een baas voegt bij *Profielen* mensen toe met een tijdelijk wachtwoord, geeft iemand een nieuw wachtwoord of neemt de toegang weg. Iedereen past bij *Mijn profiel* de eigen naam, het e-mailadres en het wachtwoord aan. Is een baas het eigen wachtwoord kwijt en is er geen andere baas, stel dan een nieuw in bij *Authentication > Users*.
+
+Profielen beheren kan enkel met de geheime sleutel van de database. Dat gebeurt daarom in de Edge Function `accounts` (`supabase/functions/accounts/`), die bij elke vraag nakijkt wie er belt. Zet een aangepaste versie online met `npx supabase functions deploy accounts`.
 
 ### Bestelnummers en kalkoenen
 
-Een bestelnummer zegt waar en wanneer: `W24-1` is de eerste bestelling voor de winkel op 24/12, `A31-2` de tweede voor het afhaalpunt op 31/12. De nummering begint elk seizoen opnieuw.
+Een bestelnummer zegt waar en wanneer: `W24-1` is de eerste bestelling voor de winkel op 24/12, `A31-2` de tweede voor het afhaalpunt op 31/12. De nummering begint elk seizoen opnieuw. Verhuist een bestelling naar een andere dag of plaats, dan krijgt ze een nieuw nummer. Een nummer wordt nooit opnieuw uitgedeeld.
 
 Elke kalkoen of kalkoenrollade is een eigen lijn in de bestelling, met de keuze om die vooraf te laten garen ("afbakken" in het overzicht): `["k1", 8, true]` is een gevulde kalkoen voor 8 gasten die afgebakken moet worden.
 
@@ -127,7 +130,7 @@ Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`r
 
 ## Nog te doen voor livegang
 
-1. **Account voor de zaakvoerder.** Volg de stappen onder *Toegang geven*.
+1. **Account voor de zaakvoerder.** Voeg het toe op `/beheer/` bij *Profielen*, als baas.
 2. **E-mails.** Er gaat nog geen bevestiging naar de klant of melding naar bestelling@quetin.be. De klant ziet het bestelnummer op het scherm.
 3. **Domein.** quetin.be laten wijzen naar de Netlify-site (toegang van de zaakvoerder nodig) en de stappen onder *Voorbeeldsite* volgen.
 4. **Teksten laten nakijken door de zaak:**

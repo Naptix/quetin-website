@@ -2,19 +2,22 @@ import { lazy, Suspense } from 'react';
 import { BACKEND } from '../../lib/backend';
 import { useDemoOrders } from '../../store/orders';
 import { AdminPage } from './AdminPage';
+import { Shell } from './Shell';
 import s from './Admin.module.css';
 
 const LiveAdmin = lazy(() => import('./LiveAdmin'));
 
 function DemoAdmin() {
-  const { orders, setStatus, reset } = useDemoOrders();
+  const { orders, setStatus, save, remove, reset } = useDemoOrders();
   return (
-    <AdminPage
+    <Shell><AdminPage
       orders={orders}
       onStatus={setStatus}
-      intro="Zo ziet de zaak elke bestelling. Verzonnen voorbeelden zijn gemarkeerd; proefbestellingen uit deze browser komen erbij."
+      onSave={save}
+      onDelete={remove}
+      intro="Proefversie: zo ziet de zaak elke bestelling. Verzonnen voorbeelden zijn gemarkeerd; proefbestellingen uit deze browser komen erbij."
       actions={<button type="button" className={s.linkBtn} onClick={reset}>Voorbeelden herstellen</button>}
-    />
+    /></Shell>
   );
 }
 

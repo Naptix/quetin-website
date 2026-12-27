@@ -25,7 +25,7 @@ export function Login({ db }: { db: SupabaseClient }) {
     <div className={`container ${s.page}`}>
       <form className={s.login} onSubmit={submit}>
         <h1>Aanmelden</h1>
-        <p>Dit overzicht is enkel voor de zaak.</p>
+        <p>Enkel voor wie bij Quetin werkt.</p>
         <label className={f.label} htmlFor={`${id}-email`}>E-mailadres</label>
         <input className={f.field} id={`${id}-email`} name="email" type="email" autoComplete="username" required />
         <label className={f.label} htmlFor={`${id}-password`}>Wachtwoord</label>

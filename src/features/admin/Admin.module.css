@@ -46,6 +46,16 @@
 .problem { color: var(--color-error); font-weight: 500; margin-block: var(--space-sm); }
 .login { max-width: 26rem; }
 .printOnly { display: none; }
+.wide { width: min(820px, calc(100% - var(--space-lg))); }
+.about { margin-block-start: var(--space-sm); }
+.danger { background: var(--color-error); border-color: var(--color-error); }
+.rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-lg); }
+.titleRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.accounts { list-style: none; margin: var(--space-lg) 0 0; padding: 0; border-top: var(--hair) solid var(--color-rule); }
+.accounts li { display: grid; grid-template-columns: minmax(0, 1fr) 8rem 13rem; align-items: center; gap: var(--space-xs) var(--space-md); padding-block: var(--space-md); border-bottom: var(--hair) solid var(--color-rule); overflow-wrap: anywhere; }
+.role { justify-self: start; padding: 2px 10px; border-radius: 99px; background: var(--color-paper-3); font-size: var(--text-sm); }
+.role[data-role="baas"] { background: var(--color-ink); color: var(--color-on-ink); }
+.saved { min-height: 1.6em; margin-block-start: var(--space-sm); font-weight: 500; }
 
 /* production list: one colour per category (lib/production.ts), the heads stay in view while scrolling */
 .production { font-family: Arial, Helvetica, sans-serif; color: #000; }
@@ -71,7 +81,7 @@
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figs div:nth-child(3) { border: 0; }
   .actions { margin-inline-start: 0; }
-  .ord summary { grid-template-columns: minmax(0, 1fr) auto; }
+  .ord summary { grid-template-columns: 4.5rem minmax(0, 1fr) auto; }
   .ord { grid-template-columns: minmax(0, 1fr); }
   .st { padding-block-start: 0; }
   .when { grid-column: 1 / -1; }
@@ -80,7 +90,8 @@
   .field, .seg { width: 100%; }
   .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .seg button { white-space: nowrap; padding-inline: var(--space-xs); font-size: var(--text-sm); }
-  .no { display: none; }
+  .accounts li { grid-template-columns: minmax(0, 1fr) auto; }
+  .accounts .rowActions { grid-column: 1 / -1; }
   .table thead { top: 0; }
   .table { font-size: 0.8125rem; }
   .table th, .table td { padding: 5px; }
@@ -88,8 +99,8 @@
 }
 @media print {
   .page { padding: 0; max-width: none; }
-  .page h1, .figs, .toolbar, .tabsList, .search, .intro, .download { display: none; }
-  .printOnly { display: block; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
+  .page h1, .figs, .toolbar, .tabsList, .search, .intro, .download, .screenOnly { display: none; }
+  .printOnly { display: block; }
   .table { font-size: 11pt; margin-block: 8pt 0; }
   .table .item { break-after: avoid; }
   .table .total { break-before: avoid; }

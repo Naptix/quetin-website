@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:start": "supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor,mailpit",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,realtime,storage-api,postgres-meta,supavisor,mailpit",
     "db:stop": "supabase stop --no-backup",
     "test:e2e:live": "playwright test -c playwright.live.config.ts",
     "verify": "npm run lint && npm run check && npm run test && astro build"

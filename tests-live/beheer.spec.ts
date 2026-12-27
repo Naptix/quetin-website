@@ -13,6 +13,7 @@ const PASSWORD = 'een-lang-testwachtwoord';
 const run = randomUUID().slice(0, 8);
 const boss = `baas-${run}@example.com`;
 const outsider = `ander-${run}@example.com`;
+const helper = `hulp-${run}@example.com`;
 
 const order = (patch: Record<string, unknown> = {}) => ({
   p_id: randomUUID(), p_season: 'test', p_day: '31/12', p_location: 'M', p_time: '10:00',
@@ -20,11 +21,11 @@ const order = (patch: Record<string, unknown> = {}) => ({
 });
 
 test.beforeAll(async () => {
-  for (const email of [boss, outsider]) {
+  for (const email of [boss, outsider, helper]) {
     const { data, error } = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
     if (error) throw error;
-    if (email === boss) {
-      const added = await admin.from('staff').insert({ user_id: data.user.id });
+    if (email !== outsider) {
+      const added = await admin.from('staff').insert({ user_id: data.user.id, name: email === boss ? `Baas ${run}` : `Hulp ${run}`, role: email === boss ? 'baas' : 'medewerker' });
       if (added.error) throw added.error;
     }
   }
@@ -56,7 +57,8 @@ test('visitors and other accounts cannot read or change orders', async () => {
   const owner = visitor();
   await owner.auth.signInWithPassword({ email: boss, password: PASSWORD });
   expect((await owner.from('orders').select('status').eq('code', placed.data)).data).toEqual([{ status: 'nieuw' }]);
-  expect((await owner.from('orders').update({ name: 'Iemand anders' }).eq('code', placed.data)).error).not.toBeNull();
+  expect((await owner.from('orders').update({ season: '2026-2027' }).eq('code', placed.data)).error).not.toBeNull();
+  expect((await owner.from('staff').update({ role: 'baas' }).eq('user_id', login.user!.id)).error).not.toBeNull();
 });
 
 test('the database refuses broken and late orders, and stores a retry once', async () => {
@@ -196,12 +198,143 @@ test('an account outside the shop sees no orders', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Geen toegang' })).toBeVisible();
 });
 
-test('the boss can choose a new password', async ({ page }) => {
+test('the shop changes an order, gets a new number when it moves, and the boss removes it', async ({ page }) => {
+  const placed = await visitor().rpc('place_order', order({ p_day: '24/12', p_name: `Wijzig ${run}`, p_lines: [['s1', 1], ['k1', 6, false]] }));
   await signIn(page, boss);
-  await page.getByRole('button', { name: 'Wachtwoord wijzigen' }).click();
+  await expect(page.getByRole('contentinfo')).toHaveCount(0);
+  await page.getByLabel('Zoek een bestelling').fill(`Wijzig ${run}`);
+  const row = page.getByRole('article');
+  await row.locator('summary').click();
+  await row.getByRole('button', { name: /^Aanpassen/ }).click();
+
+  const editor = page.getByRole('dialog');
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => v.id)).toEqual([]);
+  await editor.getByLabel('Afhaalplaats').selectOption('S');
+  await expect(editor).toContainText('nieuw nummer');
+  await editor.getByLabel(/^Consommé/).fill('2.5');
+  await editor.getByLabel('Afbakken').check();
+  await editor.getByLabel('Gerecht toevoegen').selectOption('b9');
+  await editor.getByLabel(/^Gekaramelliseerd/).fill('7');
+  await editor.getByLabel('Opmerking').fill('Gebeld');
+  await editor.getByRole('button', { name: 'Bewaren' }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(row).toContainText(/A24-\d+/);
+
+  const { data } = await admin.from('orders').select('code, location, time, note, lines').eq('name', `Wijzig ${run}`).single().throwOnError();
+  expect(data).toMatchObject({ location: 'S', time: '11:00', note: 'Gebeld', lines: [['s1', 2.5], ['k1', 6, true], ['b9', 7]] });
+  expect(data!.code).not.toBe(placed.data);
+
+  await row.locator('summary').click();
+  await row.getByRole('button', { name: /^Verwijderen/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bestelling verwijderen' }).click();
+  await expect(row).toHaveCount(0);
+  expect((await admin.from('orders').select('code').eq('name', `Wijzig ${run}`)).data).toEqual([]);
+  // A number is never given to a second customer.
+  const next = await visitor().rpc('place_order', order({ p_day: '24/12', p_location: 'S' }));
+  expect(Number(next.data.split('-')[1])).toBeGreaterThan(Number(data!.code.split('-')[1]));
+});
+
+test('staff can change orders, but not remove them, break them or manage profiles', async ({ page }) => {
+  const placed = await visitor().rpc('place_order', order());
+  const db = visitor();
+  const { data: login } = await db.auth.signInWithPassword({ email: helper, password: PASSWORD });
+  expect((await db.from('orders').update({ note: 'ok' }).eq('code', placed.data).eq('season', 'test').select('note')).data).toEqual([{ note: 'ok' }]);
+  expect((await db.from('orders').update({ lines: [] }).eq('code', placed.data).eq('season', 'test')).error?.message).toBe('invalid_lines');
+  expect((await db.from('orders').delete().eq('code', placed.data).select('code')).data).toEqual([]);
+
+  const ask = async (client: typeof db, body: object) => (await client.functions.invoke('accounts', { body })).error?.context?.status;
+  const own = { id: login.user!.id, name: 'Hulp', email: helper };
+  expect(await ask(db, { action: 'list' })).toBe(403);
+  expect(await ask(db, { action: 'create', name: 'X', email: `x-${run}@example.com`, password: PASSWORD, role: 'baas' })).toBe(403);
+  expect(await ask(db, { action: 'remove', id: own.id })).toBe(403);
+  expect(await ask(db, { action: 'update', ...own, password: 'nog-een-wachtwoord', current_password: 'fout-wachtwoord' })).toBe(400);
+  expect(await ask(db, { action: 'update', ...own, name: `Hulp ${run}`, role: 'baas' })).toBeUndefined();
+  expect((await admin.from('staff').select('role').eq('user_id', own.id).single()).data).toEqual({ role: 'medewerker' });
+  expect(await ask(visitor(), { action: 'list' })).toBe(403);
+  const other = visitor();
+  const { data: stranger } = await other.auth.signInWithPassword({ email: outsider, password: PASSWORD });
+  expect(await ask(other, { action: 'update', id: stranger.user!.id, name: 'X', email: outsider })).toBe(403);
+  const chief = visitor();
+  const { data: bossLogin } = await chief.auth.signInWithPassword({ email: boss, password: PASSWORD });
+  expect(await ask(chief, { action: 'remove', id: bossLogin.user!.id })).toBe(400);
+  expect(await ask(chief, { action: 'remove', id: stranger.user!.id })).toBe(404);
+
+  await signIn(page, helper);
+  await expect(page.getByRole('link', { name: 'Mijn profiel' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Profielen' })).toHaveCount(0);
+});
+
+test('the boss adds, changes and removes a profile', async ({ page, browser }) => {
+  const email = `nieuw-${run}@example.com`;
+  await signIn(page, boss);
+  await page.getByRole('link', { name: 'Profielen' }).click();
+  await page.getByRole('button', { name: 'Profiel toevoegen' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Naam').fill(`Nieuw ${run}`);
+  await form.getByLabel(/^E-mailadres/).fill(helper);
+  await form.getByLabel('Tijdelijk wachtwoord').fill(PASSWORD);
+  await form.getByRole('button', { name: 'Bewaren' }).click();
+  await expect(form).toContainText('bestaat al een account');
+  await form.getByLabel(/^E-mailadres/).fill(email);
+  await form.getByRole('button', { name: 'Bewaren' }).click();
+  const row = page.getByRole('listitem').filter({ hasText: email });
+  await expect(row).toContainText('medewerker');
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+
+  const colleague = await (await browser.newContext()).newPage();
+  await signIn(colleague, email);
+  await expect(colleague.getByRole('heading', { name: 'Feestbestellingen' })).toBeVisible();
+
+  await row.getByRole('button', { name: /^Aanpassen/ }).click();
+  await form.getByLabel('Rol').selectOption('baas');
+  await form.getByRole('button', { name: 'Bewaren' }).click();
+  await expect(row).toContainText('baas');
+
+  await row.getByRole('button', { name: /^Verwijderen/ }).click();
+  await form.getByRole('button', { name: 'Profiel verwijderen' }).click();
+  await expect(row).toHaveCount(0);
+  await colleague.reload();
+  await expect(colleague.getByRole('heading', { name: 'Feestbestellingen' })).toHaveCount(0);
+});
+
+test('everyone changes their own name, address and password', async ({ page }) => {
+  const email = `verhuisd-${run}@example.com`;
+  await signIn(page, helper);
+  await page.getByRole('link', { name: 'Mijn profiel' }).click();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.getByLabel(/^E-mailadres/).fill(email);
   await page.getByLabel('Nieuw wachtwoord').fill(`${PASSWORD}-nieuw`);
   await page.getByRole('button', { name: 'Bewaren' }).click();
-  await expect(page.getByText('Uw nieuwe wachtwoord is bewaard.')).toBeVisible();
-  const { error } = await visitor().auth.signInWithPassword({ email: boss, password: `${PASSWORD}-nieuw` });
+  await expect(page.getByText('Uw huidige wachtwoord klopt niet.')).toBeVisible();
+  await page.getByLabel('Huidig wachtwoord').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Bewaren' }).click();
+  await expect(page.getByText('Uw profiel is bewaard.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(/^E-mailadres/)).toHaveValue(email);
+  const { error } = await visitor().auth.signInWithPassword({ email, password: `${PASSWORD}-nieuw` });
   expect(error).toBeNull();
+});
+
+test('orders and the pick-up list print as plain lists', async ({ page }) => {
+  await visitor().rpc('place_order', order({ p_name: `Druk ${run}`, p_email: 'druk@example.com', p_lines: [['b9', 3], ['k1', 6, true]] })).throwOnError();
+  await signIn(page, boss);
+  await page.getByRole('radio', { name: '31 december' }).click();
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.emulateMedia({ media: 'print' });
+  const slip = page.getByRole('rowgroup').filter({ hasText: `Druk ${run}` });
+  await expect(slip).toContainText(/W31-\d+.*0470 12 34 56.*druk@example.com.*31\/12 om 10:00/);
+  await expect(slip).toContainText('afbakken');
+  await expect(slip).toContainText('Totaal ±');
+  await expect(page.getByRole('navigation')).toBeHidden();
+
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('button', { name: 'Afhaallijst afdrukken' }).click();
+  await page.emulateMedia({ media: 'print' });
+  const list = page.getByRole('table', { name: '' }).filter({ hasText: 'Afhaallijst, Winkel, Maastrichterstraat 14, donderdag 31 december' });
+  const numbers = (await list.locator('tbody td:first-child').allInnerTexts()).map((n) => Number(n.split('-')[1]));
+  expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+  await expect(list).toContainText(`Druk ${run}`);
+  await expect(slip.first()).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(list).toHaveCount(0);
 });

@@ -41,5 +41,5 @@ test('a holiday order can be placed and shows up for the shop', async ({ page, i
   await page.getByRole('button', { name: 'Bestelling plaatsen' }).click();
   await expect(page.getByRole('dialog')).toContainText('W31-2');
   await page.goto('/beheer/');
-  await expect(page.getByText('Test Klant')).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Bestelling W31-2' })).toContainText('Test Klant');
 });

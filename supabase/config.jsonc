@@ -10,5 +10,7 @@
     "enable_signup": false,
     "minimum_password_length": 10,
     "email": { "enabled": true }
-  }
+  },
+  // De functie kijkt zelf na wie er belt.
+  "functions": { "accounts": { "verify_jwt": false } }
 }

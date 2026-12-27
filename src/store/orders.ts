@@ -24,9 +24,17 @@ export interface Order {
   unreadable?: number;
 }
 export type NewOrder = Omit<Order, 'no' | 'status'>;
+/** What the shop can change afterwards. `lines` only when the dishes themselves changed. */
+export type OrderChanges = Pick<Order, 'name' | 'tel' | 'mail' | 'date' | 'loc' | 'time' | 'note'> & { lines?: Line[] };
+
+/** Per day, then by number: A24-2 before A24-10. */
+export const byNumber = (a: Order, b: Order) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no, 'nl', { numeric: true });
 
 /** W24-1: the first order for the shop (winkel) on 24/12. A is the pick-up point (afhaalpunt). The database numbers real orders the same way. */
 const codeFor = (loc: LocationId, date: PickupDay, n: number) => `${loc === 'M' ? 'W' : 'A'}${date.slice(0, 2)}-${n}`;
+
+const nextNo = (orders: Order[], loc: LocationId, date: PickupDay) =>
+  codeFor(loc, date, Math.max(0, ...orders.filter((o) => o.loc === loc && o.date === date).map((o) => Number(o.no.split('-')[1]))) + 1);
 
 const KEY = 'quetin.orders.v5';
 
@@ -42,11 +50,19 @@ export function useDemoOrders() {
     orders,
     add: (o: NewOrder) => {
       const fresh = storage.get<Order[]>(KEY, orders);
-      const no = codeFor(o.loc, o.date, fresh.filter((x) => x.loc === o.loc && x.date === o.date).length + 1);
+      const no = nextNo(fresh, o.loc, o.date);
       commit([{ ...o, no, status: 'nieuw' }, ...fresh]);
       return no;
     },
     setStatus: (no: string, status: Status) => commit(orders.map((o) => (o.no === no ? { ...o, status } : o))),
+    save: async (no: string, changes: OrderChanges) => {
+      commit(orders.map((o) => {
+        if (o.no !== no) return o;
+        const moved = o.date !== changes.date || o.loc !== changes.loc;
+        return { ...o, ...changes, no: moved ? nextNo(orders, changes.loc, changes.date) : no };
+      }));
+    },
+    remove: async (no: string) => commit(orders.filter((o) => o.no !== no)),
     reset: () => commit(SAMPLE_ORDERS),
   };
 }

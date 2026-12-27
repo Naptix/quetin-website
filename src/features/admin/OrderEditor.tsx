@@ -1,0 +1,147 @@
+import { useId, useRef, useState } from 'react';
+import { Button } from '../../components/Button';
+import { ITEMS, MENU, type MenuItem } from '../../data/menu';
+import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
+import { euro } from '../../lib/format';
+import { hasWeighed, isValidLine, maxOf, minOf, orderTotal, stepOf, type Line } from '../../lib/pricing';
+import type { Order, OrderChanges } from '../../store/orders';
+import f from '../order/Checkout.module.css';
+import d from '../order/ConfirmDialog.module.css';
+import { useAction } from './Modal';
+import s from './OrderEditor.module.css';
+
+const UNITS: Record<MenuItem['unit'], string> = {
+  pack: '×', piece: 'stuks', litre: 'liter', halfLitre: '× ½ liter', person: 'personen', kg: 'kg', wholeBird: 'stuks', stuffedTurkey: 'gasten',
+};
+
+const nameOf = (item: MenuItem) => (item.unit === 'pack' && item.detail ? `${item.name}, ${item.detail}` : item.name);
+
+/** The shop changes an order, for example after a phone call. */
+export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: (changes: OrderChanges) => Promise<void>; onClose: () => void }) {
+  const id = useId();
+  const { busy, error, run } = useAction();
+  const [date, setDate] = useState(order.date);
+  const [loc, setLoc] = useState(order.loc);
+  const [time, setTime] = useState(order.time);
+  const nextKey = useRef(order.lines.length);
+  const [rows, setRows] = useState(() => order.lines.map((line, key) => ({ key, line })));
+  const lines = rows.map((r) => r.line);
+  const changed = JSON.stringify(lines) !== JSON.stringify(order.lines);
+  const slots = LOCATIONS[loc].slots;
+
+  const setLine = (key: number, line: Line) => setRows((all) => all.map((r) => (r.key === key ? { key, line } : r)));
+  const add = (item: MenuItem) => {
+    const key = nextKey.current++;
+    setRows((all) => [...all, { key, line: item.roastable ? [item.id, minOf(item), false] : [item.id, minOf(item)] }]);
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const text = (name: string) => String(data.get(name)).trim();
+        void run(async () => {
+          if (!lines.length) throw new Error('Een bestelling heeft minstens één gerecht nodig. Wilt u ze schrappen, zet ze dan op geannuleerd.');
+          if (changed && !lines.every(isValidLine)) throw new Error('Kijk de hoeveelheden na.');
+          if (!text('name')) throw new Error('Vul een naam in.');
+          await onSave({ name: text('name'), tel: text('tel'), mail: text('mail'), note: text('note'), date, loc, time, ...(changed && { lines }) });
+          onClose();
+        });
+      }}
+    >
+      <div className={s.pair}>
+        <div>
+          <label className={f.label} htmlFor={`${id}-name`}>Naam</label>
+          <input className={f.field} id={`${id}-name`} name="name" maxLength={120} defaultValue={order.name} required />
+        </div>
+        <div>
+          <label className={f.label} htmlFor={`${id}-tel`}>Telefoonnummer</label>
+          <input className={f.field} id={`${id}-tel`} name="tel" type="tel" minLength={9} maxLength={40} defaultValue={order.tel} required />
+        </div>
+      </div>
+      <label className={f.label} htmlFor={`${id}-mail`}>E-mail</label>
+      <input className={f.field} id={`${id}-mail`} name="mail" type="email" maxLength={200} defaultValue={order.mail} />
+      <div className={s.trio}>
+        <div>
+          <label className={f.label} htmlFor={`${id}-day`}>Afhaaldag</label>
+          <select className={f.field} id={`${id}-day`} value={date} onChange={(e) => setDate(e.target.value as PickupDay)}>
+            {(Object.keys(PICKUP_DAYS) as PickupDay[]).map((day) => <option key={day}>{day}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={f.label} htmlFor={`${id}-loc`}>Afhaalplaats</label>
+          <select
+            className={f.field}
+            id={`${id}-loc`}
+            value={loc}
+            onChange={(e) => {
+              const next = e.target.value as LocationId;
+              setLoc(next);
+              if (!LOCATIONS[next].slots.includes(time)) setTime(LOCATIONS[next].slots[0]);
+            }}
+          >
+            {(Object.keys(LOCATIONS) as LocationId[]).map((l) => <option key={l} value={l}>{l === 'M' ? 'Winkel' : 'Afhaalpunt'}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className={f.label} htmlFor={`${id}-time`}>Afhaaluur</label>
+          <select className={f.field} id={`${id}-time`} value={time} onChange={(e) => setTime(e.target.value)}>
+            {(slots.includes(time) ? slots : [time, ...slots]).map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </div>
+      </div>
+      {(date !== order.date || loc !== order.loc) && <p className="small" role="status">De bestelling krijgt een nieuw nummer, omdat de dag en de plaats in het nummer staan.</p>}
+
+      <h3 className={s.title}>Gerechten</h3>
+      {!!order.unreadable && <p className={s.warn}>{order.unreadable === 1 ? '1 gerecht staat' : `${order.unreadable} gerechten staan`} niet meer op de kaart en valt weg als u de gerechten hieronder wijzigt.</p>}
+      <ul className={s.lines}>
+        {rows.map(({ key, line }) => {
+          const [itemId, qty, precooked] = line;
+          const item = ITEMS[itemId];
+          return (
+            <li key={key}>
+              <label htmlFor={`${id}-${key}`}>{nameOf(item)}</label>
+              <span className={s.qty}>
+                <input
+                  id={`${id}-${key}`} type="number" inputMode="decimal" required
+                  min={minOf(item)} max={maxOf(item)} step={item.unit === 'kg' ? 0.01 : stepOf(item)}
+                  value={Number.isNaN(qty) ? '' : qty}
+                  onChange={(e) => setLine(key, item.roastable ? [itemId, e.target.valueAsNumber, precooked] : [itemId, e.target.valueAsNumber])}
+                />
+                {UNITS[item.unit]}
+              </span>
+              {item.roastable && (
+                <label className={s.roast}>
+                  <input type="checkbox" checked={precooked} onChange={(e) => setLine(key, [itemId, qty, e.target.checked])} /> Afbakken
+                </label>
+              )}
+              <button type="button" className={s.drop} onClick={() => setRows((all) => all.filter((r) => r.key !== key))}>Verwijderen<span className="vh">: {item.name}</span></button>
+            </li>
+          );
+        })}
+      </ul>
+      <label className={f.label} htmlFor={`${id}-add`}>Gerecht toevoegen</label>
+      <select className={f.field} id={`${id}-add`} value="" onChange={(e) => add(ITEMS[e.target.value])}>
+        <option value="" disabled>Kies een gerecht</option>
+        {MENU.map((category) => (
+          <optgroup key={category.id} label={category.title}>
+            {category.items.map((item) => (
+              <option key={item.id} value={item.id} disabled={!item.roastable && lines.some(([chosen]) => chosen === item.id)}>{nameOf(item)}</option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+
+      <label className={f.label} htmlFor={`${id}-note`}>Opmerking</label>
+      <textarea className={f.field} id={`${id}-note`} name="note" maxLength={2000} rows={3} defaultValue={order.note} />
+
+      <p className={s.total}><span>Totaal</span><strong>{hasWeighed(lines) ? '± ' : ''}{euro(orderTotal(lines.map(([i, q, p]) => [i, q || 0, p])))}</strong></p>
+      <p className={f.err} aria-live="polite">{error}</p>
+      <div className={d.acts}>
+        <Button type="submit" disabled={busy}>{busy ? 'Even geduld' : 'Bewaren'}</Button>
+        <Button variant="line" onClick={onClose}>Annuleren</Button>
+      </div>
+    </form>
+  );
+}

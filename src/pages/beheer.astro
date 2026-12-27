@@ -1,6 +1,6 @@
 ---
 import BeheerApp from '../features/admin/BeheerApp';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
 import { BACKEND } from '../lib/backend';
 import { SITE_LIVE } from '../lib/site';
 
@@ -9,20 +9,12 @@ if (SITE_LIVE && !BACKEND) {
 }
 ---
 
-<BaseLayout title="Overzicht zaak" description="Overzicht van de feestbestellingen voor de winkel." noindex>
-  {!BACKEND && <p class="proto">Proefversie met voorbeeldbestellingen. Met een gekoppelde database staat deze pagina achter een login.</p>}
+<AdminLayout title="Quetin beheer">
   <BeheerApp client:only="react">
-    <p slot="fallback" class="container loading">Het overzicht wordt geladen.</p>
+    <p slot="fallback" class="container loading">Het beheer wordt geladen.</p>
   </BeheerApp>
-</BaseLayout>
-
-<style is:global>
-  /* On paper: only the list itself. */
-  @media print { body > header, body > footer { display: none; } body { background: #fff; } }
-</style>
+</AdminLayout>
 
 <style>
-  .proto { background: var(--color-paper-3); font-size: var(--text-sm); text-align: center; padding: var(--space-xs) var(--gutter); }
   .loading { padding-block: var(--section-gap); color: var(--color-muted); }
-  @media print { .proto { display: none; } }
 </style>

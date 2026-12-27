@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
 import { isValidLine, type Line } from '../lib/pricing';
-import type { Order, Status } from './orders';
+import type { Order, OrderChanges, Status } from './orders';
 
 interface Row {
   no: number; code: string; created_at: string; day: PickupDay; location: LocationId; time: string;
@@ -75,5 +75,18 @@ export function useLiveOrders(db: SupabaseClient) {
     setOrders((list) => list && list.map((o) => (o.no === no ? { ...o, status } : o)));
   };
 
-  return { orders, updatedAt, problem, refresh, setStatus };
+  const save = async (no: string, { tel, mail, date, loc, ...same }: OrderChanges) => {
+    const { data, error } = await db.from('orders').update({ ...same, phone: tel, email: mail, day: date, location: loc })
+      .eq('season', ORDER_SEASON).eq('code', no).select('code');
+    if (error || !data.length) throw new Error(`${no} is niet aangepast. Controleer de internetverbinding en probeer het opnieuw.`);
+    await refresh();
+  };
+
+  const remove = async (no: string) => {
+    const { data, error } = await db.from('orders').delete().eq('season', ORDER_SEASON).eq('code', no).select('code');
+    if (error || !data.length) throw new Error(`${no} is niet verwijderd. Controleer de internetverbinding en probeer het opnieuw.`);
+    await refresh();
+  };
+
+  return { orders, updatedAt, problem, refresh, setStatus, save, remove };
 }

@@ -1,0 +1,36 @@
+---
+/** The shop's own tool: a separate, plain page without the header, footer and look of the website. */
+import '@fontsource/libre-franklin/latin-400.css';
+import '@fontsource/libre-franklin/latin-500.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props { title: string }
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="nl-BE" class="beheer">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#1c1f24" />
+  </head>
+  <body><slot /></body>
+</html>
+
+<style is:global>
+  :root.beheer {
+    --color-paper: #f7f7f8; --color-paper-2: #eeeff1; --color-paper-3: #e1e3e7; --color-card: #fff;
+    --color-ink: #1c1f24; --color-ink-2: #3a3f47; --color-muted: #59606a; --color-rule: #d5d8dd; --color-gold: #9097a1;
+    --color-on-ink: #fff; --color-on-ink-2: #c9cdd3; --color-error: #b42318;
+    --font-display: var(--font-body); --font-serif: var(--font-body);
+    --text-section: 1.75rem; --text-md: 1rem; --text-3xl: 1.625rem; --text-xl: 1.125rem; --text-lg: 1.0625rem;
+    --container: 1200px; --section-gap: 64px; --nav-h: 0px; --radius: 6px;
+  }
+  .beheer :is(h1, h2) { font-weight: 500; letter-spacing: 0; }
+  @media print { .beheer body { background: #fff; } }
+</style>

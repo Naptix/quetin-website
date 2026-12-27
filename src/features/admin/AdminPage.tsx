@@ -1,12 +1,15 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { useMemo, useState, type ReactNode } from 'react';
+import clsx from 'clsx';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { LocationId, PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
 import { scopeLabel } from '../../lib/production';
-import type { Order, Status } from '../../store/orders';
+import type { Order, OrderChanges, Status } from '../../store/orders';
 import { OrdersList } from './OrdersList';
+import { PickupPrint } from './PrintLists';
 import { ProductionTable } from './ProductionTable';
 import s from './Admin.module.css';
 
@@ -27,15 +30,30 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 interface Props {
   orders: Order[];
   onStatus: (no: string, status: Status) => void;
+  onSave: (no: string, changes: OrderChanges) => Promise<void>;
+  /** Left out for staff who may not remove orders. */
+  onDelete?: (no: string) => Promise<void>;
   intro: string;
   /** Something went wrong while loading or saving. */
   problem?: string;
   actions?: ReactNode;
 }
 
-export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) {
+export function AdminPage({ orders, onStatus, onSave, onDelete, intro, problem, actions }: Props) {
   const [day, setDay] = useState<DayFilter>('alle');
   const [loc, setLoc] = useState<LocFilter>('alle');
+  const [tab, setTab] = useState('orders');
+  // The pick-up list only exists on paper: it replaces the open tab while its print window is open.
+  const [pickup, setPickup] = useState(false);
+  useEffect(() => {
+    const done = () => setPickup(false);
+    window.addEventListener('afterprint', done);
+    return () => window.removeEventListener('afterprint', done);
+  }, []);
+  const printPickup = () => {
+    flushSync(() => setPickup(true));
+    window.print();
+  };
   const filtered = useMemo(() => orders.filter((o) => (day === 'alle' || o.date === day) && (loc === 'alle' || o.loc === loc)), [orders, day, loc]);
   const active = filtered.filter((o) => o.status !== 'geannuleerd');
   const unreadable = active.filter((o) => o.unreadable);
@@ -64,17 +82,19 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
         <Segmented label="Afhaaldag" value={day} onChange={setDay} options={[['alle', 'Alle dagen'], ['24/12', '24 december'], ['31/12', '31 december']]} />
         <Segmented label="Afhaalplaats" value={loc} onChange={setLoc} options={[['alle', 'Beide'], ['M', 'Winkel'], ['S', 'Singelbeekstraat']]} />
         <div className={s.actions}>
-          <button type="button" className={s.linkBtn} onClick={() => window.print()}>Afdrukken</button>
+          <button type="button" className={s.linkBtn} onClick={() => window.print()}>{tab === 'orders' ? 'Bestellingen afdrukken' : 'Productielijst afdrukken'}</button>
+          <button type="button" className={s.linkBtn} onClick={printPickup}>Afhaallijst afdrukken</button>
           {actions}
         </div>
       </div>
 
-      <Tabs.Root defaultValue="orders">
+      {pickup && <div className={s.printOnly}><PickupPrint orders={filtered} days={days} locations={locations} /></div>}
+      <Tabs.Root value={tab} onValueChange={setTab} className={clsx(pickup && s.screenOnly)}>
         <Tabs.List className={s.tabsList} aria-label="Weergave">
           <Tabs.Trigger value="orders">Bestellingen</Tabs.Trigger>
           <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="orders"><p className={s.printOnly}>Bestellingen, {scopeLabel(days, locations)}</p><OrdersList orders={filtered} onStatus={onStatus} /></Tabs.Content>
+        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scopeLabel(days, locations)} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
         <Tabs.Content value="production"><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
       </Tabs.Root>
     </div>
