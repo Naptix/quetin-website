@@ -8,25 +8,25 @@ import jubilee from '../assets/photos/100-jaar-quetin.jpg';
 import fre from '../assets/photos/fre-mestre-rijpingskast.jpg';
 import slagerij from '../assets/photos/vlees-snijden.jpg';
 import traiteur from '../assets/photos/winkel-traiteur.jpg';
-import charcuterie from '../assets/photos/charcuterie.jpg';
-import barbecue from '../assets/photos/barbecue.jpg';
-import kazen from '../assets/photos/kazen.jpg';
-import hero from '../assets/photos/vlees-snijden.jpg';
+import charcuterie from '../assets/stock/charcuterie.jpg';
+import barbecue from '../assets/stock/barbecue.jpg';
+import kazen from '../assets/stock/kazen.jpg';
+import hero from '../assets/stock/steaks.jpg';
 
 const meats = (await getCollection('vlees')).sort((a, b) => a.data.order - b.data.order);
 
 const departments = [
   { title: 'Slagerij', href: '/ons-vlees/', text: 'Rund, varken, kalf, lam, gevogelte en in het najaar wild, zelf uitgezocht.', photo: slagerij, alt: 'Een slager snijdt een stuk rundvlees' },
   { title: 'Traiteur', text: 'Elke dag verse gerechten van onze chefs. Probeer zeker de dagmenu’s.', photo: traiteur, alt: 'De toonbank met traiteurgerechten in de winkel' },
-  { title: 'Charcuterie', text: 'Huisbereid, van boterhamworst tot kipkap. Ook te koop bij Albert Heijn.', photo: charcuterie, alt: 'Gedroogde worsten en ham op een snijplank' },
-  { title: 'Barbecue', text: 'Topvlees voor op het rooster, van apero sticks tot côte de boeuf.', photo: barbecue, alt: 'Steaks op een barbecue' },
-  { title: 'Kazen', text: 'Een grote selectie binnen- en buitenlandse kazen.', photo: kazen, alt: 'Blauwe kaas met vijgen en noten' },
+  { title: 'Charcuterie', text: 'Huisbereid, van boterhamworst tot kipkap. Ook te koop bij Albert Heijn.', photo: charcuterie, alt: 'Plank met salami, ham, olijven, kaas en brood' },
+  { title: 'Barbecue', text: 'Topvlees voor op het rooster, van apero sticks tot côte de boeuf.', photo: barbecue, alt: 'Een côte de boeuf boven het vuur' },
+  { title: 'Kazen', text: 'Een grote selectie binnen- en buitenlandse kazen.', photo: kazen, alt: 'Verschillende kazen op een plank met druiven en noten' },
 ];
 ---
 
 <BaseLayout title="Quetin" description="Slagerij en traiteur Quetin in de Maastrichterstraat in Hasselt, sinds 1923. Vers vlees, dry-aged Angus, huisbereide charcuterie en dagverse gerechten.">
   <section class="hero on-dark">
-    <div class="backdrop"><Image src={hero} alt="" widths={[800, 1280, 1800]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+    <div class="backdrop"><Image src={hero} alt="" widths={[800, 1280, 1800, 2200]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
     <div class="container">
       <div class="enter">
         <h1>Slagerij en traiteur in het hart van Hasselt.</h1>

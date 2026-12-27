@@ -6,6 +6,8 @@ description: Rundsvlees van het Belgisch wit-blauw ras, wekelijks geselecteerd e
 origin: Belgisch wit-blauw, Henegouwen
 drawing: ../../assets/drawings/rund.jpg
 drawingAlt: Tekening van een rund, verdeeld in twintig genummerde stukken
+photo: ../../assets/stock/rund.jpg
+photoAlt: Twee stukken rundvlees met look, rozemarijn en grof zout
 listTitle: De stukken van het rund
 numbered: true
 items:

@@ -6,6 +6,8 @@ description: Varkensvlees van het Belgische Duroc d’Olives varken bij Slagerij
 origin: Duroc d’Olives, België
 drawing: ../../assets/drawings/varken.jpg
 drawingAlt: Tekening van een varken, verdeeld in twaalf genummerde stukken
+photo: ../../assets/stock/varken.jpg
+photoAlt: Varkensvlees op een houten plank met rozemarijn
 listTitle: De stukken van het varken
 numbered: true
 items:

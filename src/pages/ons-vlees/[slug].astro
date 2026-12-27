@@ -19,7 +19,7 @@ const d = entry.data;
 ---
 
 <BaseLayout title={d.title} description={d.description}>
-  <PageIntro title={d.title} lead={d.summary} parent={{ href: '/ons-vlees/', label: 'Ons vlees' }} drawing={d.drawing} tone={entry.id === 'wild' ? 'forest' : 'wine'} />
+  <PageIntro title={d.title} lead={d.summary} parent={{ href: '/ons-vlees/', label: 'Ons vlees' }} image={d.photo} imageAlt={d.photoAlt} drawing={d.photo ? undefined : d.drawing} tone={entry.id === 'wild' ? 'forest' : 'wine'} />
 
   <section class="section">
     <div class="container story">

@@ -6,6 +6,8 @@ description: Kip en gevogelte bij Slagerij Quetin in Hasselt. La Belle Flamande-
 origin: La Belle Flamande, dagelijks vers geleverd
 drawing: ../../assets/drawings/kip.jpg
 drawingAlt: Tekening van een kip
+photo: ../../assets/stock/kip.jpg
+photoAlt: Een hele kip op een plank met citroen en tijm
 listTitle: Ons assortiment
 items:
   - name: "Kip en piepkuiken"

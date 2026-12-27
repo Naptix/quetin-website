@@ -36,7 +36,7 @@ GitHub Actions draait dezelfde controles bij elke push (`.github/workflows/ci.ym
 
 ```
 src/
-  assets/            foto's, tekeningen en labels (van de vorige site)
+  assets/            foto's, tekeningen en labels (van de vorige site), en vrije sfeerfoto's in stock/
   components/        header, footer, openingsuren, blokken die op meerdere pagina's terugkomen
   content/vlees/     één Markdown-bestand per vleessoort (tekst, herkomst, stukken)
   data/              winkelgegevens, menu en prijzen van de folder, feestseizoen, opwarmingsgids, geschiedenis

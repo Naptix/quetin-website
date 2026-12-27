@@ -1,4 +1,4 @@
-.section { padding-block: var(--section-gap) var(--space-3xl); }
+.section { scroll-margin-top: calc(var(--space-xl) - var(--section-gap)); padding-block: var(--section-gap) var(--space-3xl); }
 .head { margin-block-end: var(--space-xl); }
 .head p { color: var(--color-ink-2); max-width: 52ch; margin-block-start: var(--space-sm); font-size: var(--text-lead); }
 .layout { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 360px); gap: var(--gap-columns); align-items: start; }

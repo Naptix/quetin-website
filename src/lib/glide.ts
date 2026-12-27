@@ -11,7 +11,7 @@ export function glideTo(target: Element, onArrive?: () => void) {
   const root = document.documentElement;
   // Measured again on every frame: photos and the order form can still change the height of the page on the way.
   const goal = () => {
-    const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const offset = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
     const top = target.getBoundingClientRect().top + scrollY - offset;
     return Math.max(0, Math.min(top, root.scrollHeight - innerHeight));
   };
