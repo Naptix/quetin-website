@@ -24,6 +24,19 @@ test('the header shows whether the shop is open', async ({ page }) => {
   await expect(page.locator('[data-open-status]')).toHaveText(/open|Gesloten/);
 });
 
+test('the header stays within the margins of the page at every width', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.goto('/');
+  for (const width of [390, 700, 1030, 1153, 1200, 1290, 1440, 1480, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.locator('.nav .inner').evaluate((inner) => {
+      const edge = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight);
+      return Math.max(...[...inner.querySelectorAll('a, button, p')].map((el) => el.getBoundingClientRect().right)) - edge;
+    });
+    expect(over, `at ${width}px`).toBeLessThan(1);
+  }
+});
+
 test('the button to the holiday menu travels there instead of jumping', async ({ page }) => {
   await page.goto('/feestdagen/');
   await expect(page.locator('#kaart')).toBeAttached();

@@ -72,7 +72,9 @@ const path = Astro.url.pathname;
   @keyframes menu-open { from { opacity: 0; transform: translateY(-10px); } }
   @media (max-width: 92rem) { .mark small { display: none; } }
   @media (max-width: 80rem) { .open a { display: none; } }
-  @media (max-width: 64rem) {
+  /* wide screens: the menu needs the room; the number stands in the footer, at "Langskomen" and on the contact page */
+  @media (min-width: 72.01rem) { .tel { display: none; } }
+  @media (max-width: 72rem) {
     .inner { flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
     .toggle { display: inline-flex; align-items: center; order: 2; margin-inline-start: auto; }
     .shop { order: 1; margin-inline-start: auto; }
