@@ -14,6 +14,9 @@ const vlees = defineCollection({
       origin: z.string(),
       drawing: image(),
       drawingAlt: z.string(),
+      /** Large photo at the top; without one the drawing takes its place. */
+      photo: image().optional(),
+      photoAlt: z.string().optional(),
       listTitle: z.string(),
       numbered: z.boolean().default(false),
       items: z.array(z.object({ name: z.string(), use: z.string().optional() })),

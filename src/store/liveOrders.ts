@@ -1,0 +1,103 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { useCallback, useEffect, useState } from 'react';
+import { ORDER_SEASON } from '../data/season';
+import type { LocationId, PickupDay } from '../data/shop';
+import { inMenuOrder, isValidLine, type Line } from '../lib/pricing';
+import type { NewOrder, Order, OrderChanges, Status } from './orders';
+
+interface Row {
+  no: number; code: string; created_at: string; day: PickupDay; location: LocationId; time: string;
+  name: string; phone: string; email: string; note: string; note_done: boolean; by_shop: boolean; lines: Line[]; status: Status;
+}
+
+const PAGE = 500;
+const REFRESH_MS = 60_000;
+
+const toOrder = (r: Row): Order => {
+  const lines = inMenuOrder(r.lines.filter(isValidLine));
+  return {
+    no: r.code, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
+    note: r.note, noteDone: r.note_done, byShop: r.by_shop, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.filter((l) => !isValidLine(l)),
+  };
+};
+
+/** Every order of this season. Reads page by page, because the database caps the rows per request. */
+async function fetchOrders(db: SupabaseClient): Promise<Order[]> {
+  const orders: Order[] = [];
+  let after = 0;
+  for (;;) {
+    const { data, error } = await db.from('orders')
+      .select('no, code, created_at, day, location, time, name, phone, email, note, note_done, by_shop, lines, status')
+      .eq('season', ORDER_SEASON).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
+    if (error) throw error;
+    orders.push(...data.map(toOrder));
+    if (data.length < PAGE) return orders;
+    after = data[data.length - 1].no;
+  }
+}
+
+/** Live orders for the shop: refreshed every minute and when the tab comes back into view. */
+export function useLiveOrders(db: SupabaseClient) {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [problem, setProblem] = useState('');
+
+  const refresh = useCallback(async () => {
+    try {
+      const next = await fetchOrders(db);
+      setOrders(next);
+      setUpdatedAt(new Date());
+      setProblem('');
+    } catch {
+      setProblem('De bestellingen konden niet vernieuwd worden. Controleer de internetverbinding.');
+    }
+  }, [db]);
+
+  useEffect(() => {
+    const whenVisible = () => { if (!document.hidden) void refresh(); };
+    const first = setTimeout(whenVisible);
+    const timer = setInterval(whenVisible, REFRESH_MS);
+    document.addEventListener('visibilitychange', whenVisible);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', whenVisible);
+    };
+  }, [refresh]);
+
+  const setStatus = async (no: string, status: Status) => {
+    const { data, error } = await db.from('orders').update({ status }).eq('season', ORDER_SEASON).eq('code', no).select('code');
+    if (error || !data.length) {
+      setProblem(`De status van ${no} is niet bewaard. Probeer het opnieuw.`);
+      return;
+    }
+    setProblem('');
+    setOrders((list) => list && list.map((o) => (o.no === no ? { ...o, status } : o)));
+  };
+
+  /** An order the shop enters itself: the database accepts it after the deadline too, and counts it as confirmed. */
+  const add = async (id: string, o: NewOrder) => {
+    const { data, error } = await db.rpc('place_order', {
+      p_id: id, p_season: ORDER_SEASON, p_day: o.date, p_location: o.loc, p_time: o.time,
+      p_name: o.name, p_phone: o.tel, p_email: o.mail, p_note: o.note, p_lines: o.lines,
+    });
+    if (error) throw new Error('De bestelling is niet toegevoegd. Controleer de internetverbinding en probeer het opnieuw.');
+    await refresh();
+    return String(data);
+  };
+
+  const save = async (no: string, { tel, mail, date, loc, noteDone, ...same }: OrderChanges) => {
+    const { data, error } = await db.from('orders').update({ ...same, phone: tel, email: mail, day: date, location: loc, note_done: noteDone })
+      .eq('season', ORDER_SEASON).eq('code', no).select('code');
+    if (error || !data.length) throw new Error(`${no} is niet aangepast. Controleer de internetverbinding en probeer het opnieuw.`);
+    await refresh();
+  };
+
+  const remove = async (no: string) => {
+    const { data, error } = await db.from('orders').delete().eq('season', ORDER_SEASON).eq('code', no).select('code');
+    if (error || !data.length) throw new Error(`${no} is niet verwijderd. Controleer de internetverbinding en probeer het opnieuw.`);
+    await refresh();
+  };
+
+  return { orders, updatedAt, problem, refresh, add, setStatus, save, remove };
+}

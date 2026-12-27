@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../components/Photo.astro';
 import PageIntro from '../components/PageIntro.astro';
 import VisitBlock from '../components/VisitBlock.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -42,7 +42,7 @@ const questions = [
 ];
 ---
 
-<BaseLayout title="Dry-aged beef" description="Dry-aged Angus bij Slagerij Quetin in Hasselt: minstens 21 dagen gerijpt in een eigen koelcel bij 0 tot 1 °C en 85% luchtvochtigheid. Wat het is, waar het vandaan komt en hoe u het bakt." image={fre}>
+<BaseLayout title="Dry-aged beef in Hasselt" crumb="Dry-aged beef" description="Dry-aged Angus van Slagerij Quetin in Hasselt, minstens 21 dagen gerijpt in onze eigen koelcel. Wat het is, waar het vandaan komt en hoe u het bakt." image={fre}>
   <PageIntro
     title="Dry-aged beef"
     lead="De mooiste stukken van Angus-runderen rijpen wekenlang in onze eigen rijpingskast, gewoon in de winkel. Fréderic en Anthony Mestré vertellen u graag meer."
@@ -54,15 +54,15 @@ const questions = [
     <div class="container layout">
       <div class="qa">
         {questions.map((item) => (
-          <article>
+          <article data-reveal>
             <h2>{item.q}</h2>
             {item.a.map((p) => <p>{p}</p>)}
           </article>
         ))}
       </div>
       <aside>
-        <figure>
-          <Image src={cabinet} alt="Ribstukken aan het been in de rijpingskast" widths={[400, 600, 800]} sizes="(max-width: 60rem) 100vw, 30vw" />
+        <figure data-reveal="image">
+          <Photo src={cabinet} alt="Ribstukken aan het been in de rijpingskast" widths={[400, 600, 800]} sizes="(max-width: 60rem) 100vw, 30vw" />
           <figcaption>De rijpingskast in de winkel</figcaption>
         </figure>
         <dl class="facts">
@@ -106,7 +106,7 @@ const questions = [
   .facts { margin: var(--space-md) 0 0; border-top: var(--hair) solid var(--color-ink); }
   .facts div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); }
   .facts dt { color: var(--color-muted); font-size: var(--text-sm); }
-  .facts dd { margin: 0; font-family: var(--font-serif); }
+  .facts dd { color: var(--color-wine); margin: 0; font-family: var(--font-serif); }
   .bake { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; }
   ol { margin: var(--space-lg) 0; padding-inline-start: var(--space-lg); font-size: var(--text-lead); }
   ol li + li { margin-block-start: var(--space-2xs); }

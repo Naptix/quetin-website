@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
 import { SAMPLE_ORDERS } from '../data/sampleOrders';
 import type { LocationId, PickupDay } from '../data/shop';
-import type { Line } from '../lib/pricing';
+import { inMenuOrder, type Line } from '../lib/pricing';
 import { storage } from '../lib/storage';
 
-export const STATUSES = ['nieuw', 'bevestigd', 'klaargezet', 'afgehaald'] as const;
+export const STATUSES = ['nieuw', 'bevestigd', 'klaargezet', 'afgehaald', 'geannuleerd'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export interface Order {
@@ -19,15 +19,33 @@ export interface Order {
   lines: Line[];
   status: Status;
   sample?: boolean;
+  createdAt?: string;
+  /** Lines that no longer match the menu and are left out of `lines`. */
+  unreadable?: Line[];
+  /** The shop has read the general note and put it with the dishes it is about. */
+  noteDone?: boolean;
+  /** Entered by the shop instead of ordered online. */
+  byShop?: boolean;
 }
+export type NewOrder = Omit<Order, 'no' | 'status'>;
+/** What the shop can change afterwards. Whatever is left out stays as it is. */
+export type OrderChanges = Partial<Pick<Order, 'name' | 'tel' | 'mail' | 'date' | 'loc' | 'time' | 'note' | 'noteDone' | 'lines'>>;
 
-const KEY = 'quetin.orders.v4';
+export const hasOpenNote = (o: Order) => !!o.note && !o.noteDone && o.status !== 'geannuleerd';
 
-/**
- * Prototype order store in localStorage. In production this hook becomes a thin wrapper
- * around the database (e.g. Supabase) with the same shape.
- */
-export function useOrders() {
+/** Per day, then by number: A24-2 before A24-10. */
+export const byNumber = (a: Order, b: Order) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no, 'nl', { numeric: true });
+
+/** W24-1: the first order for the shop (winkel) on 24/12. A is the pick-up point (afhaalpunt). The database numbers real orders the same way. */
+const codeFor = (loc: LocationId, date: PickupDay, n: number) => `${loc === 'M' ? 'W' : 'A'}${date.slice(0, 2)}-${n}`;
+
+const nextNo = (orders: Order[], loc: LocationId, date: PickupDay) =>
+  codeFor(loc, date, Math.max(0, ...orders.filter((o) => o.loc === loc && o.date === date).map((o) => Number(o.no.split('-')[1]))) + 1);
+
+const KEY = 'quetin.orders.v5';
+
+/** Demo order store in localStorage, used while no database is configured (see lib/backend.ts). */
+export function useDemoOrders() {
   const [orders, setOrders] = useState<Order[]>(() => storage.get(KEY, SAMPLE_ORDERS));
   const commit = useCallback((next: Order[]) => {
     setOrders(next);
@@ -35,14 +53,22 @@ export function useOrders() {
   }, []);
 
   return {
-    orders,
-    add: (o: Omit<Order, 'no' | 'status'>) => {
+    orders: orders.map((o) => ({ ...o, lines: inMenuOrder(o.lines) })),
+    add: (o: NewOrder, status: Status = 'nieuw') => {
       const fresh = storage.get<Order[]>(KEY, orders);
-      const no = `Q-${1207 + fresh.filter((x) => !x.sample).length}`;
-      commit([{ ...o, no, status: 'nieuw' }, ...fresh]);
+      const no = nextNo(fresh, o.loc, o.date);
+      commit([{ ...o, no, status }, ...fresh]);
       return no;
     },
     setStatus: (no: string, status: Status) => commit(orders.map((o) => (o.no === no ? { ...o, status } : o))),
+    save: async (no: string, changes: OrderChanges) => {
+      commit(orders.map((o) => {
+        if (o.no !== no) return o;
+        const next = { ...o, ...changes };
+        return next.date === o.date && next.loc === o.loc ? next : { ...next, no: nextNo(orders, next.loc, next.date) };
+      }));
+    },
+    remove: async (no: string) => commit(orders.filter((o) => o.no !== no)),
     reset: () => commit(SAMPLE_ORDERS),
   };
 }

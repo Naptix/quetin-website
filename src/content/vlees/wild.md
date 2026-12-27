@@ -6,6 +6,8 @@ description: Wild bij Slagerij Quetin in Hasselt in het wildseizoen. Hertenkalff
 origin: Hazenrug uit België, ander wild uit onder meer Nieuw-Zeeland, Argentinië en Polen
 drawing: ../../assets/drawings/hert.jpg
 drawingAlt: Tekening van een hert
+photo: ../../assets/stock/wild.jpg
+photoAlt: Een edelhert tussen de bomen
 listTitle: In het wildseizoen
 items:
   - name: "Hertenkalffilet"

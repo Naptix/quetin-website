@@ -4,16 +4,17 @@ import PageIntro from '../components/PageIntro.astro';
 import WeekHours from '../components/WeekHours.astro';
 import { SEASON } from '../data/season';
 import { PARKING_STREETS, SHOP } from '../data/shop';
+import front from '../assets/photos/winkel-gevel.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const showHoliday = new Date() <= SEASON.showUntil;
 ---
 
-<BaseLayout title="Contact en openingsuren" description={`Slagerij Quetin, ${SHOP.address}, ${SHOP.city}. Telefoon ${SHOP.phone}. Open maandag tot woensdag 9 tot 18 uur, vrijdag en zaterdag 8 tot 18 uur. Parkeren in de buurt.`}>
-  <PageIntro title="Contact en openingsuren" lead="Midden in het centrum van Hasselt. Bel gerust als u iets apart wil laten klaarleggen." />
+<BaseLayout title="Contact en openingsuren" image={front} description={`Slagerij Quetin, ${SHOP.address}, ${SHOP.city}. Telefoon ${SHOP.phone}. Open ma-wo 9 tot 18 uur, vr-za 8 tot 18 uur. Route en parkeren.`}>
+  <PageIntro title="Contact en openingsuren" lead="Midden in het centrum van Hasselt. Bel gerust als u iets apart wil laten klaarleggen." image={front} imageAlt="De gevel van Slagerij Quetin in de Maastrichterstraat" tone="forest" />
 
   <section class="section">
-    <div class="container cols">
+    <div class="container cols" data-stagger>
       <div class="card">
         <h2>Adres</h2>
         <address>{SHOP.legalName}<br />{SHOP.address}<br />{SHOP.city}</address>
@@ -61,7 +62,7 @@ const showHoliday = new Date() <= SEASON.showUntil;
   <section class="section section-tint" aria-labelledby="kaart">
     <div class="container">
       <h2 id="kaart" class="sub">Kaart</h2>
-      <div class="map" data-map>
+      <div class="map" data-map={SHOP.mapsEmbed}>
         <p>De kaart komt van Google Maps. Die laden we pas als u erom vraagt, zodat Google niets over uw bezoek te weten komt.</p>
         <button type="button" class="btn" data-map-load>Kaart tonen</button>
       </div>
@@ -81,12 +82,12 @@ const showHoliday = new Date() <= SEASON.showUntil;
   </section>
 </BaseLayout>
 
-<script define:vars={{ src: SHOP.mapsEmbed }}>
+<script>
   document.querySelector('[data-map-load]')?.addEventListener('click', () => {
-    const box = document.querySelector('[data-map]');
+    const box = document.querySelector<HTMLElement>('[data-map]');
     if (!box) return;
     const frame = document.createElement('iframe');
-    frame.src = src;
+    frame.src = box.dataset.map!;
     frame.title = 'Kaart met de ligging van Slagerij Quetin';
     frame.loading = 'lazy';
     frame.referrerPolicy = 'no-referrer-when-downgrade';
@@ -95,13 +96,16 @@ const showHoliday = new Date() <= SEASON.showUntil;
 </script>
 
 <style>
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
-  .card { border-top: var(--hair) solid var(--color-ink); padding-block-start: var(--space-md); }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+  .card { background: var(--color-honey); padding: var(--space-lg); }
+  .card:nth-child(2) { background: var(--color-blush); }
+  .card:nth-child(3) { background: var(--color-sage); }
+  .card .small { color: var(--color-ink-2); }
   .card h2 { font-size: var(--text-2xl); margin-block-end: var(--space-md); }
   .sub { margin-block-end: var(--space-lg); }
   address { font-style: normal; font-size: var(--text-lead); margin-block-end: var(--space-md); }
   .tel { font-family: var(--font-serif); font-size: var(--text-2xl); }
-  .tel a { text-decoration: none; }
+  .tel a { color: var(--color-wine); text-decoration: none; }
   .card p + p { margin-block-start: var(--space-xs); }
   .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; }
   .split .lead { margin-block-start: var(--space-lg); }

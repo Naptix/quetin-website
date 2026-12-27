@@ -5,11 +5,33 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # De database voor de feestbestellingen. Beide waarden zijn publiek (ze staan in elke browser);
+  # de toegangsregels in supabase/migrations beschermen de bestellingen. Zet hier nooit een "secret" sleutel.
+  PUBLIC_SUPABASE_URL = "https://wfacvbiktkvpfngzzlqj.supabase.co"
+  PUBLIC_SUPABASE_KEY = "sb_publishable_GSmUz0orgz1ufWiTb2AaIQ_FCG9qk98"
+
+# Beveiliging voor elke pagina: altijd https, niet in te bouwen in een andere site, geen toegang tot camera of locatie.
+# Welke scripts en verbindingen mogen, staat in astro.config.mjs (security.csp).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Cross-Origin-Opener-Policy = "same-origin"
 
 # Tot de lancering: geen indexering door zoekmachines, ook niet via headers.
 # Verwijder dit blok en zet SITE_LIVE=true wanneer de site quetin.be vervangt.
 [[headers]]
   for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/beheer/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 

@@ -4,7 +4,7 @@
 .option:hover:not([data-state="checked"]):not([data-disabled]) { background: var(--color-paper-3); }
 .option:active:not([data-disabled]) { background: var(--color-paper-3); }
 .option:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.option[data-state="checked"] { background: var(--color-ink); color: var(--color-on-ink); }
+.option[data-state="checked"] { background: var(--color-accent); color: var(--color-on-ink); }
 .option[data-disabled] { opacity: 0.45; cursor: not-allowed; }
 .option strong { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-lg); }
 .label { display: block; font-weight: 500; margin-block: var(--space-md) var(--space-xs); }

@@ -21,3 +21,18 @@ jobs:
       - run: npx astro build
       - run: npx playwright install --with-deps chrome
       - run: npm run test:e2e
+
+  orders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The database ports lie in the range Linux hands out to outgoing connections; keep them free.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - run: npm run db:start
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e:live

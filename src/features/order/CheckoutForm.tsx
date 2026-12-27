@@ -1,5 +1,6 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { useId, useState, type SubmitEvent } from 'react';
+import { dayClosed } from '../../data/season';
 import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { hasWeighed, orderTotal } from '../../lib/pricing';
@@ -13,13 +14,13 @@ export interface CheckoutValues { date: PickupDay | ''; loc: LocationId | ''; ti
 const KEY = 'quetin.checkout.v4';
 const EMPTY: CheckoutValues = { date: '', loc: '', time: '', name: '', tel: '', mail: '', note: '' };
 
-export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmit: (v: Required<CheckoutValues> & { date: PickupDay; loc: LocationId }) => void }) {
+export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmit: (v: Required<CheckoutValues> & { date: PickupDay; loc: LocationId }) => Promise<void> }) {
   const { lines } = useCart();
   const [v, setV] = useState<CheckoutValues>(() => ({ ...EMPTY, ...storage.get<Partial<CheckoutValues>>(KEY, {}) }));
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
   const [touched, setTouched] = useState(false);
   const id = useId();
-  const now = new Date();
 
   const update = (patch: Partial<CheckoutValues>) => {
     const next = { ...v, ...patch };
@@ -29,13 +30,20 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
   };
 
   const telOk = v.tel.replace(/\D/g, '').length >= 9;
-  const submit = (e: SubmitEvent<HTMLFormElement>) => {
+  const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTouched(true);
     const missing = [!v.date && 'afhaaldag', !v.loc && 'afhaalplaats', !v.name.trim() && 'naam', !telOk && 'telefoonnummer'].filter(Boolean);
     if (missing.length || !v.date || !v.loc) return setError(`Vul nog in: ${missing.join(', ')}.`);
     setError('');
-    onSubmit({ ...v, date: v.date, loc: v.loc, name: v.name.trim(), tel: v.tel.trim(), mail: v.mail.trim(), note: v.note.trim() });
+    setSending(true);
+    try {
+      await onSubmit({ ...v, date: v.date, loc: v.loc, name: v.name.trim(), tel: v.tel.trim(), mail: v.mail.trim(), note: v.note.trim() });
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Uw bestelling is niet verzonden. Probeer het opnieuw.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -43,7 +51,7 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
       <span className={s.legend} id={`${id}-day`}>Afhaaldag</span>
       <RadioGroup.Root className={s.group} aria-labelledby={`${id}-day`} value={v.date} onValueChange={(date) => update({ date: date as PickupDay })}>
         {(Object.keys(PICKUP_DAYS) as PickupDay[]).map((d) => {
-          const closed = PICKUP_DAYS[d].deadline < now;
+          const closed = dayClosed(d);
           return (
             <RadioGroup.Item key={d} value={d} disabled={closed} className={s.option}>
               <strong>{d}</strong><span>{closed ? 'Afgesloten' : PICKUP_DAYS[d].occasion}</span>
@@ -67,21 +75,22 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
       </select>
 
       <label className={s.label} htmlFor={`${id}-name`}>Naam</label>
-      <input className={s.field} id={`${id}-name`} autoComplete="name" value={v.name} aria-invalid={touched && !v.name.trim()} onChange={(e) => update({ name: e.target.value })} />
+      <input className={s.field} id={`${id}-name`} maxLength={120} autoComplete="name" value={v.name} aria-invalid={touched && !v.name.trim()} onChange={(e) => update({ name: e.target.value })} />
 
       <label className={s.label} htmlFor={`${id}-tel`}>Telefoonnummer</label>
-      <input className={s.field} id={`${id}-tel`} type="tel" autoComplete="tel" value={v.tel} aria-invalid={touched && !telOk} onChange={(e) => update({ tel: e.target.value })} />
+      <input className={s.field} id={`${id}-tel`} maxLength={40} type="tel" autoComplete="tel" value={v.tel} aria-invalid={touched && !telOk} onChange={(e) => update({ tel: e.target.value })} />
 
-      <label className={s.label} htmlFor={`${id}-mail`}>E-mail voor uw bevestiging</label>
-      <input className={s.field} id={`${id}-mail`} type="email" autoComplete="email" value={v.mail} onChange={(e) => update({ mail: e.target.value })} />
+      <label className={s.label} htmlFor={`${id}-mail`}>E-mail, voor vragen over uw bestelling</label>
+      <input className={s.field} id={`${id}-mail`} maxLength={200} type="email" autoComplete="email" value={v.mail} onChange={(e) => update({ mail: e.target.value })} />
 
-      <label className={s.label} htmlFor={`${id}-note`}>Opmerking of allergieën</label>
-      <textarea className={s.field} id={`${id}-note`} rows={3} value={v.note} onChange={(e) => update({ note: e.target.value })} />
+      <label className={s.label} htmlFor={`${id}-note`}>Opmerking of allergieën, voor de hele bestelling</label>
+      <textarea className={s.field} id={`${id}-note`} maxLength={2000} rows={3} value={v.note} aria-describedby={`${id}-noteHint`} onChange={(e) => update({ note: e.target.value })} />
+      <p className="small" id={`${id}-noteHint`}>Gaat het over één gerecht? Zet het dan bij dat gerecht in uw bestelling.</p>
 
       <div className={panel.sum}><span>Te betalen bij afhalen</span><strong>{hasWeighed(lines) ? '± ' : ''}{euro(orderTotal(lines))}</strong></div>
       <p className={s.err} aria-live="polite">{error}</p>
-      <Button type="submit" wide>Bestelling plaatsen</Button>
-      <Button variant="line" wide className={s.back} onClick={onBack}>Terug naar uw bestelling</Button>
+      <Button type="submit" wide disabled={sending}>{sending ? 'Even geduld' : 'Bestelling plaatsen'}</Button>
+      <Button variant="line" wide className={s.back} disabled={sending} onClick={onBack}>Terug naar uw bestelling</Button>
     </form>
   );
 }

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../../components/Photo.astro';
 import { getCollection, render } from 'astro:content';
 import PageIntro from '../../components/PageIntro.astro';
 import VisitBlock from '../../components/VisitBlock.astro';
@@ -18,8 +18,8 @@ const { Content } = await render(entry);
 const d = entry.data;
 ---
 
-<BaseLayout title={d.title} description={d.description}>
-  <PageIntro title={d.title} lead={d.summary} parent={{ href: '/ons-vlees/', label: 'Ons vlees' }} />
+<BaseLayout title={`${d.title} in Hasselt`} crumb={d.title} parent={{ name: 'Ons vlees', path: '/ons-vlees/' }} description={d.description} image={d.photo}>
+  <PageIntro title={d.title} lead={d.summary} parent={{ href: '/ons-vlees/', label: 'Ons vlees' }} image={d.photo} imageAlt={d.photoAlt} drawing={d.photo ? undefined : d.drawing} tone={entry.id === 'wild' ? 'forest' : 'wine'} />
 
   <section class="section">
     <div class="container story">
@@ -35,11 +35,11 @@ const d = entry.data;
   <section class="section section-tint" aria-labelledby="stukken">
     <div class="container cuts">
       <figure>
-        <Image src={d.drawing} alt={d.drawingAlt} widths={[400, 700, 1000]} sizes="(max-width: 60rem) 100vw, 45vw" />
+        <Photo src={d.drawing} alt={d.drawingAlt} widths={[400, 700, 1000]} sizes="(max-width: 60rem) 100vw, 45vw" />
       </figure>
       <div>
         <h2 id="stukken">{d.listTitle}</h2>
-        <ol class:list={['list', { numbered: d.numbered }]}>
+        <ol data-reveal class:list={['list', { numbered: d.numbered }]}>
           {d.items.map((item) => (
             <li>
               <h3>{item.name}</h3>
@@ -70,6 +70,8 @@ const d = entry.data;
   .cuts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: start; }
   figure { margin: 0; position: sticky; top: calc(var(--nav-h) + var(--space-xl)); background: var(--color-card); padding: var(--space-lg); border: var(--hair) solid var(--color-rule); }
   figure img { width: 100%; mix-blend-mode: multiply; }
+  .pager a { transition: color var(--dur) var(--ease); }
+  .pager a:hover { color: var(--color-wine); }
   h2 { margin-block-end: var(--space-lg); }
   .list { list-style: none; margin: 0; padding: 0; border-top: var(--hair) solid var(--color-ink); counter-reset: cut; }
   .list li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3xs); padding-block: var(--space-sm); border-bottom: var(--hair) solid var(--color-rule); }

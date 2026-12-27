@@ -1,16 +1,21 @@
 ---
+import Photo from './Photo.astro';
 import { PICKUP_DAYS } from '../data/shop';
 import { SEASON } from '../data/season';
+import turkey from '../assets/gevulde-kalkoen.jpg';
 
 const visible = new Date() <= SEASON.showUntil;
 ---
 
 {visible && (
-  <section class="band" aria-labelledby="feest" data-until={SEASON.showUntil.toISOString()} data-order-until={SEASON.orderUntil.toISOString()}>
-    <div class="container inner">
-      <h2 id="feest">Feestbestelling {SEASON.title.toLowerCase()}</h2>
-      <p data-open-text>Bestel online tot {PICKUP_DAYS['24/12'].deadlineLabel} voor kerst en tot {PICKUP_DAYS['31/12'].deadlineLabel} voor nieuwjaar. Afhalen en betalen in de winkel.</p>
-      <a class="btn" href="/feestdagen/">Naar de feestkaart</a>
+  <section class="container band" aria-labelledby="feest" data-until={SEASON.showUntil.toISOString()} data-order-until={SEASON.orderUntil.toISOString()}>
+    <div class="card on-dark" data-reveal>
+      <div class="text">
+        <h2 id="feest">Feestbestelling {SEASON.title.toLowerCase()}</h2>
+        <p class="soft" data-open-text>Bestel online tot {PICKUP_DAYS['24/12'].deadlineLabel} voor kerst en tot {PICKUP_DAYS['31/12'].deadlineLabel} voor nieuwjaar. Afhalen en betalen in de winkel.</p>
+        <a class="btn btn-light" href="/feestdagen/#kaart">Naar de feestkaart</a>
+      </div>
+      <div class="frame drift"><Photo src={turkey} alt="Gevulde kalkoen van Quetin, aangesneden" widths={[500, 760, 1100]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
     </div>
   </section>
 )}
@@ -25,13 +30,17 @@ const visible = new Date() <= SEASON.showUntil;
 </script>
 
 <style>
-  .band { background: var(--color-ink); color: var(--color-on-ink); }
-  .band :focus-visible { outline-color: var(--color-focus-dark); }
-  .inner { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) auto; gap: var(--gap-columns); align-items: center; padding-block: var(--space-xl); }
-  h2 { font-size: var(--text-3xl); }
-  p { color: var(--color-on-ink-2); }
-  .btn { display: inline-flex; align-items: center; min-height: 52px; padding: var(--space-sm) var(--space-lg); background: var(--color-on-ink); color: var(--color-ink); border-radius: var(--radius); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color var(--dur) var(--ease); }
-  .btn:hover { background: var(--color-paper-2); }
-  .btn:active { transform: translateY(1px); }
-  @media (max-width: 60rem) { .inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); justify-items: start; } }
+  .band { position: relative; margin-block-start: -88px; }
+  .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--color-forest); }
+  .text { display: grid; gap: var(--space-md); justify-items: start; align-content: center; padding: var(--space-2xl) var(--space-xl); }
+  .frame { min-height: 340px; position: relative; }
+  .frame img { position: absolute; inset: 0; }
+  p { max-width: 46ch; }
+  .btn { margin-block-start: var(--space-xs); }
+  @media (max-width: 60rem) {
+    .band { margin-block-start: -48px; }
+    .card { grid-template-columns: minmax(0, 1fr); }
+    .text { padding: var(--space-xl) var(--space-lg); }
+    .frame { min-height: 220px; order: -1; }
+  }
 </style>

@@ -2,7 +2,7 @@
 title: Gluten- en lactosevrij gehakt
 order: 7
 summary: Ons gehakt en onze worsten zijn glutenvrij en lactosevrij, dagelijks vers gemaakt.
-description: Glutenvrij en lactosevrij gehakt bij Slagerij Quetin in Hasselt, dagelijks vers. Geschikt bij coeliakie, de ziekte van Dühring, tarweallergie en lactose-intolerantie.
+description: Glutenvrij en lactosevrij gehakt bij Slagerij Quetin in Hasselt, dagelijks vers. Geschikt bij coeliakie, tarweallergie en lactose-intolerantie.
 origin: Dagelijks vers gemaakt in ons eigen atelier
 drawing: ../../assets/drawings/gluten-lactosevrij.jpg
 drawingAlt: Pictogrammen lactosevrij en glutenvrij

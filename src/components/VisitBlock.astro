@@ -1,35 +1,39 @@
 ---
+import Photo from './Photo.astro';
 import WeekHours from './WeekHours.astro';
 import { SHOP } from '../data/shop';
+import shopfront from '../assets/photos/winkel-gevel.jpg';
 
 interface Props { title?: string }
 const { title = 'Langskomen' } = Astro.props;
 ---
 
-<section class="section visit" aria-labelledby="langskomen">
-  <div class="container grid">
-    <div>
-      <h2 id="langskomen">{title}</h2>
-      <address>
-        <strong>{SHOP.address}</strong><br />{SHOP.city}
-      </address>
+<section class="visit" aria-labelledby="langskomen">
+  <div class="photo frame drift"><Photo src={shopfront} alt="De gevel van Slagerij Quetin in de Maastrichterstraat" widths={[600, 900, 1200]} sizes="(max-width: 60rem) 100vw, 60vw" /></div>
+  <div class="text" data-stagger>
+    <h2 id="langskomen">{title}</h2>
+    <div class="where">
+      <address><strong>{SHOP.address}</strong><br />{SHOP.city}</address>
       <p class="tel"><a href={SHOP.phoneHref}>{SHOP.phone}</a></p>
-      <p class="acts">
-        <a class="more" href={SHOP.maps} rel="noopener">Route in Google Maps</a>
-        <a class="more" href="/contact/#parkeren">Parkeren in de buurt</a>
-      </p>
     </div>
     <WeekHours />
+    <p class="acts">
+      <a class="btn" href={SHOP.maps} rel="noopener">Route in Google Maps</a>
+      <a class="more" href="/contact/#parkeren">Parkeren in de buurt</a>
+    </p>
   </div>
 </section>
 
 <style>
-  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--gap-columns); align-items: start; }
-  h2 { margin-block-end: var(--space-lg); }
+  .visit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--color-honey); }
+  .photo { position: relative; min-height: 420px; }
+  .photo img { position: absolute; inset: 0; }
+  .text { display: grid; gap: var(--space-lg); align-content: center; padding: var(--space-3xl) var(--gutter); max-width: 720px; width: 100%; }
+  .where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md); }
   address { font-style: normal; font-size: var(--text-lead); }
-  address strong { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-2xl); }
-  .tel { font-family: var(--font-serif); font-size: var(--text-2xl); margin-block: var(--space-md) var(--space-lg); }
-  .tel a { text-decoration: none; }
-  .acts { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
-  @media (max-width: 60rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  address strong, .tel { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-2xl); }
+  .tel a { text-decoration: none; color: var(--color-wine); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+  .text :global(:is(th, td)) { border-color: oklch(78% 0.06 80); }
+  @media (max-width: 60rem) { .visit { grid-template-columns: minmax(0, 1fr); } .photo { min-height: 0; height: 60vw; } .text { padding-block: var(--space-2xl); } }
 </style>

@@ -1,17 +1,20 @@
 ---
 import BeheerApp from '../features/admin/BeheerApp';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
+import { BACKEND } from '../lib/backend';
+import { SITE_LIVE } from '../lib/site';
+
+if (SITE_LIVE && !BACKEND) {
+  throw new Error('SITE_LIVE staat aan zonder database: bestellingen zouden verloren gaan. Vul PUBLIC_SUPABASE_URL en PUBLIC_SUPABASE_KEY in (zie README).');
+}
 ---
 
-<BaseLayout title="Overzicht zaak" description="Overzicht van de feestbestellingen voor de winkel." noindex>
-  <p class="proto">Proefversie met voorbeeldbestellingen. In de echte site staat deze pagina achter een login.</p>
+<AdminLayout title="Quetin beheer">
   <BeheerApp client:only="react">
-    <p slot="fallback" class="container loading">Het overzicht wordt geladen.</p>
+    <p slot="fallback" class="container loading">Het beheer wordt geladen.</p>
   </BeheerApp>
-</BaseLayout>
+</AdminLayout>
 
 <style>
-  .proto { background: var(--color-paper-3); font-size: var(--text-sm); text-align: center; padding: var(--space-xs) var(--gutter); }
   .loading { padding-block: var(--section-gap); color: var(--color-muted); }
-  @media print { .proto { display: none; } }
 </style>
