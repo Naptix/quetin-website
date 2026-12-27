@@ -1,5 +1,4 @@
 import * as Tabs from '@radix-ui/react-tabs';
-import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import clsx from 'clsx';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -13,21 +12,11 @@ import { NewOrderButton, type AddOrder } from './NewOrderButton';
 import { OrdersList } from './OrdersList';
 import { PickupPrint } from './PrintLists';
 import { ProductionTable } from './ProductionTable';
+import { Segmented } from './Segmented';
 import s from './Admin.module.css';
 
 type DayFilter = 'alle' | PickupDay;
 type LocFilter = 'alle' | LocationId;
-
-function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
-  return (
-    <div className={s.field} role="group" aria-label={label}>
-      <span aria-hidden="true">{label}</span>
-      <ToggleGroup.Root type="single" className={s.seg} value={value} onValueChange={(v) => v && onChange(v as T)} aria-label={label}>
-        {options.map(([v, l]) => <ToggleGroup.Item key={v} value={v}>{l}</ToggleGroup.Item>)}
-      </ToggleGroup.Root>
-    </div>
-  );
-}
 
 interface Props {
   orders: Order[];

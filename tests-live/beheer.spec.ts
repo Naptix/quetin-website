@@ -321,6 +321,36 @@ test('staff can change orders, but not remove them, break them or manage profile
   await expect(page.getByRole('link', { name: 'Profielen' })).toHaveCount(0);
 });
 
+test('visits are counted without anything about the visitor, and only the boss sees the analysis', async ({ page }) => {
+  const anon = visitor();
+  const visit = (patch: Record<string, unknown> = {}) => anon.rpc('count_visit', { p_test: true, p_path: '/', p_device: 'Gsm', p_source: 'Google', p_starts: true, ...patch });
+  await admin.from('site_counts').delete().eq('test', true).throwOnError();
+  await Promise.all(Array.from({ length: 5 }, () => visit())).then((all) => expect(all.map((r) => r.error)).toEqual([null, null, null, null, null]));
+  await visit({ p_path: '/feestdagen/', p_starts: false }).throwOnError();
+  await visit({ p_test: false }).throwOnError();
+  for (const patch of [{ p_path: '/<b>/' }, { p_path: null }, { p_device: 'Koelkast' }, { p_source: 'https://example.com' }]) expect((await visit(patch)).error?.message).toBe('invalid_visit');
+
+  const { data } = await admin.from('site_counts').select('kind, value, count').eq('test', true).neq('kind', 'uur').order('kind').order('value').throwOnError();
+  expect(data).toEqual([{ kind: 'bron', value: 'Google', count: 5 }, { kind: 'pagina', value: '/', count: 5 }, { kind: 'pagina', value: '/feestdagen/', count: 1 }, { kind: 'toestel', value: 'Gsm', count: 5 }]);
+
+  expect((await anon.from('site_counts').select('*')).error).not.toBeNull();
+  expect((await anon.rpc('site_summary', { p_test: true, p_days: 30 })).error).not.toBeNull();
+  const db = visitor();
+  await db.auth.signInWithPassword({ email: helper, password: PASSWORD });
+  expect(await db.from('site_counts').select('*')).toMatchObject({ error: null, data: [] });
+  expect((await db.rpc('site_summary', { p_test: true, p_days: 30 })).data).toMatchObject({ since: null, totals: [], days: [] });
+
+  await anon.rpc('place_order', order()).throwOnError();
+  await signIn(page, boss);
+  await page.getByRole('link', { name: 'Analyse' }).click();
+  await expect(page.getByText('5bezoeken')).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Meest bekeken/ })).toContainText('Feestdagen (bestellen) 1');
+  await expect(page.getByRole('region', { name: /^Populairste gerechten/ })).toBeVisible();
+  await page.getByRole('radio', { name: '7 dagen' }).click();
+  await expect(page.getByRole('figure', { name: 'Bezoeken per dag' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+});
+
 test('the boss adds, changes and removes a profile', async ({ page, browser }) => {
   const email = `nieuw-${run}@example.com`;
   await signIn(page, boss);

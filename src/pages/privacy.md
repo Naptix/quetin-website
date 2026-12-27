@@ -21,7 +21,7 @@ Uw bestelling staat in een beveiligde database bij Supabase, een bedrijf dat die
 
 ## Cookies en statistieken
 
-Deze website plaatst geen cookies om u te volgen. Uw winkelmandje wordt enkel in uw eigen browser bewaard. De kaart van Google Maps op de contactpagina laden we pas als u erop klikt; vanaf dan gelden de regels van Google.
+Deze website plaatst geen cookies om u te volgen. Wij tellen wel hoe vaak een pagina bekeken wordt, op welk uur, op welk soort toestel en via welke soort website, zoals Google of Facebook. Dat zijn enkel totalen per dag: wij bewaren geen IP-adres en kunnen niet zien wie u bent of wat één bezoeker bekijkt. Uw winkelmandje wordt enkel in uw eigen browser bewaard. De kaart van Google Maps op de contactpagina laden we pas als u erop klikt; vanaf dan gelden de regels van Google.
 
 ## Uw rechten
 

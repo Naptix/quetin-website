@@ -74,6 +74,7 @@ Op de dag van de lancering:
    ```sql
    delete from public.orders where season = 'test';
    delete from public.pickup_days where season = 'test';
+   delete from public.site_counts where test;
    ```
 
 ## Bestellingen en het overzicht voor de zaak
@@ -125,6 +126,14 @@ delete from public.orders where season = '2026-2027';
 ```
 
 Een gratis Supabase-project pauzeert na ongeveer een week zonder gebruik. Hervat het voor het seizoen begint in het Supabase-dashboard.
+
+### Analyse en bezoekcijfers
+
+Een baas ziet op `/beheer/` bij *Analyse* hoe de site bezocht wordt en wat er besteld is.
+
+Het bezoek wordt geteld op de server van Netlify, door de Edge Function `netlify/edge-functions/count-visit.ts`. Er draait niets in de browser van de bezoeker en er zijn geen cookies. De functie leest enkel wat elke browser meestuurt om een pagina te laden, en verhoogt in de tabel `site_counts` een paar tellers per dag: pagina, soort toestel, herkomst en uur. Een IP-adres of ander kenmerk van de bezoeker komt niet in de database. Daarom bestaan er ook geen "unieke bezoekers": wie later terugkomt, telt als een nieuw bezoek. Voeg hier geen cookies, scripts of kenmerken aan toe zonder eerst te kijken of er dan een cookiemelding nodig is; in België is die ook voor statistieken nodig.
+
+Een nieuwe pagina moet in `src/data/pages.ts` staan om mee te tellen. Een test kijkt dat na. Bezoek op een ander adres dan quetin.be telt apart, als test.
 
 ## Oude adressen
 

@@ -12,7 +12,7 @@ function DemoAdmin() {
   return (
     <Shell><AdminPage
       orders={orders}
-      onAdd={async (_id, order) => add({ ...order, noteDone: true }, 'bevestigd')}
+      onAdd={async (_id, order) => add({ ...order, noteDone: true, byShop: true }, 'bevestigd')}
       onStatus={setStatus}
       onSave={save}
       onDelete={remove}

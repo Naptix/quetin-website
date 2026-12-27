@@ -6,6 +6,7 @@ import type { Account } from '../../store/accounts';
 import { useLiveOrders } from '../../store/liveOrders';
 import { AccountMenu } from './AccountMenu';
 import { AdminPage } from './AdminPage';
+import { Analysis } from './Analysis';
 import { Login } from './Login';
 import { Accounts } from './Accounts';
 import { Profile } from './Profile';
@@ -59,7 +60,7 @@ function StaffOnly({ db, userId, email }: { db: SupabaseClient; userId: string; 
     const isBoss = access.role === 'baas';
     const views: View[] = [
       { id: 'bestellingen', label: 'Bestellingen', content: <Orders db={db} isBoss={isBoss} /> },
-      ...(isBoss ? [{ id: 'profielen', label: 'Profielen', content: <Accounts db={db} userId={userId} /> }] : []),
+      ...(isBoss ? [{ id: 'analyse', label: 'Analyse', content: <Analysis db={db} /> }, { id: 'profielen', label: 'Profielen', content: <Accounts db={db} userId={userId} /> }] : []),
       { id: 'profiel', label: 'Mijn profiel', hidden: true, content: <Profile db={db} account={access} onSaved={() => setAttempt((n) => n + 1)} /> },
     ];
     return <Shell views={views} account={<AccountMenu account={access} onSignOut={() => signOut(db)} />} />;

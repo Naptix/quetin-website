@@ -24,6 +24,8 @@ export interface Order {
   unreadable?: Line[];
   /** The shop has read the general note and put it with the dishes it is about. */
   noteDone?: boolean;
+  /** Entered by the shop instead of ordered online. */
+  byShop?: boolean;
 }
 export type NewOrder = Omit<Order, 'no' | 'status'>;
 /** What the shop can change afterwards. Whatever is left out stays as it is. */
