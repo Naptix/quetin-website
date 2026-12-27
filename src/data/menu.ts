@@ -19,8 +19,8 @@ export interface MenuItem {
   min?: number;
   max?: number;
   approxKg?: number;
-  /** A whole turkey: ordered one by one, each with its own choice to have it roasted beforehand. */
-  bird?: boolean;
+  /** A turkey or rollade: ordered one by one, each with its own choice to have it roasted beforehand. */
+  roastable?: boolean;
 }
 
 export interface MenuCategory {
@@ -78,9 +78,9 @@ export const MENU: MenuCategory[] = [
     id: 'kalkoen', title: 'Kalkoen',
     intro: 'Gevuld met pistachenoten, champignons en een vleugje cognac, volgens ons recept van meer dan 100 jaar.',
     items: [
-      { id: 'k1', name: 'Gevulde kalkoen', detail: 'kies het aantal gasten, wij kiezen de kalkoen', price: 32.95, unit: 'stuffedTurkey', bird: true },
-      { id: 'k2', name: 'Kalkoen', detail: 'van 3 tot 10 kg', price: 15.4, unit: 'kg', step: 0.5, min: 3, max: 10, bird: true },
-      { id: 'k3', name: 'Kalkoenrollade', detail: 'gevuld met kerstgehakt', price: 32.95, unit: 'kg' },
+      { id: 'k1', name: 'Gevulde kalkoen', detail: 'kies het aantal gasten, wij kiezen de kalkoen', price: 32.95, unit: 'stuffedTurkey', roastable: true },
+      { id: 'k2', name: 'Kalkoen', detail: 'van 3 tot 10 kg', price: 15.4, unit: 'kg', step: 0.5, min: 3, max: 10, roastable: true },
+      { id: 'k3', name: 'Kalkoenrollade', detail: 'gevuld met kerstgehakt', price: 32.95, unit: 'kg', roastable: true },
       { id: 'k4', name: 'Kerstgehakt', price: 30.95, unit: 'kg' },
     ],
   },

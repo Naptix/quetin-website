@@ -15,22 +15,22 @@ function Stepper({ line, item, name = item.name }: { line: CartLine; item: MenuI
   );
 }
 
-/** Every turkey is chosen on its own: its size, and whether the shop roasts it beforehand. */
-function Birds({ item, birds }: { item: MenuItem; birds: CartLine[] }) {
+/** Every turkey or rollade is chosen on its own: its size, and whether the shop roasts it beforehand. */
+function Pieces({ item, pieces }: { item: MenuItem; pieces: CartLine[] }) {
   const { precook, remove } = useCart();
   return (
-    <ul className={s.birds} aria-label={`Gekozen: ${item.name}`}>
-      {birds.map((bird, i) => {
+    <ul className={s.pieces} aria-label={`Gekozen: ${item.name}`}>
+      {pieces.map((piece, i) => {
         const name = `${item.name} ${i + 1}`;
         return (
-          <li key={bird.key}>
+          <li key={piece.key}>
             <strong>{name}</strong>
-            <Stepper line={bird} item={item} name={name} />
+            <Stepper line={piece} item={item} name={name} />
             <label>
-              <input type="checkbox" checked={bird.precooked} onChange={(e) => precook(bird.key, e.target.checked)} />
+              <input type="checkbox" checked={piece.precooked} onChange={(e) => precook(piece.key, e.target.checked)} />
               Vooraf laten garen (+ {euro(PRECOOK_PRICE)})
             </label>
-            <button type="button" className={s.drop} onClick={() => remove(bird.key)}>Verwijderen<span className="vh">: {name}</span></button>
+            <button type="button" className={s.drop} onClick={() => remove(piece.key)}>Verwijderen<span className="vh">: {name}</span></button>
           </li>
         );
       })}
@@ -66,14 +66,14 @@ export function MenuRow({ item }: { item: MenuItem }) {
         </div>
         {sub && <p className={s.detail}>{sub.charAt(0).toUpperCase() + sub.slice(1)}</p>}
         <div className={s.ctl}>
-          {chosen.length && !item.bird ? <Stepper line={chosen[0]} item={item} /> : (
+          {chosen.length && !item.roastable ? <Stepper line={chosen[0]} item={item} /> : (
             <button type="button" className={s.add} onClick={() => add(item.id)}>
               {chosen.length ? 'Nog een' : 'Toevoegen'}<span className="vh">: {item.name}</span>
             </button>
           )}
         </div>
       </div>
-      {item.bird && chosen.length > 0 && <Birds item={item} birds={chosen} />}
+      {item.roastable && chosen.length > 0 && <Pieces item={item} pieces={chosen} />}
       {item.unit === 'stuffedTurkey' && <TurkeyGuide guests={chosen.map((l) => l.qty)} />}
     </>
   );

@@ -12,7 +12,7 @@ export function OrderLine({ line, onRemove }: { line: Line; onRemove?: () => voi
       <div>
         <span>{item.name}</span>
         <span className={s.q}>{qtyLabel(item, qty)}{turkey}</span>
-        {item.bird && <span className={s.q}>{precooked ? 'Wij garen hem vooraf' : 'Niet vooraf gegaard'}</span>}
+        {item.roastable && <span className={s.q}>{precooked ? 'Vooraf gegaard' : 'Niet vooraf gegaard'}</span>}
       </div>
       <span className={s.v}>{isWeighed(item) ? '± ' : ''}{euro(linePrice(line))}</span>
       {onRemove && <button type="button" onClick={onRemove}>Verwijderen</button>}

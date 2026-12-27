@@ -1,7 +1,6 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { useMemo, useState, type ReactNode } from 'react';
-import { ITEMS } from '../../data/menu';
 import type { LocationId, PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
@@ -40,7 +39,7 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
   const active = filtered.filter((o) => o.status !== 'geannuleerd');
   const unreadable = active.filter((o) => o.unreadable);
   const revenue = active.reduce((sum, o) => sum + orderTotal(o.lines), 0);
-  const turkeys = active.flatMap((o) => o.lines.filter(([id]) => ITEMS[id].bird));
+  const toRoast = active.flatMap((o) => o.lines.filter(([, , precooked]) => precooked)).length;
   const days: PickupDay[] = day === 'alle' ? ['24/12', '31/12'] : [day];
   const locations: LocationId[] = loc === 'alle' ? ['M', 'S'] : [loc];
 
@@ -56,7 +55,7 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
       <div className={s.figs}>
         <div><strong>{active.length}</strong>bestellingen</div>
         <div><strong>{filtered.filter((o) => o.status === 'nieuw').length}</strong>nog te bevestigen</div>
-        <div><strong>{turkeys.length}</strong>kalkoenen, {turkeys.filter((l) => l[2]).length} afbakken</div>
+        <div><strong>{toRoast}</strong>af te bakken</div>
         <div><strong>± {euro(Math.round(revenue)).replace(/,00$/, '')}</strong>geschatte omzet</div>
       </div>
 
@@ -75,7 +74,7 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
           <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="orders"><PrintHeading title="Bestellingen" days={days} locations={locations} /><OrdersList orders={filtered} onStatus={onStatus} /></Tabs.Content>
-        <Tabs.Content value="production"><PrintHeading title="Productielijst" days={days} locations={locations} /><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
+        <Tabs.Content value="production"><PrintHeading title="Productielijst" days={days} locations={locations} /><ProductionTable orders={active} days={days} /></Tabs.Content>
       </Tabs.Root>
     </div>
   );

@@ -99,7 +99,9 @@ Iemand de toegang ontnemen: verwijder de gebruiker bij *Authentication > Users*.
 
 Een bestelnummer zegt waar en wanneer: `W24-1` is de eerste bestelling voor de winkel op 24/12, `A31-2` de tweede voor het afhaalpunt op 31/12. De nummering begint elk seizoen opnieuw.
 
-Elke kalkoen is een eigen lijn in de bestelling, met de keuze om hem vooraf te laten garen ("afbakken" in het overzicht): `["k1", 8, true]` is een gevulde kalkoen voor 8 gasten die afgebakken moet worden.
+Elke kalkoen of kalkoenrollade is een eigen lijn in de bestelling, met de keuze om die vooraf te laten garen ("afbakken" in het overzicht): `["k1", 8, true]` is een gevulde kalkoen voor 8 gasten die afgebakken moet worden.
+
+De productielijst toont per afhaaldag en categorie elk product met één rij per bestelling, van kleine naar grote hoeveelheid. Op papier begint elke categorie op een nieuw blad.
 
 ### Elk seizoen
 

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/menu';
 import { LOCATIONS } from '../../data/shop';
 import { euro } from '../../lib/format';
-import { birdLabel, hasWeighed, orderTotal, qtyLabel } from '../../lib/pricing';
+import { sizeLabel, hasWeighed, orderTotal, qtyLabel } from '../../lib/pricing';
 import { STATUSES, type Order, type Status } from '../../store/orders';
 import s from './Admin.module.css';
 
@@ -32,8 +32,8 @@ export function OrdersList({ orders, onStatus }: { orders: Order[]; onStatus: (n
                 {o.lines.map((line, i) => {
                   const [id, qty, precooked] = line;
                   const item = ITEMS[id];
-                  if (!item.bird) return <li key={i}>{qtyLabel(item, qty)} {item.name}</li>;
-                  return <li key={i}>{item.name} {birdLabel(line)}: {precooked ? <b>afbakken</b> : 'niet afbakken'}</li>;
+                  if (!item.roastable) return <li key={i}>{qtyLabel(item, qty)} {item.name}</li>;
+                  return <li key={i}>{item.name}, {sizeLabel(line)}: {precooked ? <b>afbakken</b> : 'niet afbakken'}</li>;
                 })}
               </ul>
               {!!o.unreadable && <p className={s.problem}>{o.unreadable} {o.unreadable === 1 ? 'gerecht staat' : 'gerechten staan'} niet meer op de kaart.</p>}

@@ -20,7 +20,7 @@ function reducer(cart: CartLine[], action: Action): CartLine[] {
       const item = ITEMS[action.id];
       if (!item) return cart;
       const next = Math.max(0, ...cart.filter((l) => l.id === item.id).map((l) => Number(l.key.split('-')[1] ?? 0))) + 1;
-      return [...cart, { key: item.bird ? `${item.id}-${next}` : item.id, id: item.id, qty: minOf(item), precooked: false }];
+      return [...cart, { key: item.roastable ? `${item.id}-${next}` : item.id, id: item.id, qty: minOf(item), precooked: false }];
     }
     case 'step':
       return cart
@@ -35,7 +35,7 @@ function reducer(cart: CartLine[], action: Action): CartLine[] {
   }
 }
 
-const toLine = (l: CartLine): Line => (ITEMS[l.id].bird ? [l.id, l.qty, l.precooked] : [l.id, l.qty]);
+const toLine = (l: CartLine): Line => (ITEMS[l.id].roastable ? [l.id, l.qty, l.precooked] : [l.id, l.qty]);
 
 interface CartApi {
   cart: CartLine[];
