@@ -29,5 +29,5 @@ export async function placeOrder({ url, key }: Backend, id: string, o: NewOrder)
     const problem = await res.json().catch(() => null) as { message?: string } | null;
     throw new Error(problem?.message === 'order_closed' ? CLOSED : FAILED);
   }
-  return `Q-${await res.json()}`;
+  return String(await res.json());
 }

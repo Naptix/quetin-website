@@ -18,7 +18,7 @@ interface Props {
 export type PlacedValues = Required<CheckoutValues>;
 
 export function OrderPanel({ step, onStep, open, onOpenChange, onPlace }: Props) {
-  const { lines, remove } = useCart();
+  const { cart, lines, remove } = useCart();
   const total = orderTotal(lines);
   const approx = hasWeighed(lines) ? '± ' : '';
   const count = lines.length;
@@ -32,7 +32,7 @@ export function OrderPanel({ step, onStep, open, onOpenChange, onPlace }: Props)
         </h2>
         {step === 'cart' ? (
           <>
-            {count ? lines.map(([id, q]) => <OrderLine key={id} id={id} qty={q} onRemove={() => remove(id)} />) : <p className={s.empty}>Nog niets gekozen. Kies een rubriek en voeg toe wat u wil.</p>}
+            {count ? cart.map((l, i) => <OrderLine key={l.key} line={lines[i]} onRemove={() => remove(l.key)} />) : <p className={s.empty}>Nog niets gekozen. Kies een rubriek en voeg toe wat u wil.</p>}
             <div className={s.sum}><span>{approx ? 'Richtprijs' : 'Totaal'}</span><strong>{approx}{euro(total)}</strong></div>
             <p className="small">{approx ? 'Vlees per kg wegen we bij het klaarzetten. ' : ''}U betaalt bij het afhalen.</p>
             <Button wide className={s.go} disabled={!count} onClick={() => onStep('checkout')}>Afhaling kiezen</Button>

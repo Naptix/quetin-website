@@ -25,7 +25,10 @@ export interface Order {
 }
 export type NewOrder = Omit<Order, 'no' | 'status'>;
 
-const KEY = 'quetin.orders.v4';
+/** W24-1: the first order for the shop (winkel) on 24/12. A is the pick-up point (afhaalpunt). The database numbers real orders the same way. */
+const codeFor = (loc: LocationId, date: PickupDay, n: number) => `${loc === 'M' ? 'W' : 'A'}${date.slice(0, 2)}-${n}`;
+
+const KEY = 'quetin.orders.v5';
 
 /** Demo order store in localStorage, used while no database is configured (see lib/backend.ts). */
 export function useDemoOrders() {
@@ -39,7 +42,7 @@ export function useDemoOrders() {
     orders,
     add: (o: NewOrder) => {
       const fresh = storage.get<Order[]>(KEY, orders);
-      const no = `Q-${1207 + fresh.filter((x) => !x.sample).length}`;
+      const no = codeFor(o.loc, o.date, fresh.filter((x) => x.loc === o.loc && x.date === o.date).length + 1);
       commit([{ ...o, no, status: 'nieuw' }, ...fresh]);
       return no;
     },

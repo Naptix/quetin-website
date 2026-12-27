@@ -50,18 +50,18 @@ test('visitors and other accounts cannot read or change orders', async () => {
   const other = visitor();
   const { data: login } = await other.auth.signInWithPassword({ email: outsider, password: PASSWORD });
   expect((await other.from('orders').select('*')).data).toEqual([]);
-  expect((await other.from('orders').update({ status: 'afgehaald' }).eq('no', placed.data).select('no')).data).toEqual([]);
+  expect((await other.from('orders').update({ status: 'afgehaald' }).eq('code', placed.data).select('code')).data).toEqual([]);
   expect((await other.from('staff').insert({ user_id: login.user!.id })).error).not.toBeNull();
 
   const owner = visitor();
   await owner.auth.signInWithPassword({ email: boss, password: PASSWORD });
-  expect((await owner.from('orders').select('status').eq('no', placed.data)).data).toEqual([{ status: 'nieuw' }]);
-  expect((await owner.from('orders').update({ name: 'Iemand anders' }).eq('no', placed.data)).error).not.toBeNull();
+  expect((await owner.from('orders').select('status').eq('code', placed.data)).data).toEqual([{ status: 'nieuw' }]);
+  expect((await owner.from('orders').update({ name: 'Iemand anders' }).eq('code', placed.data)).error).not.toBeNull();
 });
 
 test('the database refuses broken and late orders, and stores a retry once', async () => {
   const anon = visitor();
-  for (const lines of [[], [['s1']], [['s1', 'veel']], [['s1', 1000]], [['s1', 1], ['s1', 2]], [['<b>', 1]], null]) {
+  for (const lines of [[], [['s1']], [['s1', 'veel']], [['s1', 1000]], [['s1', 1], ['s1', 2]], [['k1', 6, 'ja']], [['<b>', 1]], null]) {
     expect((await anon.rpc('place_order', order({ p_lines: lines }))).error?.message).toBe('invalid_lines');
   }
   expect((await anon.rpc('place_order', order({ p_name: ' ' }))).error).not.toBeNull();
@@ -93,7 +93,7 @@ test('an order from the website reaches the boss, who can process it', async ({ 
   await expect(customer.getByText(/niet verzonden/)).toBeVisible();
   await customer.getByRole('button', { name: 'Bestelling plaatsen' }).click();
   await expect(customer.getByRole('dialog')).toContainText('Testbestelling bewaard');
-  await expect(customer.getByRole('dialog')).toContainText(/Q-\d+/);
+  await expect(customer.getByRole('dialog')).toContainText(/A24-\d+/);
 
   await signIn(page, boss);
   await page.getByLabel('Zoek een bestelling').fill(name);
@@ -109,7 +109,7 @@ test('an order from the website reaches the boss, who can process it', async ({ 
 
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
   await page.getByRole('tab', { name: 'Productielijst' }).click();
-  await expect(page.getByRole('table')).toContainText('Consommé van bosduif');
+  await expect(page.getByRole('table', { name: 'Aantallen per product' })).toContainText('Consommé van bosduif');
 
   await page.getByRole('button', { name: 'Afmelden' }).click();
   await expect(page.getByRole('heading', { name: 'Aanmelden' })).toBeVisible();
@@ -119,7 +119,7 @@ test('an order from the website reaches the boss, who can process it', async ({ 
 test('a cancelled order leaves the production list and a strange line does not break the page', async ({ page }) => {
   const anon = visitor();
   const cancelled = await anon.rpc('place_order', order({ p_name: `Annulatie ${run}`, p_lines: [['h4', 7]] }));
-  await anon.rpc('place_order', order({ p_name: `Vreemd ${run}`, p_lines: [['k1', 4.5], ['s1', 1]] }));
+  await anon.rpc('place_order', order({ p_name: `Vreemd ${run}`, p_lines: [['k1', 4.5, true], ['s1', 1]] }));
   await signIn(page, boss);
   await expect(page.getByRole('alert')).toContainText('staan nog op de kaart');
   await page.getByRole('tab', { name: 'Productielijst' }).click();
@@ -128,11 +128,47 @@ test('a cancelled order leaves the production list and a strange line does not b
   expect(before).toBeGreaterThanOrEqual(7);
   await page.getByRole('tab', { name: 'Bestellingen' }).click();
   const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok());
-  await page.getByLabel(`Status van Q-${cancelled.data}`).selectOption('geannuleerd');
+  await page.getByLabel(`Status van ${cancelled.data}`).selectOption('geannuleerd');
   await saved;
   await page.getByRole('tab', { name: 'Productielijst' }).click();
   if (before === 7) await expect(product).toHaveCount(0);
   else await expect(product.getByRole('cell').last()).toContainText(String(before - 7));
+});
+
+test('orders are numbered per place and day, also when they arrive together', async () => {
+  const season = `nummers-${run}`;
+  await admin.from('pickup_days').insert(['24/12', '31/12'].map((day) => ({ season, day, deadline: '2099-01-01' }))).throwOnError();
+  const place = (p_location: string, p_day: string) => visitor().rpc('place_order', order({ p_season: season, p_location, p_day })).then((r) => r.data);
+  const together = await Promise.all(Array.from({ length: 8 }, () => place('M', '24/12')));
+  expect(together.sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `W24-${n}`));
+  expect(await place('S', '24/12')).toBe('A24-1');
+  expect(await place('M', '31/12')).toBe('W31-1');
+});
+
+test('each turkey keeps its own choice to be roasted, up to the production list', async ({ page }) => {
+  await page.goto('/feestdagen/');
+  await page.getByRole('tab', { name: /Kalkoen/ }).click();
+  const add = page.getByRole('button', { name: /(Toevoegen|Nog een) ?: Gevulde kalkoen/ });
+  await add.click();
+  await add.click();
+  await page.getByRole('button', { name: 'Meer Gevulde kalkoen 2' }).click();
+  await page.getByRole('listitem').filter({ hasText: 'Gevulde kalkoen 2' }).getByRole('checkbox').check();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole('button', { name: 'Afhaling kiezen' }).click();
+  await page.getByRole('radio', { name: /31\/12/ }).click();
+  await page.getByRole('radio', { name: /Winkel/ }).click();
+  await page.getByLabel(/Naam/).fill(`Kalkoen ${run}`);
+  await page.getByLabel(/Telefoon/).fill('0470 98 76 54');
+  await page.getByRole('button', { name: 'Bestelling plaatsen' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Testbestelling bewaard');
+
+  await signIn(page, boss);
+  await page.getByRole('tab', { name: 'Productielijst' }).click();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  const mine = page.getByRole('row', { name: new RegExp(`Kalkoen ${run}`) });
+  await expect(mine).toHaveCount(2);
+  await expect(mine.filter({ hasText: 'voor 4 gasten' })).toContainText('nee');
+  await expect(mine.filter({ hasText: 'voor 5 gasten' })).toContainText('JA');
 });
 
 test('an account outside the shop sees no orders', async ({ page }) => {

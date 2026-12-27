@@ -43,7 +43,7 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
           <Tabs.Root className={s.tabs} value={tab} onValueChange={changeTab} orientation="vertical">
             <Tabs.List className={s.index} aria-label="Rubrieken">
               {MENU.map((c) => {
-                const n = c.items.filter((i) => cart[i.id]).length;
+                const n = cart.filter((l) => c.items.some((i) => i.id === l.id)).length;
                 return (
                   <Tabs.Trigger key={c.id} value={c.id}>
                     <span>{c.title}</span>

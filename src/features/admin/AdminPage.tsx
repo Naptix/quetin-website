@@ -2,12 +2,12 @@ import * as Tabs from '@radix-ui/react-tabs';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ITEMS } from '../../data/menu';
-import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
+import type { LocationId, PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
 import type { Order, Status } from '../../store/orders';
 import { OrdersList } from './OrdersList';
-import { ProductionTable } from './ProductionTable';
+import { PrintHeading, ProductionTable } from './ProductionTable';
 import s from './Admin.module.css';
 
 type DayFilter = 'alle' | PickupDay;
@@ -40,15 +40,14 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
   const active = filtered.filter((o) => o.status !== 'geannuleerd');
   const unreadable = active.filter((o) => o.unreadable);
   const revenue = active.reduce((sum, o) => sum + orderTotal(o.lines), 0);
-  const turkeys = active.reduce((sum, o) => sum + o.lines.filter(([id]) => ITEMS[id]?.unit === 'stuffedTurkey').length, 0);
+  const turkeys = active.flatMap((o) => o.lines.filter(([id]) => ITEMS[id].bird));
+  const days: PickupDay[] = day === 'alle' ? ['24/12', '31/12'] : [day];
+  const locations: LocationId[] = loc === 'alle' ? ['M', 'S'] : [loc];
 
   return (
     <div className={`container ${s.page}`}>
       <h1>Feestbestellingen</h1>
       <p className={`small ${s.intro}`}>{intro}</p>
-      <p className={s.printOnly}>
-        {day === 'alle' ? 'Alle afhaaldagen' : `Afhalen op ${PICKUP_DAYS[day].label}`}, {loc === 'alle' ? 'beide afhaalplaatsen' : LOCATIONS[loc].full}. Afgedrukt op {new Date().toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })}.
-      </p>
       <div role="alert">
         {problem && <p className={s.problem}>{problem}</p>}
         {unreadable.length > 0 && <p className={s.problem}>Niet alle gerechten van {unreadable.map((o) => o.no).join(', ')} staan nog op de kaart. Die gerechten tellen niet mee in de productielijst: bel de klant even na.</p>}
@@ -57,7 +56,7 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
       <div className={s.figs}>
         <div><strong>{active.length}</strong>bestellingen</div>
         <div><strong>{filtered.filter((o) => o.status === 'nieuw').length}</strong>nog te bevestigen</div>
-        <div><strong>{turkeys}</strong>gevulde kalkoenen</div>
+        <div><strong>{turkeys.length}</strong>kalkoenen, {turkeys.filter((l) => l[2]).length} afbakken</div>
         <div><strong>± {euro(Math.round(revenue)).replace(/,00$/, '')}</strong>geschatte omzet</div>
       </div>
 
@@ -75,8 +74,8 @@ export function AdminPage({ orders, onStatus, intro, problem, actions }: Props) 
           <Tabs.Trigger value="orders">Bestellingen</Tabs.Trigger>
           <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
         </Tabs.List>
-        <Tabs.Content value="orders"><OrdersList orders={filtered} onStatus={onStatus} /></Tabs.Content>
-        <Tabs.Content value="production"><ProductionTable orders={active} /></Tabs.Content>
+        <Tabs.Content value="orders"><PrintHeading title="Bestellingen" days={days} locations={locations} /><OrdersList orders={filtered} onStatus={onStatus} /></Tabs.Content>
+        <Tabs.Content value="production"><PrintHeading title="Productielijst" days={days} locations={locations} /><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
       </Tabs.Root>
     </div>
   );

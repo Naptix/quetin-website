@@ -1,9 +1,9 @@
 import clsx from 'clsx';
 import { useState } from 'react';
-import { ITEMS, TURKEY_SIZES } from '../../data/menu';
+import { ITEMS } from '../../data/menu';
 import { LOCATIONS } from '../../data/shop';
-import { euro, num } from '../../lib/format';
-import { hasWeighed, orderTotal, qtyLabel } from '../../lib/pricing';
+import { euro } from '../../lib/format';
+import { birdLabel, hasWeighed, orderTotal, qtyLabel } from '../../lib/pricing';
 import { STATUSES, type Order, type Status } from '../../store/orders';
 import s from './Admin.module.css';
 
@@ -13,7 +13,7 @@ export function OrdersList({ orders, onStatus }: { orders: Order[]; onStatus: (n
   const q = query.trim().toLowerCase();
   const digits = q.replace(/\D/g, '');
   const found = orders.filter((o) => !q || `${o.no} ${o.name}`.toLowerCase().includes(q) || (digits.length >= 3 && o.tel.replace(/\D/g, '').includes(digits)));
-  const sorted = found.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const sorted = found.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.no.localeCompare(b.no, 'nl', { numeric: true }));
   return (
     <div>
       <input type="search" className={s.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Zoek een bestelling" placeholder="Zoek op naam, telefoon of nummer" />
@@ -29,9 +29,12 @@ export function OrdersList({ orders, onStatus }: { orders: Order[]; onStatus: (n
             </summary>
             <div className={s.det}>
               <ul>
-                {o.lines.filter(([id]) => ITEMS[id]).map(([id, q]) => (
-                  <li key={id}>{qtyLabel(ITEMS[id], q)} {ITEMS[id].name}{ITEMS[id].unit === 'stuffedTurkey' ? `, ongeveer ${num(TURKEY_SIZES[q].turkeyKg)} kg` : ''}</li>
-                ))}
+                {o.lines.map((line, i) => {
+                  const [id, qty, precooked] = line;
+                  const item = ITEMS[id];
+                  if (!item.bird) return <li key={i}>{qtyLabel(item, qty)} {item.name}</li>;
+                  return <li key={i}>{item.name} {birdLabel(line)}: {precooked ? <b>afbakken</b> : 'niet afbakken'}</li>;
+                })}
               </ul>
               {!!o.unreadable && <p className={s.problem}>{o.unreadable} {o.unreadable === 1 ? 'gerecht staat' : 'gerechten staan'} niet meer op de kaart.</p>}
               {o.note && <p>Opmerking: {o.note}</p>}

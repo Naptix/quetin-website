@@ -6,7 +6,7 @@ import { isValidLine, type Line } from '../lib/pricing';
 import type { Order, Status } from './orders';
 
 interface Row {
-  no: number; created_at: string; day: PickupDay; location: LocationId; time: string;
+  no: number; code: string; created_at: string; day: PickupDay; location: LocationId; time: string;
   name: string; phone: string; email: string; note: string; lines: Line[]; status: Status;
 }
 
@@ -16,7 +16,7 @@ const REFRESH_MS = 60_000;
 const toOrder = (r: Row): Order => {
   const lines = r.lines.filter(isValidLine);
   return {
-    no: `Q-${r.no}`, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
+    no: r.code, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
     note: r.note, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.length - lines.length,
   };
 };
@@ -27,7 +27,7 @@ async function fetchOrders(db: SupabaseClient): Promise<Order[]> {
   let after = 0;
   for (;;) {
     const { data, error } = await db.from('orders')
-      .select('no, created_at, day, location, time, name, phone, email, note, lines, status')
+      .select('no, code, created_at, day, location, time, name, phone, email, note, lines, status')
       .eq('season', ORDER_SEASON).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
     if (error) throw error;
     orders.push(...data.map(toOrder));
@@ -66,7 +66,7 @@ export function useLiveOrders(db: SupabaseClient) {
   }, [refresh]);
 
   const setStatus = async (no: string, status: Status) => {
-    const { data, error } = await db.from('orders').update({ status }).eq('no', Number(no.slice(2))).select('no');
+    const { data, error } = await db.from('orders').update({ status }).eq('season', ORDER_SEASON).eq('code', no).select('code');
     if (error || !data.length) {
       setProblem(`De status van ${no} is niet bewaard. Probeer het opnieuw.`);
       return;

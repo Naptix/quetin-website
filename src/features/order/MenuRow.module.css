@@ -13,6 +13,12 @@
 .qty button:active { background: var(--color-muted); }
 .qty button:focus-visible { outline-color: var(--color-focus-dark); outline-offset: -3px; }
 .qty output { text-align: center; font-size: var(--text-sm); white-space: nowrap; }
+.birds { list-style: none; margin: 0; padding: 0; }
+.birds li { display: grid; grid-template-columns: minmax(0, 1fr) 156px; gap: var(--space-xs) var(--space-xl); align-items: center; padding: var(--space-md); background: var(--color-paper-2); border-bottom: var(--hair) solid var(--color-rule); }
+.birds label { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; cursor: pointer; }
+.birds input { width: 22px; height: 22px; accent-color: var(--color-ink); flex: none; }
+.drop { justify-self: end; min-height: 44px; border: 0; background: transparent; color: var(--color-muted); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-gold); }
+.drop:hover { color: var(--color-ink); }
 .guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-lg); padding-block: var(--space-md); border-bottom: var(--hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .guide p { grid-column: 1 / -1; color: var(--color-ink-2); }
 .guide span { display: flex; justify-content: space-between; gap: var(--space-sm); border-bottom: var(--hair) dotted var(--color-rule); }
@@ -20,5 +26,7 @@
 @media (max-width: 40rem) {
   .row { grid-template-columns: minmax(0, 1fr); }
   .ctl { grid-column: 1; grid-row: auto; justify-self: end; width: 156px; }
+  .birds label { grid-column: 1 / -1; }
+  .drop { grid-column: 2; }
   .guide { grid-template-columns: minmax(0, 1fr); }
 }

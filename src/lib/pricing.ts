@@ -1,7 +1,8 @@
-import { ITEMS, TURKEY_SIZES, type MenuItem } from '../data/menu';
+import { ITEMS, PRECOOK_PRICE, TURKEY_SIZES, type MenuItem } from '../data/menu';
 import { num } from './format';
 
-export type Line = [itemId: string, qty: number];
+/** One dish with its quantity. A turkey (`bird`) is one line per turkey and always says whether we roast it beforehand. */
+export type Line = [itemId: string, qty: number, precooked?: boolean];
 
 export const isWeighed = (item: MenuItem) => item.unit === 'kg' || item.unit === 'wholeBird' || item.unit === 'stuffedTurkey';
 
@@ -19,7 +20,9 @@ export function stepQty(item: MenuItem, current: number, direction: 1 | -1): num
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-export function linePrice(item: MenuItem, qty: number): number {
+export const linePrice = ([id, qty, precooked]: Line) => itemPrice(ITEMS[id], qty) + (precooked ? PRECOOK_PRICE : 0);
+
+function itemPrice(item: MenuItem, qty: number): number {
   if (item.unit === 'stuffedTurkey') {
     const size = TURKEY_SIZES[qty];
     return size ? (size.turkeyKg + size.stuffingKg) * item.price : 0;
@@ -45,10 +48,16 @@ export function qtyLabel(item: MenuItem, qty: number): string {
 }
 
 /** Orders come in from the open internet: only count lines that exist on the menu, in a quantity we sell. */
-export const isValidLine = ([id, qty]: Line) => {
+export const isValidLine = ([id, qty, precooked]: Line) => {
   const item = ITEMS[id];
-  return !!item && qty >= minOf(item) && qty <= maxOf(item) && (item.unit !== 'stuffedTurkey' || qty in TURKEY_SIZES);
+  return !!item && (typeof precooked === 'boolean') === !!item.bird && qty >= minOf(item) && qty <= maxOf(item) && (item.unit !== 'stuffedTurkey' || qty in TURKEY_SIZES);
 };
 
-export const orderTotal = (lines: Line[]) => lines.reduce((sum, [id, q]) => (ITEMS[id] ? sum + linePrice(ITEMS[id], q) : sum), 0);
+/** The size of one turkey as the kitchen needs it. */
+export function birdLabel([id, qty]: Line): string {
+  const size = ITEMS[id].unit === 'stuffedTurkey' && TURKEY_SIZES[qty];
+  return size ? `voor ${qty} gasten (${num(size.turkeyKg)} kg + ${size.stuffingKg * 1000} g vulling)` : `van ${num(qty)} kg`;
+}
+
+export const orderTotal = (lines: Line[]) => lines.reduce((sum, line) => (ITEMS[line[0]] ? sum + linePrice(line) : sum), 0);
 export const hasWeighed = (lines: Line[]) => lines.some(([id]) => ITEMS[id] && isWeighed(ITEMS[id]));

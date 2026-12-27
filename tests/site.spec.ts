@@ -39,7 +39,7 @@ test('a holiday order can be placed and shows up for the shop', async ({ page, i
   await page.getByLabel(/Telefoon/).fill('0470 12 34 56');
   await page.getByLabel(/E-mail/).fill('test@example.com');
   await page.getByRole('button', { name: 'Bestelling plaatsen' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Q-');
+  await expect(page.getByRole('dialog')).toContainText('W31-2');
   await page.goto('/beheer/');
   await expect(page.getByText('Test Klant')).toBeVisible();
 });

@@ -95,6 +95,12 @@ Het Supabase-project `quetin-website` (Frankfurt) bestaat al en de site op Netli
 
 Iemand de toegang ontnemen: verwijder de gebruiker bij *Authentication > Users*. Wachtwoord vergeten: stel daar een nieuw tijdelijk wachtwoord in.
 
+### Bestelnummers en kalkoenen
+
+Een bestelnummer zegt waar en wanneer: `W24-1` is de eerste bestelling voor de winkel op 24/12, `A31-2` de tweede voor het afhaalpunt op 31/12. De nummering begint elk seizoen opnieuw.
+
+Elke kalkoen is een eigen lijn in de bestelling, met de keuze om hem vooraf te laten garen ("afbakken" in het overzicht): `["k1", 8, true]` is een gevulde kalkoen voor 8 gasten die afgebakken moet worden.
+
 ### Elk seizoen
 
 Pas `src/data/season.ts` en `src/data/shop.ts` aan, en voeg de afhaaldagen toe aan de database. Het seizoen moet gelijk zijn aan `folderYear`:

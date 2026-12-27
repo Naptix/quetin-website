@@ -19,6 +19,8 @@ export interface MenuItem {
   min?: number;
   max?: number;
   approxKg?: number;
+  /** A whole turkey: ordered one by one, each with its own choice to have it roasted beforehand. */
+  bird?: boolean;
 }
 
 export interface MenuCategory {
@@ -76,9 +78,8 @@ export const MENU: MenuCategory[] = [
     id: 'kalkoen', title: 'Kalkoen',
     intro: 'Gevuld met pistachenoten, champignons en een vleugje cognac, volgens ons recept van meer dan 100 jaar.',
     items: [
-      { id: 'k1', name: 'Gevulde kalkoen', detail: 'kies het aantal gasten, wij kiezen de kalkoen', price: 32.95, unit: 'stuffedTurkey' },
-      { id: 'k5', name: 'Kalkoen vooraf laten garen', detail: 'per kalkoen', price: 10, unit: 'pack' },
-      { id: 'k2', name: 'Kalkoen', detail: 'van 3 tot 10 kg', price: 15.4, unit: 'kg', step: 0.5, min: 3, max: 10 },
+      { id: 'k1', name: 'Gevulde kalkoen', detail: 'kies het aantal gasten, wij kiezen de kalkoen', price: 32.95, unit: 'stuffedTurkey', bird: true },
+      { id: 'k2', name: 'Kalkoen', detail: 'van 3 tot 10 kg', price: 15.4, unit: 'kg', step: 0.5, min: 3, max: 10, bird: true },
       { id: 'k3', name: 'Kalkoenrollade', detail: 'gevuld met kerstgehakt', price: 32.95, unit: 'kg' },
       { id: 'k4', name: 'Kerstgehakt', price: 30.95, unit: 'kg' },
     ],
@@ -171,6 +172,9 @@ export const MENU: MenuCategory[] = [
     ],
   },
 ];
+
+/** Folder: "Kalkoen vooraf laten garen", per kalkoen. */
+export const PRECOOK_PRICE = 10;
 
 export const ITEMS: Record<string, MenuItem & { categoryId: string }> = Object.fromEntries(
   MENU.flatMap((c) => c.items.map((i) => [i.id, { ...i, categoryId: c.id }])),
