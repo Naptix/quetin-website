@@ -12,6 +12,9 @@ h2 { font-size: var(--text-section); }
 h3 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: var(--text-title); line-height: 1.3; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 img { max-width: 100%; height: auto; display: block; }
+/* <picture> only chooses a file; the photo inside it takes part in the layout */
+picture { display: contents; }
+source { display: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }

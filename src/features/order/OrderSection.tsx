@@ -54,8 +54,9 @@ export function OrderSection({ placeOrder }: { placeOrder: Place }) {
               })}
             </Tabs.List>
             <div ref={panelTop}>
+              {/* Every category stays in the page, so search engines find all dishes and not only the open tab. */}
               {MENU.map((c) => (
-                <Tabs.Content key={c.id} value={c.id} className={s.panel}>
+                <Tabs.Content key={c.id} value={c.id} className={s.panel} forceMount hidden={c.id !== tab}>
                   <h2>{c.title}</h2>
                   <p className={s.intro}>{c.intro ?? 'Prijzen zoals in de folder.'}</p>
                   {c.items.map((item) => <MenuRow key={item.id} item={item} />)}

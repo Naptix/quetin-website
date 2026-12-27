@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from './Photo.astro';
 import { PICKUP_DAYS } from '../data/shop';
 import { SEASON } from '../data/season';
 import turkey from '../assets/gevulde-kalkoen.jpg';
@@ -15,7 +15,7 @@ const visible = new Date() <= SEASON.showUntil;
         <p class="soft" data-open-text>Bestel online tot {PICKUP_DAYS['24/12'].deadlineLabel} voor kerst en tot {PICKUP_DAYS['31/12'].deadlineLabel} voor nieuwjaar. Afhalen en betalen in de winkel.</p>
         <a class="btn btn-light" href="/feestdagen/#kaart">Naar de feestkaart</a>
       </div>
-      <div class="frame drift"><Image src={turkey} alt="Gevulde kalkoen van Quetin, aangesneden" widths={[500, 800, 1100]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
+      <div class="frame drift"><Photo src={turkey} alt="Gevulde kalkoen van Quetin, aangesneden" widths={[500, 760, 1100]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
     </div>
   </section>
 )}

@@ -1,0 +1,47 @@
+---
+/**
+ * A photo in AVIF, with WebP for older browsers. Give `sizes` the width the photo really gets on screen:
+ * a photo that is cropped to a tall box is drawn wider than that box.
+ */
+import { getImage } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'width' | 'height'> {
+  src: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  /** The photo at the top of the page: loaded first instead of when it scrolls into view. */
+  priority?: boolean;
+  /** Another crop for phones (width / height), so a wide photo fills a tall screen without loading its sides. */
+  phoneRatio?: number;
+}
+
+const { src, alt, widths, sizes, priority = false, phoneRatio, ...rest } = Astro.props;
+const fitting = widths.filter((w) => w <= src.width);
+const usable = fitting.length ? fitting : [src.width];
+const largest = Math.max(...usable);
+
+const [avif, webp] = await Promise.all([
+  getImage({ src, format: 'avif', quality: 50, width: largest, widths: usable, sizes }),
+  getImage({ src, format: 'webp', quality: 70, width: largest, widths: usable, sizes }),
+]);
+
+const crop = async (format: 'avif' | 'webp', quality: number, ratio: number) => {
+  const options = [480, 760, 960].filter((w) => w / ratio <= src.height);
+  const images = await Promise.all(options.map((width) => getImage({ src, format, quality, width, height: Math.round(width / ratio), fit: 'cover' })));
+  return images.map((image, i) => `${image.src} ${options[i]}w`).join(', ');
+};
+const phone = phoneRatio ? await Promise.all([crop('avif', 40, phoneRatio), crop('webp', 60, phoneRatio)]) : null;
+---
+
+<picture>
+  {phone && <source media="(max-width: 40rem)" type="image/avif" srcset={phone[0]} sizes="100vw" />}
+  {phone && <source media="(max-width: 40rem)" type="image/webp" srcset={phone[1]} sizes="100vw" />}
+  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+  <img
+    src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes} alt={alt}
+    width={largest} height={Math.round((largest * src.height) / src.width)}
+    loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" {...rest}
+  />
+</picture>

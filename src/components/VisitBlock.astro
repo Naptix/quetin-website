@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from './Photo.astro';
 import WeekHours from './WeekHours.astro';
 import { SHOP } from '../data/shop';
 import shopfront from '../assets/photos/winkel-gevel.jpg';
@@ -9,7 +9,7 @@ const { title = 'Langskomen' } = Astro.props;
 ---
 
 <section class="visit" aria-labelledby="langskomen">
-  <div class="photo frame drift"><Image src={shopfront} alt="De gevel van Slagerij Quetin in de Maastrichterstraat" widths={[600, 900, 1200]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
+  <div class="photo frame drift"><Photo src={shopfront} alt="De gevel van Slagerij Quetin in de Maastrichterstraat" widths={[600, 900, 1200]} sizes="(max-width: 60rem) 100vw, 60vw" /></div>
   <div class="text" data-stagger>
     <h2 id="langskomen">{title}</h2>
     <div class="where">

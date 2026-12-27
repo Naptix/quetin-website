@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from './Photo.astro';
 
 interface Props {
   title: string;
@@ -23,8 +23,8 @@ const { title, lead, parent, image, imageAlt = '', drawing, tone = 'wine' } = As
       <slot />
     </div>
   </div>
-  {image && <div class="photo frame drift"><Image src={image} alt={imageAlt} widths={[480, 800, 1200, 1600]} sizes="(max-width: 60rem) 100vw, 50vw" loading="eager" fetchpriority="high" /></div>}
-  {drawing && <div class="drawing" aria-hidden="true"><Image src={drawing} alt="" widths={[400, 800]} sizes="(max-width: 60rem) 60vw, 36vw" loading="eager" /></div>}
+  {image && <div class="photo frame drift"><Photo src={image} alt={imageAlt} widths={[480, 760, 1200, 1600]} sizes="(max-width: 60rem) 100vw, 60vw" priority /></div>}
+  {drawing && <div class="drawing" aria-hidden="true"><Photo src={drawing} alt="" widths={[400, 800]} sizes="(max-width: 60rem) 60vw, 36vw" priority /></div>}
 </section>
 
 <style>

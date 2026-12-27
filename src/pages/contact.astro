@@ -10,7 +10,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const showHoliday = new Date() <= SEASON.showUntil;
 ---
 
-<BaseLayout title="Contact en openingsuren" description={`Slagerij Quetin, ${SHOP.address}, ${SHOP.city}. Telefoon ${SHOP.phone}. Open maandag tot woensdag 9 tot 18 uur, vrijdag en zaterdag 8 tot 18 uur. Parkeren in de buurt.`}>
+<BaseLayout title="Contact en openingsuren" image={front} description={`Slagerij Quetin, ${SHOP.address}, ${SHOP.city}. Telefoon ${SHOP.phone}. Open ma-wo 9 tot 18 uur, vr-za 8 tot 18 uur. Route en parkeren.`}>
   <PageIntro title="Contact en openingsuren" lead="Midden in het centrum van Hasselt. Bel gerust als u iets apart wil laten klaarleggen." image={front} imageAlt="De gevel van Slagerij Quetin in de Maastrichterstraat" tone="forest" />
 
   <section class="section">

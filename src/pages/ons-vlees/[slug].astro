@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../../components/Photo.astro';
 import { getCollection, render } from 'astro:content';
 import PageIntro from '../../components/PageIntro.astro';
 import VisitBlock from '../../components/VisitBlock.astro';
@@ -18,7 +18,7 @@ const { Content } = await render(entry);
 const d = entry.data;
 ---
 
-<BaseLayout title={d.title} description={d.description}>
+<BaseLayout title={`${d.title} in Hasselt`} crumb={d.title} parent={{ name: 'Ons vlees', path: '/ons-vlees/' }} description={d.description} image={d.photo}>
   <PageIntro title={d.title} lead={d.summary} parent={{ href: '/ons-vlees/', label: 'Ons vlees' }} image={d.photo} imageAlt={d.photoAlt} drawing={d.photo ? undefined : d.drawing} tone={entry.id === 'wild' ? 'forest' : 'wine'} />
 
   <section class="section">
@@ -35,7 +35,7 @@ const d = entry.data;
   <section class="section section-tint" aria-labelledby="stukken">
     <div class="container cuts">
       <figure>
-        <Image src={d.drawing} alt={d.drawingAlt} widths={[400, 700, 1000]} sizes="(max-width: 60rem) 100vw, 45vw" />
+        <Photo src={d.drawing} alt={d.drawingAlt} widths={[400, 700, 1000]} sizes="(max-width: 60rem) 100vw, 45vw" />
       </figure>
       <div>
         <h2 id="stukken">{d.listTitle}</h2>

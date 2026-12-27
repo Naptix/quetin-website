@@ -25,7 +25,7 @@ GitHub Actions draait dezelfde controles bij elke push (`.github/workflows/ci.ym
 
 ## Stack
 
-- **Astro 7**: statische pagina's, snel en goed voor zoekmachines. Afbeeldingen worden automatisch verkleind naar WebP.
+- **Astro 7**: statische pagina's, snel en goed voor zoekmachines. Foto's worden automatisch verkleind naar AVIF, met WebP voor oudere browsers.
 - **React 19 + Radix UI** enkel waar interactie nodig is: de feestbestelling en het overzicht voor de zaak (islands).
 - **TypeScript strict**, **CSS Modules** in de React-delen en gewone scoped CSS in de Astro-pagina's.
 - Lettertypes zelf gehost via Fontsource (geen verzoeken naar Google).
@@ -42,8 +42,8 @@ src/
   data/              winkelgegevens, menu en prijzen van de folder, feestseizoen, opwarmingsgids, geschiedenis
   features/order/    de feestbestelling (React)
   features/admin/    het beheer voor de zaak: bestellingen, productielijst en profielen (React)
-  layouts/           paginasjabloon met SEO (meta, Open Graph, schema.org)
-  lib/               prijsberekening, openingsuren, opslag
+  layouts/           paginasjabloon met SEO (meta, Open Graph)
+  lib/               prijsberekening, openingsuren, opslag, bedrijfsgegevens voor zoekmachines (seo.ts)
   pages/             één bestand per pagina; de URL volgt de bestandsnaam
   store/             winkelmandje en bestellingen
 tests/               Playwright-tests van de site
@@ -127,9 +127,16 @@ delete from public.orders where season = '2026-2027';
 
 Een gratis Supabase-project pauzeert na ongeveer een week zonder gebruik. Hervat het voor het seizoen begint in het Supabase-dashboard.
 
+## Zoekmachines en snelheid
+
+- **Titel en omschrijving**: elke pagina geeft ze mee aan `BaseLayout`. Hou de titel onder 65 tekens (met de naam van de zaak erbij) en de omschrijving rond 150. `crumb` en `parent` bepalen het pad in de zoekresultaten. `tests/seo.spec.ts` kijkt dit na.
+- **Gegevens voor Google** (`src/lib/seo.ts`): adres, telefoon, openingsuren en afwijkende feesturen komen uit `src/data/shop.ts`. Pas je de uren daar aan, dan volgt de rest bij de volgende build.
+- **Foto's**: gebruik `src/components/Photo.astro`. Geef bij `sizes` de breedte die de foto echt inneemt, en `priority` enkel aan de foto bovenaan de pagina.
+- **Bij de lancering**: meld quetin.be aan in Google Search Console, dien daar `sitemap-index.xml` in en kijk na of het Google-bedrijfsprofiel dezelfde naam, uren en link toont.
+
 ## Oude adressen
 
-Alle adressen van de vorige WordPress-site sturen door naar de nieuwe pagina (`redirects` in `astro.config.mjs`), zodat Google en bladwijzers blijven werken.
+De adressen van de vorige WordPress-site met een nieuwe tegenhanger sturen door (`redirects` in `astro.config.mjs`), zodat Google en bladwijzers blijven werken. De build schrijft ze ook als echte 301-doorverwijzingen voor Netlify in `dist/_redirects`. Kortingsbonnen, stempelkaart, paas- en valentijnsmenu hebben geen nieuwe pagina en geven de 404-pagina.
 
 ## Nog te doen voor livegang
 

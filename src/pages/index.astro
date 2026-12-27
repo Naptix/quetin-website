@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../components/Photo.astro';
 import { getCollection } from 'astro:content';
 import SeasonBand from '../components/SeasonBand.astro';
 import VisitBlock from '../components/VisitBlock.astro';
@@ -15,18 +15,19 @@ import hero from '../assets/stock/steaks.jpg';
 
 const meats = (await getCollection('vlees')).sort((a, b) => a.data.order - b.data.order);
 
+/** `sizes`: how wide each photo is drawn, cropped to the height of its block. */
 const departments = [
-  { title: 'Slagerij', href: '/ons-vlees/', text: 'Rund, varken, kalf, lam, gevogelte en in het najaar wild, zelf uitgezocht.', photo: slagerij, alt: 'Een slager snijdt een stuk rundvlees' },
-  { title: 'Traiteur', text: 'Elke dag verse gerechten van onze chefs. Probeer zeker de dagmenu’s.', photo: traiteur, alt: 'De toonbank met traiteurgerechten in de winkel' },
-  { title: 'Charcuterie', text: 'Huisbereid, van boterhamworst tot kipkap. Ook te koop bij Albert Heijn.', photo: charcuterie, alt: 'Plank met salami, ham, olijven, kaas en brood' },
-  { title: 'Barbecue', text: 'Topvlees voor op het rooster, van apero sticks tot côte de boeuf.', photo: barbecue, alt: 'Een côte de boeuf boven het vuur' },
-  { title: 'Kazen', text: 'Een grote selectie binnen- en buitenlandse kazen.', photo: kazen, alt: 'Verschillende kazen op een plank met druiven en noten' },
+  { title: 'Slagerij', href: '/ons-vlees/', text: 'Rund, varken, kalf, lam, gevogelte en in het najaar wild, zelf uitgezocht.', photo: slagerij, alt: 'Een slager snijdt een stuk rundvlees', sizes: '(max-width: 40rem) 94vw, 960px' },
+  { title: 'Traiteur', text: 'Elke dag verse gerechten van onze chefs. Probeer zeker de dagmenu’s.', photo: traiteur, alt: 'De toonbank met traiteurgerechten in de winkel', sizes: '(max-width: 40rem) 94vw, 660px' },
+  { title: 'Charcuterie', text: 'Huisbereid, van boterhamworst tot kipkap. Ook te koop bij Albert Heijn.', photo: charcuterie, alt: 'Plank met salami, ham, olijven, kaas en brood', sizes: '(max-width: 40rem) 94vw, 520px' },
+  { title: 'Barbecue', text: 'Topvlees voor op het rooster, van apero sticks tot côte de boeuf.', photo: barbecue, alt: 'Een côte de boeuf boven het vuur', sizes: '(max-width: 40rem) 94vw, 620px' },
+  { title: 'Kazen', text: 'Een grote selectie binnen- en buitenlandse kazen.', photo: kazen, alt: 'Verschillende kazen op een plank met druiven en noten', sizes: '(max-width: 40rem) 94vw, 520px' },
 ];
 ---
 
-<BaseLayout title="Quetin" description="Slagerij en traiteur Quetin in de Maastrichterstraat in Hasselt, sinds 1923. Vers vlees, dry-aged Angus, huisbereide charcuterie en dagverse gerechten.">
+<BaseLayout title="Slagerij Quetin Hasselt | Beenhouwerij en traiteur" fullTitle description="Slagerij en traiteur Quetin in de Maastrichterstraat in Hasselt, sinds 1923. Vers vlees, dry-aged Angus, huisbereide charcuterie en dagverse gerechten.">
   <section class="hero on-dark">
-    <div class="backdrop"><Image src={hero} alt="" widths={[800, 1280, 1800, 2200]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+    <div class="backdrop"><Photo src={hero} alt="" widths={[960, 1440, 1920, 2200]} sizes="100vw" phoneRatio={2 / 3} priority /></div>
     <div class="container">
       <div class="enter">
         <h1>Slagerij en traiteur in het hart van Hasselt.</h1>
@@ -50,7 +51,7 @@ const departments = [
       <ul class="departments" data-stagger>
         {departments.map((d) => (
           <li>
-            <div class="frame"><Image src={d.photo} alt={d.alt} widths={[400, 700, 1000, 1400]} sizes="(max-width: 40rem) 100vw, 50vw" /></div>
+            <div class="frame"><Photo src={d.photo} alt={d.alt} widths={[400, 700, 1000, 1400]} sizes={d.sizes} /></div>
             <div class="label on-dark">
               <h3>{d.href ? <a href={d.href}>{d.title}</a> : d.title}</h3>
               <p>{d.text}</p>
@@ -63,7 +64,7 @@ const departments = [
 
   <section class="aged on-dark" aria-labelledby="dry-aged">
     <div class="container aged-grid">
-      <div class="portrait frame drift" data-reveal="image"><Image src={fre} alt="Fréderic Mestré bij de rijpingskast vol ribstukken in de winkel" widths={[500, 800, 1100]} sizes="(max-width: 60rem) 100vw, 45vw" /></div>
+      <div class="portrait frame drift" data-reveal="image"><Photo src={fre} alt="Fréderic Mestré bij de rijpingskast vol ribstukken in de winkel" widths={[500, 800, 1100]} sizes="(max-width: 60rem) 100vw, 45vw" /></div>
       <div data-stagger>
         <h2 id="dry-aged">Dry-aged Angus, gerijpt in de winkel.</h2>
         <p class="soft">Quetin is een van de weinige slagers in Hasselt die zelf vlees droog laat rijpen. De mooiste stukken van Schotse Angus-runderen hangen wekenlang in een koelcel die speciaal voor ons werd gebouwd. Zo krijgt een côte de boeuf of rib-eye een malse structuur en een smaak die u niet snel vergeet.</p>
@@ -92,7 +93,7 @@ const departments = [
       {meats.map((m) => (
         <li>
           <a href={`/ons-vlees/${m.id}/`}>
-            <Image src={m.data.drawing} alt="" width={420} />
+            <Photo src={m.data.drawing} alt="" widths={[320, 640]} sizes="320px" />
             <span class="name">{m.data.title}</span>
             <span class="origin">{m.data.origin}</span>
           </a>
@@ -109,7 +110,7 @@ const departments = [
         <p class="lead">Gustaaf Quetin begon de zaak in 1923. Vandaag staan Fréderic en Anthony Mestré aan het hoofd, en de kipkap wordt nog altijd gemaakt volgens het recept van grootvader.</p>
         <p><a class="more" href="/over-ons/">Onze geschiedenis</a></p>
       </div>
-      <div class="party frame drift" data-reveal="image"><Image src={jubilee} alt="Feest voor de versierde winkel: vier mensen klinken op honderd jaar Quetin" widths={[500, 800, 1200]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
+      <div class="party frame drift" data-reveal="image"><Photo src={jubilee} alt="Feest voor de versierde winkel: vier mensen klinken op honderd jaar Quetin" widths={[500, 800, 1200]} sizes="(max-width: 60rem) 100vw, 50vw" /></div>
     </div>
   </section>
 

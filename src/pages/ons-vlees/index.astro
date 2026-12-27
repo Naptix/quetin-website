@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '../../components/Photo.astro';
 import { getCollection } from 'astro:content';
 import PageIntro from '../../components/PageIntro.astro';
 import VisitBlock from '../../components/VisitBlock.astro';
@@ -17,7 +17,7 @@ const origins = [
 ];
 ---
 
-<BaseLayout title="Ons vlees" description="Waar het vlees van Slagerij Quetin in Hasselt vandaan komt: La Belle Flamande-kip, Duroc d’Olives-varken en Belgisch wit-blauw rund en kalf. Met per soort de stukken en hun gebruik.">
+<BaseLayout title="Vers vlees in Hasselt" crumb="Ons vlees" description="Vers vlees bij Slagerij Quetin in Hasselt: La Belle Flamande-kip, Duroc d’Olives-varken en Belgisch wit-blauw rund en kalf, met uitleg per stuk." image={cutting}>
   <PageIntro title="Ons vlees" lead="Wij werken enkel met de beste vleessoorten, van kwekers en leveranciers die we al jaren kennen." image={cutting} imageAlt="Houten plank met verschillende soorten vers vlees, tomaten en rozemarijn" />
 
   <section class="section" aria-labelledby="soorten">
@@ -27,7 +27,7 @@ const origins = [
         {meats.map((m) => (
           <li>
             <a href={`/ons-vlees/${m.id}/`}>
-              <span class="pic"><Image src={m.data.drawing} alt="" width={360} /></span>
+              <span class="pic"><Photo src={m.data.drawing} alt="" widths={[360, 720]} sizes="360px" /></span>
               <h3>{m.data.title}</h3>
               <p>{m.data.summary}</p>
             </a>
@@ -46,7 +46,7 @@ const origins = [
       <ul class="origins" data-stagger>
         {origins.map((o) => (
           <li>
-            {o.logo ? <Image src={o.logo} alt={o.alt} width={96} /> : <span class="blank" aria-hidden="true"></span>}
+            {o.logo ? <Photo src={o.logo} alt={o.alt} widths={[96, 192]} sizes="96px" /> : <span class="blank" aria-hidden="true"></span>}
             <div><h3>{o.title}</h3><p>{o.text}</p></div>
           </li>
         ))}

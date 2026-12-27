@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from './Photo.astro';
 import { isCurrent, NAV } from '../data/nav';
 import { SHOP } from '../data/shop';
 import logo from '../assets/logo.png';
@@ -10,7 +10,7 @@ const path = Astro.url.pathname;
 <header class="nav">
   <div class="container inner">
     <a class="mark" href="/" aria-label={`Slagerij ${SHOP.name}, naar de startpagina`}>
-      <Image src={logo} alt="" width={60} height={60} loading="eager" />
+      <Photo src={logo} alt="" widths={[60, 120, 180]} sizes="60px" loading="eager" />
       <span><b>{SHOP.name}</b><small>Beenhouwerij en traiteur sinds {SHOP.since}</small></span>
     </a>
 
