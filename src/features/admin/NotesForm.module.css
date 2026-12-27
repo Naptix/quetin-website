@@ -1,0 +1,9 @@
+.note { margin: var(--space-md) 0 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius); background: #fef08a; white-space: pre-line; overflow-wrap: anywhere; }
+.note :global(.small) { color: inherit; }
+.help { margin-block: var(--space-md); }
+.lines { list-style: none; margin: 0; padding: 0; }
+.lines li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: var(--space-2xs) var(--space-md); padding-block: var(--space-xs); border-top: var(--hair) solid var(--color-rule); }
+.lines li > div { display: flex; gap: var(--space-xs); }
+.lines button { flex: none; min-height: 44px; padding: 0 var(--space-sm); border: var(--hair) solid var(--color-muted); border-radius: var(--radius); background: #fef9c3; }
+.lines button:hover { background: #fef08a; }
+@media (max-width: 40rem) { .lines li { grid-template-columns: minmax(0, 1fr); } }

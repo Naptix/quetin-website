@@ -21,11 +21,15 @@ export interface Order {
   sample?: boolean;
   createdAt?: string;
   /** Lines that no longer match the menu and are left out of `lines`. */
-  unreadable?: number;
+  unreadable?: Line[];
+  /** The shop has read the general note and put it with the dishes it is about. */
+  noteDone?: boolean;
 }
 export type NewOrder = Omit<Order, 'no' | 'status'>;
-/** What the shop can change afterwards. `lines` only when the dishes themselves changed. */
-export type OrderChanges = Pick<Order, 'name' | 'tel' | 'mail' | 'date' | 'loc' | 'time' | 'note'> & { lines?: Line[] };
+/** What the shop can change afterwards. Whatever is left out stays as it is. */
+export type OrderChanges = Partial<Pick<Order, 'name' | 'tel' | 'mail' | 'date' | 'loc' | 'time' | 'note' | 'noteDone' | 'lines'>>;
+
+export const hasOpenNote = (o: Order) => !!o.note && !o.noteDone && o.status !== 'geannuleerd';
 
 /** Per day, then by number: A24-2 before A24-10. */
 export const byNumber = (a: Order, b: Order) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no, 'nl', { numeric: true });
@@ -58,8 +62,8 @@ export function useDemoOrders() {
     save: async (no: string, changes: OrderChanges) => {
       commit(orders.map((o) => {
         if (o.no !== no) return o;
-        const moved = o.date !== changes.date || o.loc !== changes.loc;
-        return { ...o, ...changes, no: moved ? nextNo(orders, changes.loc, changes.date) : no };
+        const next = { ...o, ...changes };
+        return next.date === o.date && next.loc === o.loc ? next : { ...next, no: nextNo(orders, next.loc, next.date) };
       }));
     },
     remove: async (no: string) => commit(orders.filter((o) => o.no !== no)),

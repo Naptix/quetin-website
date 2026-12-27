@@ -65,7 +65,7 @@ test('visitors and other accounts cannot read or change orders', async () => {
 
 test('the database refuses broken and late orders, and stores a retry once', async () => {
   const anon = visitor();
-  for (const lines of [[], [['s1']], [['s1', 'veel']], [['s1', 1000]], [['s1', 1], ['s1', 2]], [['k1', 6, 'ja']], [['<b>', 1]], null]) {
+  for (const lines of [[], [['s1']], [['s1', 'veel']], [['s1', 1000]], [['s1', 1], ['s1', 2]], [['k1', 6, 'ja']], [['b9', 1, null, '']], [['b9', 1, null, 'x'.repeat(201)]], [['b9', 1], ['b9', 2, null, 'dubbel']], [['<b>', 1]], null]) {
     expect((await anon.rpc('place_order', order({ p_lines: lines }))).error?.message).toBe('invalid_lines');
   }
   expect((await anon.rpc('place_order', order({ p_name: ' ' }))).error).not.toBeNull();
@@ -218,7 +218,7 @@ test('the shop changes an order, gets a new number when it moves, and the boss r
   await editor.getByLabel('Afbakken').check();
   await editor.getByLabel('Gerecht toevoegen').selectOption('b9');
   await editor.getByLabel(/^Gekaramelliseerd/).fill('7');
-  await editor.getByLabel('Opmerking').fill('Gebeld');
+  await editor.getByLabel('Opmerking voor de hele bestelling').fill('Gebeld');
   await editor.getByRole('button', { name: 'Bewaren' }).click();
   await expect(editor).toHaveCount(0);
   await expect(row).toContainText(/A24-\d+/);
@@ -349,4 +349,43 @@ test('orders and the pick-up list print as plain lists', async ({ page }) => {
   await expect(slip.first()).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await expect(list).toHaveCount(0);
+});
+
+test('a note goes to the kitchen with its own dish, typed by the customer or placed by the shop', async ({ page }) => {
+  const name = `Nota ${run}`;
+  await page.goto('/feestdagen/');
+  await page.getByRole('tab', { name: /Soepen/ }).click();
+  await page.getByRole('button', { name: /Toevoegen/ }).first().click();
+  await page.getByRole('button', { name: /^Opmerking toevoegen/ }).click();
+  await page.getByLabel(/^Opmerking bij Consommé/).fill('zonder groentjes');
+  await page.getByRole('tab', { name: /Kalkoen/ }).click();
+  await page.getByRole('button', { name: /Toevoegen ?: Gevulde kalkoen/ }).click();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole('button', { name: 'Afhaling kiezen' }).click();
+  await page.getByRole('radio', { name: /31\/12/ }).click();
+  await page.getByRole('radio', { name: /Winkel/ }).click();
+  await page.getByLabel(/Naam/).fill(name);
+  await page.getByLabel(/Telefoon/).fill('0470 98 76 54');
+  await page.getByLabel(/^Opmerking of allergieën/).fill('Kalkoen niet ontbeend');
+  await page.getByRole('button', { name: 'Bestelling plaatsen' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Opmerking: zonder groentjes');
+
+  await signIn(page, boss);
+  await page.getByLabel('Zoek een bestelling').fill(name);
+  const row = page.getByRole('article');
+  await expect(row).toContainText('Opmerking te verdelen');
+  await row.locator('summary').click();
+  await row.getByRole('button', { name: /^Opmerkingen/ }).click();
+  const dialog = page.getByRole('dialog');
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => v.id)).toEqual([]);
+  await dialog.getByRole('button', { name: /Hier zetten ?: Gevulde kalkoen/ }).click();
+  await dialog.getByRole('button', { name: 'Bewaren' }).click();
+  await expect(row).not.toContainText('Opmerking te verdelen');
+
+  await page.getByRole('tab', { name: 'Productielijst' }).click();
+  const under = (table: RegExp) => page.getByRole('table', { name: table }).locator('tr', { hasText: name }).locator('xpath=following-sibling::tr[1]');
+  await expect(under(/^Kalkoen/)).toContainText('Opmerking: Kalkoen niet ontbeend');
+  await expect(under(/^Soepen/)).toContainText('Opmerking: zonder groentjes');
+  const { data } = await admin.from('orders').select('lines, note_done').eq('name', name).single().throwOnError();
+  expect(data).toEqual({ note_done: true, lines: [['s1', 0.5, null, 'zonder groentjes'], ['k1', 4, false, 'Kalkoen niet ontbeend']] });
 });

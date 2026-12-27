@@ -3,7 +3,8 @@ import { Button } from '../../components/Button';
 import { ITEMS, MENU, type MenuItem } from '../../data/menu';
 import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
-import { hasWeighed, isValidLine, maxOf, minOf, orderTotal, stepOf, type Line } from '../../lib/pricing';
+import { hasWeighed, isValidLine, MAX_NOTE, maxOf, minOf, orderTotal, stepOf, toLine } from '../../lib/pricing';
+import type { CartLine } from '../../store/cart';
 import type { Order, OrderChanges } from '../../store/orders';
 import f from '../order/Checkout.module.css';
 import d from '../order/ConfirmDialog.module.css';
@@ -24,15 +25,15 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
   const [loc, setLoc] = useState(order.loc);
   const [time, setTime] = useState(order.time);
   const nextKey = useRef(order.lines.length);
-  const [rows, setRows] = useState(() => order.lines.map((line, key) => ({ key, line })));
-  const lines = rows.map((r) => r.line);
+  const [rows, setRows] = useState<CartLine[]>(() => order.lines.map(([item, qty, precooked, note], i) => ({ key: String(i), id: item, qty, precooked: !!precooked, note })));
+  const lines = rows.map((r) => toLine(r.id, r.qty, r.precooked, r.note));
   const changed = JSON.stringify(lines) !== JSON.stringify(order.lines);
   const slots = LOCATIONS[loc].slots;
 
-  const setLine = (key: number, line: Line) => setRows((all) => all.map((r) => (r.key === key ? { key, line } : r)));
+  const change = (key: string, patch: Partial<CartLine>) => setRows((all) => all.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const add = (item: MenuItem) => {
-    const key = nextKey.current++;
-    setRows((all) => [...all, { key, line: item.roastable ? [item.id, minOf(item), false] : [item.id, minOf(item)] }]);
+    const key = String(nextKey.current++);
+    setRows((all) => [...all, { key, id: item.id, qty: minOf(item), precooked: false }]);
   };
 
   return (
@@ -94,10 +95,9 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
       {(date !== order.date || loc !== order.loc) && <p className="small" role="status">De bestelling krijgt een nieuw nummer, omdat de dag en de plaats in het nummer staan.</p>}
 
       <h3 className={s.title}>Gerechten</h3>
-      {!!order.unreadable && <p className={s.warn}>{order.unreadable === 1 ? '1 gerecht staat' : `${order.unreadable} gerechten staan`} niet meer op de kaart en valt weg als u de gerechten hieronder wijzigt.</p>}
+      {!!order.unreadable?.length && <p className={s.warn}>{order.unreadable.length === 1 ? '1 gerecht staat' : `${order.unreadable.length} gerechten staan`} niet meer op de kaart en valt weg als u de gerechten hieronder wijzigt.</p>}
       <ul className={s.lines}>
-        {rows.map(({ key, line }) => {
-          const [itemId, qty, precooked] = line;
+        {rows.map(({ key, id: itemId, qty, precooked, note }) => {
           const item = ITEMS[itemId];
           return (
             <li key={key}>
@@ -107,16 +107,17 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
                   id={`${id}-${key}`} type="number" inputMode="decimal" required
                   min={minOf(item)} max={maxOf(item)} step={item.unit === 'kg' ? 0.01 : stepOf(item)}
                   value={Number.isNaN(qty) ? '' : qty}
-                  onChange={(e) => setLine(key, item.roastable ? [itemId, e.target.valueAsNumber, precooked] : [itemId, e.target.valueAsNumber])}
+                  onChange={(e) => change(key, { qty: e.target.valueAsNumber })}
                 />
                 {UNITS[item.unit]}
               </span>
               {item.roastable && (
                 <label className={s.roast}>
-                  <input type="checkbox" checked={precooked} onChange={(e) => setLine(key, [itemId, qty, e.target.checked])} /> Afbakken
+                  <input type="checkbox" checked={precooked} onChange={(e) => change(key, { precooked: e.target.checked })} /> Afbakken
                 </label>
               )}
               <button type="button" className={s.drop} onClick={() => setRows((all) => all.filter((r) => r.key !== key))}>Verwijderen<span className="vh">: {item.name}</span></button>
+              <input className={s.note} aria-label={`Opmerking bij ${item.name}`} placeholder="Opmerking bij dit gerecht" maxLength={MAX_NOTE} value={note ?? ''} onChange={(e) => change(key, { note: e.target.value })} />
             </li>
           );
         })}
@@ -133,7 +134,7 @@ export function OrderEditor({ order, onSave, onClose }: { order: Order; onSave: 
         ))}
       </select>
 
-      <label className={f.label} htmlFor={`${id}-note`}>Opmerking</label>
+      <label className={f.label} htmlFor={`${id}-note`}>Opmerking voor de hele bestelling</label>
       <textarea className={f.field} id={`${id}-note`} name="note" maxLength={2000} rows={3} defaultValue={order.note} />
 
       <p className={s.total}><span>Totaal</span><strong>{hasWeighed(lines) ? '± ' : ''}{euro(orderTotal(lines.map(([i, q, p]) => [i, q || 0, p])))}</strong></p>

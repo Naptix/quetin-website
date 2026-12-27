@@ -104,6 +104,8 @@ Een bestelnummer zegt waar en wanneer: `W24-1` is de eerste bestelling voor de w
 
 Elke kalkoen of kalkoenrollade is een eigen lijn in de bestelling, met de keuze om die vooraf te laten garen ("afbakken" in het overzicht): `["k1", 8, true]` is een gevulde kalkoen voor 8 gasten die afgebakken moet worden.
 
+Een opmerking bij één gerecht staat als vierde deel in de lijn: `["k1", 8, true, "niet ontbeend"]`, of met `null` als derde deel bij gerechten die niet afgebakken worden. Ze komt op de productielijst net onder de rij van dat gerecht. Een algemene opmerking bij de bestelling krijgt in het overzicht het label "Opmerking te verdelen", tot de zaak ze bij *Opmerkingen* aan een gerecht hangt of zo bewaart.
+
 De productielijst toont per categorie elk product met één rij per bestelling, van kleine naar grote hoeveelheid, en onderaan het totaal. Boven elke categorie staan de gekozen afhaaldagen. Op papier en in de pdf begint elke categorie op een nieuw blad. De kleuren staan in `src/lib/production.ts`.
 
 ### Elk seizoen

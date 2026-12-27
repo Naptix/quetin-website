@@ -7,7 +7,7 @@ import type { Order, OrderChanges, Status } from './orders';
 
 interface Row {
   no: number; code: string; created_at: string; day: PickupDay; location: LocationId; time: string;
-  name: string; phone: string; email: string; note: string; lines: Line[]; status: Status;
+  name: string; phone: string; email: string; note: string; note_done: boolean; lines: Line[]; status: Status;
 }
 
 const PAGE = 500;
@@ -17,7 +17,7 @@ const toOrder = (r: Row): Order => {
   const lines = inMenuOrder(r.lines.filter(isValidLine));
   return {
     no: r.code, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
-    note: r.note, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.length - lines.length,
+    note: r.note, noteDone: r.note_done, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.filter((l) => !isValidLine(l)),
   };
 };
 
@@ -27,7 +27,7 @@ async function fetchOrders(db: SupabaseClient): Promise<Order[]> {
   let after = 0;
   for (;;) {
     const { data, error } = await db.from('orders')
-      .select('no, code, created_at, day, location, time, name, phone, email, note, lines, status')
+      .select('no, code, created_at, day, location, time, name, phone, email, note, note_done, lines, status')
       .eq('season', ORDER_SEASON).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
     if (error) throw error;
     orders.push(...data.map(toOrder));
@@ -75,8 +75,8 @@ export function useLiveOrders(db: SupabaseClient) {
     setOrders((list) => list && list.map((o) => (o.no === no ? { ...o, status } : o)));
   };
 
-  const save = async (no: string, { tel, mail, date, loc, ...same }: OrderChanges) => {
-    const { data, error } = await db.from('orders').update({ ...same, phone: tel, email: mail, day: date, location: loc })
+  const save = async (no: string, { tel, mail, date, loc, noteDone, ...same }: OrderChanges) => {
+    const { data, error } = await db.from('orders').update({ ...same, phone: tel, email: mail, day: date, location: loc, note_done: noteDone })
       .eq('season', ORDER_SEASON).eq('code', no).select('code');
     if (error || !data.length) throw new Error(`${no} is niet aangepast. Controleer de internetverbinding en probeer het opnieuw.`);
     await refresh();

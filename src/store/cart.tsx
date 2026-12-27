@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import { ITEMS } from '../data/menu';
-import { byMenu, minOf, stepQty, type Line } from '../lib/pricing';
+import { byMenu, minOf, stepQty, toLine, type Line } from '../lib/pricing';
 import { storage } from '../lib/storage';
 
 /** One choice in the cart. Most dishes have one line (key = item id); every turkey has its own. */
-export interface CartLine { key: string; id: string; qty: number; precooked: boolean }
+export interface CartLine { key: string; id: string; qty: number; precooked: boolean; note?: string }
 type Action =
   | { type: 'add'; id: string }
   | { type: 'step'; key: string; dir: 1 | -1 }
   | { type: 'precook'; key: string; on: boolean }
+  | { type: 'note'; key: string; note: string }
   | { type: 'remove'; key: string }
   | { type: 'clear' };
 
@@ -30,6 +31,8 @@ function reducer(cart: CartLine[], action: Action): CartLine[] {
         .filter((l) => l.qty > 0);
     case 'precook':
       return cart.map((l) => (l.key === action.key ? { ...l, precooked: action.on } : l));
+    case 'note':
+      return cart.map((l) => (l.key === action.key ? { ...l, note: action.note } : l));
     case 'remove':
       return cart.filter((l) => l.key !== action.key);
     case 'clear':
@@ -37,14 +40,13 @@ function reducer(cart: CartLine[], action: Action): CartLine[] {
   }
 }
 
-const toLine = (l: CartLine): Line => (ITEMS[l.id].roastable ? [l.id, l.qty, l.precooked] : [l.id, l.qty]);
-
 interface CartApi {
   cart: CartLine[];
   lines: Line[];
   add: (id: string) => void;
   step: (key: string, dir: 1 | -1) => void;
   precook: (key: string, on: boolean) => void;
+  note: (key: string, note: string) => void;
   remove: (key: string) => void;
   clear: () => void;
 }
@@ -57,10 +59,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const api = useMemo<CartApi>(
     () => ({
       cart,
-      lines: cart.map(toLine),
+      lines: cart.map((l) => toLine(l.id, l.qty, l.precooked, l.note)),
       add: (id) => dispatch({ type: 'add', id }),
       step: (key, dir) => dispatch({ type: 'step', key, dir }),
       precook: (key, on) => dispatch({ type: 'precook', key, on }),
+      note: (key, note) => dispatch({ type: 'note', key, note }),
       remove: (key) => dispatch({ type: 'remove', key }),
       clear: () => dispatch({ type: 'clear' }),
     }),

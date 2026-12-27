@@ -22,13 +22,13 @@ export function OrdersPrint({ orders, scope }: { orders: Order[]; scope: string 
                   return (
                     <li key={i}>
                       <span>{item.roastable ? sizeLabel(line) : qtyLabel(item, line[1])}</span>
-                      <span>{item.name}{item.unit === 'pack' && item.detail && `, ${item.detail}`}{line[2] && <b className={s.roast}>afbakken</b>}</span>
+                      <span>{item.name}{item.unit === 'pack' && item.detail && `, ${item.detail}`}{line[2] && <b className={s.roast}>afbakken</b>}{line[3] && <mark>{line[3]}</mark>}</span>
                       <span>{isWeighed(item) ? '± ' : ''}{euro(linePrice(line))}</span>
                     </li>
                   );
                 })}
               </ul>
-              {!!o.unreadable && <p>Let op: {o.unreadable} {o.unreadable === 1 ? 'gerecht staat' : 'gerechten staan'} niet meer op de kaart en ontbreekt hier.</p>}
+              {!!o.unreadable?.length && <p>Let op: {o.unreadable.length} {o.unreadable.length === 1 ? 'gerecht staat' : 'gerechten staan'} niet meer op de kaart en ontbreekt hier.</p>}
               {o.note && <p>Opmerking: {o.note}</p>}
               <p className={s.sum}>Totaal {hasWeighed(o.lines) ? '± ' : ''}{euro(orderTotal(o.lines))}</p>
             </td>

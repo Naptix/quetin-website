@@ -9,6 +9,9 @@
 .roast { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; }
 .roast input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-ink); }
 .drop { grid-column: 4; min-height: 44px; border: 0; background: transparent; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; }
+.note { grid-column: 1 / -1; min-height: 40px; padding: var(--space-2xs) var(--space-sm); border: var(--hair) solid var(--color-rule); border-radius: var(--radius); background: var(--color-card); }
+.note:not(:placeholder-shown) { background: #fef9c3; border-color: var(--color-muted); }
+.note::placeholder { color: var(--color-muted); }
 .total { display: flex; justify-content: space-between; margin-block-start: var(--space-lg); padding-block-start: var(--space-md); border-top: var(--hair) solid var(--color-ink); font-size: var(--text-lg); }
 @media (max-width: 40rem) {
   .pair, .trio { grid-template-columns: minmax(0, 1fr); }

@@ -1,7 +1,7 @@
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import type { LocationId, PickupDay } from '../../data/shop';
 import { categoryColors, productionList, ROAST_COLORS, scopeLabel } from '../../lib/production';
-import type { Order } from '../../store/orders';
+import { byNumber, hasOpenNote, type Order } from '../../store/orders';
 import s from './Admin.module.css';
 
 const paint = (id: string) => {
@@ -12,11 +12,13 @@ const paint = (id: string) => {
 /** What the kitchen has to prepare. One table per category; on paper each starts on its own sheet. */
 export function ProductionTable({ orders, days, locations }: { orders: Order[]; days: PickupDay[]; locations: LocationId[] }) {
   const categories = productionList(orders);
+  const open = orders.filter(hasOpenNote).sort(byNumber);
   const scope = scopeLabel(days, locations);
   if (!categories.length) return <p className={s.empty}>Niets te bereiden voor deze keuze.</p>;
 
   return (
     <div className={s.production}>
+      {open.length > 0 && <p className={s.problem}>{open.length === 1 ? 'Een opmerking is' : `${open.length} opmerkingen zijn`} nog niet verdeeld en {open.length === 1 ? 'staat' : 'staan'} dus niet op deze lijst: {open.map((o) => o.no).join(', ')}.</p>}
       {categories.map((category) => {
         const columns = category.hasRoast ? 5 : 4;
         return (
@@ -29,13 +31,16 @@ export function ProductionTable({ orders, days, locations }: { orders: Order[]; 
               <tbody key={item.id}>
                 <tr className={s.item}><th scope="rowgroup" colSpan={columns}>{item.name}</th></tr>
                 {item.rows.map((r, i) => (
-                  <tr key={i}>
+                  <Fragment key={i}>
+                  <tr>
                     <td className={s.code}><b>{r.no}</b></td>
                     <td>{r.quantity}</td>
                     {category.hasRoast && <td className={r.roast === null ? undefined : r.roast ? s.yes : s.not}>{r.roast === null ? '' : r.roast ? 'Ja' : 'Nee'}</td>}
                     <td>{r.pickup}</td>
                     <td>{r.name}</td>
                   </tr>
+                  {r.note && <tr className={s.remark}><td /><td colSpan={columns - 1}>Opmerking: {r.note}</td></tr>}
+                  </Fragment>
                 ))}
                 <tr className={s.total}>
                   <th scope="row">Totaal</th>

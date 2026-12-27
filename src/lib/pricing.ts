@@ -1,8 +1,16 @@
 import { ITEMS, PRECOOK_PRICE, TURKEY_SIZES, type MenuItem } from '../data/menu';
 import { num } from './format';
 
-/** One dish with its quantity. A `roastable` item (turkey, rollade) is one line per piece and always says whether we roast it beforehand. */
-export type Line = [itemId: string, qty: number, precooked?: boolean];
+/** One dish with its quantity. A `roastable` item (turkey, rollade) is one line per piece and always says whether we roast it beforehand.
+ * `note` is about this dish only, and goes to the kitchen with it. */
+export type Line = [itemId: string, qty: number, precooked?: boolean | null, note?: string];
+export const MAX_NOTE = 200;
+
+export function toLine(id: string, qty: number, precooked?: boolean | null, note = ''): Line {
+  const roast = ITEMS[id].roastable ? !!precooked : null;
+  if (note.trim()) return [id, qty, roast, note.trim()];
+  return roast === null ? [id, qty] : [id, qty, roast];
+}
 
 export const isWeighed = (item: MenuItem) => item.unit === 'kg' || item.unit === 'wholeBird' || item.unit === 'stuffedTurkey';
 

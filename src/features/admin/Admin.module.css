@@ -61,6 +61,11 @@
 .rowActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .det .rowActions { float: right; margin: 0 0 var(--space-xs) var(--space-md); }
 .rowBtn { --tone: #1d4ed8; --tint: #e8eefc; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-md); border: var(--hair) solid var(--tone); border-radius: var(--radius); background: var(--tint); color: var(--tone); font-size: var(--text-sm); font-weight: 500; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.rowBtn.note { --tone: #854d0e; --tint: #fef9c3; }
+.openNote { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #fde047; color: #1c1f24; font-size: var(--text-sm); }
+.noteFilter { min-height: 44px; margin-inline-start: var(--space-sm); padding: 0 var(--space-md); border: var(--hair) solid #854d0e; border-radius: var(--radius); background: #fef9c3; }
+.noteFilter[aria-pressed="true"] { background: #854d0e; color: #fff; }
+.lineNote { margin-inline-start: var(--space-xs); padding-inline: 6px; border-radius: 3px; background: #fef08a; color: #1c1f24; }
 .rowBtn.remove { --tone: #b42318; --tint: #fdeceb; }
 .rowBtn:hover { background: var(--tone); color: #fff; }
 .titleRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
@@ -83,6 +88,8 @@
 .table .total th, .table .total td { background: var(--total); font-weight: 700; border-bottom: 3px solid var(--bar); }
 .table .yes { background: var(--yes); }
 .table .not { background: var(--no); }
+.table .remark td { background: #fef08a; }
+.table .remark td:first-child { background: #fff; }
 .table .code { white-space: nowrap; }
 .colNo { width: 11%; }
 .colRoast { width: 12%; }
@@ -104,6 +111,7 @@
   .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .seg button { white-space: nowrap; padding-inline: var(--space-xs); font-size: var(--text-sm); }
   .accounts li { grid-template-columns: minmax(0, 1fr) auto; }
+  .noteFilter { margin: 0 0 var(--space-md); }
   .det .rowActions { float: none; margin: 0 0 var(--space-sm); }
   .accounts .rowActions { grid-column: 1 / -1; }
   .table thead { top: 0; }
@@ -117,7 +125,7 @@
   .printOnly { display: block; }
   .table { font-size: 11pt; margin-block: 8pt 0; }
   .table .item { break-after: avoid; }
-  .table .total { break-before: avoid; }
+  .table .total, .table .remark { break-before: avoid; }
   .table + .table { break-before: page; margin-block-start: 0; }
   .table thead { position: static; }
   .table .category th { font-size: 15pt; }

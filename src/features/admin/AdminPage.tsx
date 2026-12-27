@@ -57,7 +57,7 @@ export function AdminPage({ orders, onStatus, onSave, onDelete, intro, problem, 
   };
   const filtered = useMemo(() => orders.filter((o) => (day === 'alle' || o.date === day) && (loc === 'alle' || o.loc === loc)), [orders, day, loc]);
   const active = filtered.filter((o) => o.status !== 'geannuleerd');
-  const unreadable = active.filter((o) => o.unreadable);
+  const unreadable = active.filter((o) => o.unreadable?.length);
   const revenue = active.reduce((sum, o) => sum + orderTotal(o.lines), 0);
   const toRoast = active.flatMap((o) => o.lines.filter(([, , precooked]) => precooked)).length;
   const days: PickupDay[] = day === 'alle' ? ['24/12', '31/12'] : [day];

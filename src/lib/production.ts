@@ -5,7 +5,7 @@ import { num } from './format';
 import { qtyLabel, sizeLabel, type Line } from './pricing';
 
 /** `roast` is null for dishes that are never roasted beforehand. */
-export interface ProductionRow { no: string; quantity: string; roast: boolean | null; pickup: string; name: string }
+export interface ProductionRow { no: string; quantity: string; roast: boolean | null; pickup: string; name: string; note: string }
 export interface ProductionItem { id: string; name: string; rows: ProductionRow[]; total: string; roastTotal: string }
 export interface ProductionCategory { id: string; title: string; hasRoast: boolean; items: ProductionItem[] }
 
@@ -14,6 +14,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   hapjes: '#9a3412', amuse: '#7e22ce', soep: '#b45309', voor: '#0e7490', kalkoen: '#1d4ed8', hoofd: '#b91c1c',
   saus: '#8a5a06', bij: '#15803d', gevogelte: '#4d7c0f', wild: '#5b3a1e', dry: '#374151', dessert: '#be185d',
 };
+export const NOTE_COLOR = '#fef08a';
 export const ROAST_COLORS = { yes: '#fb923c', no: '#e0f2fe' };
 
 const lighten = (hex: string, amount: number) =>
@@ -54,6 +55,7 @@ export function productionList(orders: Order[]): ProductionCategory[] {
           roast: item.roastable ? !!line[2] : null,
           pickup: `${order.date}, ${order.time}`,
           name: order.name,
+          note: line[3] ?? '',
         })),
         total: totalLabel(item, entries.map((e) => e.line)),
         roastTotal: item.roastable ? `${entries.filter((e) => e.line[2]).length} afbakken` : '',

@@ -15,6 +15,10 @@ describe('production list', () => {
     const [turkey] = productionList([order('W24-1', '24/12', [['k3', 1.5, true], ['k3', 2, false]])]);
     expect(turkey.items[0]).toMatchObject({ total: '2 st.', roastTotal: '1 afbakken' });
   });
+  it('puts a note only with the dish it is about', () => {
+    const list = productionList([order('W24-1', '24/12', [['k1', 6, true, 'niet ontbeend'], ['k1', 8, false], ['b9', 2]])]);
+    expect(list.flatMap((c) => c.items.flatMap((i) => i.rows.map((r) => r.note)))).toEqual(['niet ontbeend', '', '']);
+  });
   it('says which days and place it covers', () => {
     expect(scopeLabel(['24/12', '31/12'], ['M', 'S'])).toBe('24 en 31 december');
     expect(scopeLabel(['24/12'], ['S'])).toBe('24 december, enkel afhaalpunt');

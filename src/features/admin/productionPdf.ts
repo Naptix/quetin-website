@@ -2,7 +2,7 @@ import regular from '@expo-google-fonts/arimo/400Regular/Arimo_400Regular.ttf?ur
 import bold from '@expo-google-fonts/arimo/700Bold/Arimo_700Bold.ttf?url';
 import { jsPDF } from 'jspdf';
 import { autoTable, type RowInput } from 'jspdf-autotable';
-import { categoryColors, ROAST_COLORS, type ProductionCategory } from '../../lib/production';
+import { categoryColors, NOTE_COLOR, ROAST_COLORS, type ProductionCategory } from '../../lib/production';
 
 const MARGIN = 12;
 
@@ -25,17 +25,21 @@ export async function downloadProductionPdf(categories: ProductionCategory[], sc
     if (index) doc.addPage();
     const colors = categoryColors(category.id);
     const columns = category.hasRoast ? 5 : 4;
-    // Rows that may not be the last on a page: a dish's title, and the row just before its total.
-    const keepWithNext = category.items.flatMap((item) => [true, ...item.rows.map((_, i) => i === item.rows.length - 1), false]);
+    // Rows that may not be the last on a page: a dish's title, a row with a remark below it, and the row just before the total.
+    const keepWithNext = category.items.flatMap((item) => [
+      true,
+      ...item.rows.flatMap((r, i) => { const last = i === item.rows.length - 1; return r.note ? [true, last] : [last]; }),
+      false,
+    ]);
     const body: RowInput[] = category.items.flatMap((item) => [
       [{ content: item.name, colSpan: columns, styles: { fillColor: colors.item, fontStyle: 'bold', fontSize: 12 } }],
-      ...item.rows.map((r) => [
+      ...item.rows.flatMap((r): RowInput[] => [[
         { content: r.no, styles: { fontStyle: 'bold' as const } },
         r.quantity,
         ...(category.hasRoast ? [r.roast === null ? '' : { content: r.roast ? 'Ja' : 'Nee', styles: { fillColor: r.roast ? ROAST_COLORS.yes : ROAST_COLORS.no } }] : []),
         r.pickup,
         r.name,
-      ]),
+      ], ...(r.note ? [['', { content: `Opmerking: ${r.note}`, colSpan: columns - 1, styles: { fillColor: NOTE_COLOR } }]] : [])]),
       [
         { content: 'Totaal', styles: { fillColor: colors.total, fontStyle: 'bold' } },
         { content: item.total, colSpan: category.hasRoast ? 1 : columns - 1, styles: { fillColor: colors.total, fontStyle: 'bold' } },

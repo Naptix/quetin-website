@@ -83,8 +83,9 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
       <label className={s.label} htmlFor={`${id}-mail`}>E-mail, voor vragen over uw bestelling</label>
       <input className={s.field} id={`${id}-mail`} maxLength={200} type="email" autoComplete="email" value={v.mail} onChange={(e) => update({ mail: e.target.value })} />
 
-      <label className={s.label} htmlFor={`${id}-note`}>Opmerking of allergieën</label>
-      <textarea className={s.field} id={`${id}-note`} maxLength={2000} rows={3} value={v.note} onChange={(e) => update({ note: e.target.value })} />
+      <label className={s.label} htmlFor={`${id}-note`}>Opmerking of allergieën, voor de hele bestelling</label>
+      <textarea className={s.field} id={`${id}-note`} maxLength={2000} rows={3} value={v.note} aria-describedby={`${id}-noteHint`} onChange={(e) => update({ note: e.target.value })} />
+      <p className="small" id={`${id}-noteHint`}>Gaat het over één gerecht? Zet het dan bij dat gerecht in uw bestelling.</p>
 
       <div className={panel.sum}><span>Te betalen bij afhalen</span><strong>{hasWeighed(lines) ? '± ' : ''}{euro(orderTotal(lines))}</strong></div>
       <p className={s.err} aria-live="polite">{error}</p>
