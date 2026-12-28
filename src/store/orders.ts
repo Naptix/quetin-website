@@ -36,6 +36,11 @@ export const hasOpenNote = (o: Order) => !!o.note && !o.noteDone && o.status !==
 /** Per day, then by number: A24-2 before A24-10. */
 export const byNumber = (a: Order, b: Order) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no, 'nl', { numeric: true });
 
+/** The order in which they were placed, first one first. */
+export const byPlaced = (a: Order, b: Order) => (a.createdAt ?? '').localeCompare(b.createdAt ?? '');
+/** The order in which they are picked up. */
+export const byPickup = (a: Order, b: Order) => (a.date + a.time).localeCompare(b.date + b.time) || byNumber(a, b);
+
 /** W24-1: the first order for the shop (winkel) on 24/12. A is the pick-up point (afhaalpunt). The database numbers real orders the same way. */
 const codeFor = (loc: LocationId, date: PickupDay, n: number) => `${loc === 'M' ? 'W' : 'A'}${date.slice(0, 2)}-${n}`;
 
@@ -57,7 +62,7 @@ export function useDemoOrders() {
     add: (o: NewOrder, status: Status = 'nieuw') => {
       const fresh = storage.get<Order[]>(KEY, orders);
       const no = nextNo(fresh, o.loc, o.date);
-      commit([{ ...o, no, status }, ...fresh]);
+      commit([...fresh, { ...o, no, status, createdAt: new Date().toISOString() }]);
       return no;
     },
     setStatus: (no: string, status: Status) => commit(orders.map((o) => (o.no === no ? { ...o, status } : o))),

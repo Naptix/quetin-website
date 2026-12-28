@@ -209,6 +209,15 @@ test('the production list has one row per order for each item, from low to high'
   expect((await download).suggestedFilename()).toBe('productielijst 31 december.pdf');
 });
 
+test('orders are listed as they came in, or by pick-up time', async ({ page }) => {
+  for (const [name, time] of [['Eerste', '14:00'], ['Tweede', '09:00'], ['Derde', '11:00']]) await visitor().rpc('place_order', order({ p_name: `${name} volgorde ${run}`, p_time: time })).throwOnError();
+  await signIn(page, boss);
+  await page.getByLabel('Zoek een bestelling').fill(`volgorde ${run}`);
+  await expect(page.getByRole('article')).toHaveText([/Eerste/, /Tweede/, /Derde/]);
+  await page.getByLabel('Volgorde').selectOption('Op afhaalmoment');
+  await expect(page.getByRole('article')).toHaveText([/Tweede/, /Derde/, /Eerste/]);
+});
+
 test('an account outside the shop sees no orders', async ({ page }) => {
   await signIn(page, outsider);
   await expect(page.getByRole('heading', { name: 'Geen toegang' })).toBeVisible();
