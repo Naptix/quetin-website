@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
 import { inMenuOrder, isValidLine, type Line } from '../lib/pricing';
@@ -41,11 +41,20 @@ export function useLiveOrders(db: SupabaseClient) {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [problem, setProblem] = useState('');
+  /** Numbers of the online orders that came in since the page was opened. */
+  const [arrived, setArrived] = useState<string[]>([]);
+  const last = useRef<{ all: string; at: string } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const next = await fetchOrders(db);
-      setOrders(next);
+      const all = JSON.stringify(next);
+      const before = last.current;
+      last.current = { all, at: next.reduce((max, o) => (o.createdAt! > max ? o.createdAt! : max), before?.at ?? '') };
+      // Most of the time nothing changed. Then the lists on screen do not have to be drawn again.
+      if (all !== before?.all) setOrders(next);
+      const fresh = before ? next.filter((o) => !o.byShop && o.createdAt! > before.at).map((o) => o.no) : [];
+      if (fresh.length) setArrived((list) => [...list, ...fresh]);
       setUpdatedAt(new Date());
       setProblem('');
     } catch {
@@ -72,6 +81,7 @@ export function useLiveOrders(db: SupabaseClient) {
       return;
     }
     setProblem('');
+    if (last.current) last.current.all = '';
     setOrders((list) => list && list.map((o) => (o.no === no ? { ...o, status } : o)));
   };
 
@@ -99,5 +109,5 @@ export function useLiveOrders(db: SupabaseClient) {
     await refresh();
   };
 
-  return { orders, updatedAt, problem, refresh, add, setStatus, save, remove };
+  return { orders, arrived, updatedAt, problem, refresh, add, setStatus, save, remove };
 }

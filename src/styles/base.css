@@ -49,3 +49,6 @@ button { cursor: pointer; }
 .on-dark .more:active { color: var(--color-on-ink-2); }
 .preview { background: var(--color-ink); color: var(--color-on-ink); font-size: var(--text-xs); text-align: center; padding: var(--space-2xs) var(--gutter); }
 @media print { .preview { display: none; } }
+
+/* Netlify adds a toolbar to preview versions. Our own rules (security.csp) block its contents, which leaves an empty bar over the page. */
+[data-netlify-deploy-id] { display: none; }

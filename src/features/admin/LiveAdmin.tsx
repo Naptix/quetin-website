@@ -6,7 +6,7 @@ import type { Account } from '../../store/accounts';
 import { useLiveOrders } from '../../store/liveOrders';
 import { AccountMenu } from './AccountMenu';
 import { AdminPage } from './AdminPage';
-import { Analysis } from './Analysis';
+import { OrderAnalysis, SiteAnalysis } from './Analysis';
 import { Login } from './Login';
 import { Accounts } from './Accounts';
 import { CodeStep } from './CodeStep';
@@ -23,7 +23,7 @@ function Message({ children }: { children: React.ReactNode }) {
 }
 
 function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
-  const { orders, updatedAt, problem, refresh, add, setStatus, save, remove } = useLiveOrders(db);
+  const { orders, arrived, updatedAt, problem, refresh, add, setStatus, save, remove } = useLiveOrders(db);
   if (!orders) {
     return (
       <Message>
@@ -35,12 +35,13 @@ function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
   return (
     <AdminPage
       orders={orders}
+      arrived={arrived}
       onAdd={add}
       onStatus={setStatus}
       onSave={save}
       onDelete={isBoss ? remove : undefined}
       problem={problem}
-      intro={`${SITE_LIVE ? '' : 'Testbestellingen van de voorbeeldsite. '}Bijgewerkt om ${updatedAt?.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}. Nieuwe bestellingen verschijnen vanzelf.`}
+      intro={<><span className={s.live} aria-hidden="true" />{SITE_LIVE ? '' : 'Testbestellingen van de voorbeeldsite. '}Bijgewerkt om {updatedAt?.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}. Nieuwe bestellingen verschijnen vanzelf.</>}
     />
   );
 }
@@ -71,7 +72,11 @@ function StaffOnly({ db, userId, email }: { db: SupabaseClient; userId: string; 
     const isBoss = access.role === 'baas';
     const views: View[] = [
       { id: 'bestellingen', label: 'Bestellingen', content: <Orders db={db} isBoss={isBoss} /> },
-      ...(isBoss ? [{ id: 'analyse', label: 'Analyse', content: <Analysis db={db} /> }, { id: 'profielen', label: 'Profielen', content: <Accounts db={db} userId={userId} /> }] : []),
+      ...(isBoss ? [
+        { id: 'analyse-website', group: 'Analyse', label: 'Website', content: <SiteAnalysis db={db} /> },
+        { id: 'analyse-bestellingen', group: 'Analyse', label: 'Bestellingen', content: <OrderAnalysis db={db} /> },
+        { id: 'profielen', label: 'Profielen', content: <Accounts db={db} userId={userId} /> },
+      ] : []),
       { id: 'profiel', label: 'Mijn profiel', hidden: true, content: <Profile db={db} account={access} onSaved={recheck} /> },
     ];
     return <Shell views={views} account={<AccountMenu account={access} onSignOut={() => signOut(db)} />} />;

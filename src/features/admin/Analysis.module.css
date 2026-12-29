@@ -1,6 +1,5 @@
-.title { margin-block: var(--space-2xl) var(--space-md); font-size: var(--text-3xl); }
-.filter { display: flex; }
+.filter { display: flex; flex-wrap: wrap; gap: var(--space-lg) var(--space-xl); margin-block-start: var(--space-lg); }
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); margin-block-start: var(--space-lg); }
 .full { grid-column: 1 / -1; }
-.loading { opacity: 0.5; }
+.loading { opacity: 0.5; transition: opacity var(--dur) var(--ease); }
 @media (max-width: 60rem) { .charts { grid-template-columns: minmax(0, 1fr); } }

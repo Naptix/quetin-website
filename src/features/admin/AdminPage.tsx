@@ -5,19 +5,22 @@ import { flushSync } from 'react-dom';
 import type { LocationId, PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { orderTotal } from '../../lib/pricing';
-import { scopeLabel } from '../../lib/production';
+import { productionList, scopeLabel } from '../../lib/production';
 import type { Order, OrderChanges, Status } from '../../store/orders';
 import { downloadBackup } from './backup';
+import { Arrivals } from './Arrivals';
+import { Count } from './Count';
 import { DownloadButton } from './DownloadButton';
 import { NewOrderButton, type AddOrder } from './NewOrderButton';
-import { OrdersList } from './OrdersList';
+import { OrdersList, type Sort } from './OrdersList';
 import { PickupPrint } from './PrintLists';
 import { ProductionTable } from './ProductionTable';
-import { Segmented } from './Segmented';
+import { PickupFilter } from './PickupFilter';
+import { useMarker } from './useMarker';
 import s from './Admin.module.css';
 
-type DayFilter = 'alle' | PickupDay;
-type LocFilter = 'alle' | LocationId;
+const NONE: string[] = [];
+const wholeEuro = (v: number) => `± ${euro(v).replace(/,00$/, '')}`;
 
 interface Props {
   orders: Order[];
@@ -26,17 +29,22 @@ interface Props {
   onSave: (no: string, changes: OrderChanges) => Promise<void>;
   /** Left out for staff who may not remove orders. */
   onDelete?: (no: string) => Promise<void>;
-  intro: string;
+  intro: ReactNode;
+  /** Numbers of the orders that came in while the page was open. */
+  arrived?: string[];
   /** Something went wrong while loading or saving. */
   problem?: string;
   actions?: ReactNode;
 }
 
-export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, problem, actions }: Props) {
-  const [day, setDay] = useState<DayFilter>('alle');
-  const [loc, setLoc] = useState<LocFilter>('alle');
+export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, arrived = NONE, problem, actions }: Props) {
+  const [day, setDay] = useState<'alle' | PickupDay>('alle');
+  const [loc, setLoc] = useState<'alle' | LocationId>('alle');
   const [tab, setTab] = useState('orders');
+  const [sort, setSort] = useState<Sort>('besteld');
+  const [category, setCategory] = useState('alle');
   const [added, setAdded] = useState('');
+  const tabs = useMarker<HTMLDivElement>(tab);
   // The pick-up list only exists on paper: it replaces the open tab while its print window is open.
   const [pickup, setPickup] = useState(false);
   useEffect(() => {
@@ -49,13 +57,16 @@ export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, pr
     window.print();
   };
   const filtered = useMemo(() => orders.filter((o) => (day === 'alle' || o.date === day) && (loc === 'alle' || o.loc === loc)), [orders, day, loc]);
-  const active = filtered.filter((o) => o.status !== 'geannuleerd');
+  const active = useMemo(() => filtered.filter((o) => o.status !== 'geannuleerd'), [filtered]);
   const unreadable = active.filter((o) => o.unreadable?.length);
   const revenue = active.reduce((sum, o) => sum + orderTotal(o.lines), 0);
   const toRoast = active.flatMap((o) => o.lines.filter(([, , precooked]) => precooked)).length;
   const days: PickupDay[] = day === 'alle' ? ['24/12', '31/12'] : [day];
   const locations: LocationId[] = loc === 'alle' ? ['M', 'S'] : [loc];
   const scope = scopeLabel(days, locations);
+  const production = useMemo(() => (tab === 'production' ? productionList(active) : []), [tab, active]);
+  // A category without orders for this day or place falls back to everything.
+  const chosen = production.some((c) => c.id === category) ? category : 'alle';
 
   return (
     <div className={`container ${s.page}`}>
@@ -67,22 +78,21 @@ export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, pr
       </div>
 
       <div className={s.figs}>
-        <div><strong>{active.length}</strong>bestellingen</div>
-        <div><strong>{filtered.filter((o) => o.status === 'nieuw').length}</strong>nog te bevestigen</div>
-        <div><strong>{toRoast}</strong>af te bakken</div>
-        <div><strong>± {euro(Math.round(revenue)).replace(/,00$/, '')}</strong>geschatte omzet</div>
+        <div><strong><Count value={active.length} /></strong>bestellingen</div>
+        <div><strong><Count value={filtered.filter((o) => o.status === 'nieuw').length} /></strong>nog te bevestigen</div>
+        <div><strong><Count value={toRoast} /></strong>af te bakken</div>
+        <div><strong><Count value={Math.round(revenue)} show={wholeEuro} /></strong>geschatte omzet</div>
       </div>
 
       <div className={s.toolbar}>
-        <Segmented label="Afhaaldag" value={day} onChange={setDay} options={[['alle', 'Alle dagen'], ['24/12', '24 december'], ['31/12', '31 december']]} />
-        <Segmented label="Afhaalplaats" value={loc} onChange={setLoc} options={[['alle', 'Beide'], ['M', 'Winkel'], ['S', 'Afhaalpunt']]} />
+        <PickupFilter day={day} loc={loc} onDay={setDay} onLoc={setLoc} />
         {actions && <div className={s.actions}>{actions}</div>}
       </div>
 
       {pickup && <div className={s.printOnly}><PickupPrint orders={filtered} days={days} locations={locations} /></div>}
       <Tabs.Root value={tab} onValueChange={setTab} className={clsx(pickup && s.screenOnly)}>
         <div className={s.tabsRow}>
-          <Tabs.List className={s.tabsList} aria-label="Weergave">
+          <Tabs.List ref={tabs} className={s.tabsList} aria-label="Weergave">
             <Tabs.Trigger value="orders">Bestellingen</Tabs.Trigger>
             <Tabs.Trigger value="production">Productielijst</Tabs.Trigger>
           </Tabs.List>
@@ -99,13 +109,17 @@ export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, pr
                 <button type="button" className={s.tool} onClick={printPickup}>Afhaallijst afdrukken</button>
                 <button type="button" className={s.tool} onClick={() => downloadBackup(orders)}>Reservekopie downloaden</button>
               </>
-              : <DownloadButton orders={active} scope={scope} />}
+              : <DownloadButton categories={chosen === 'alle' ? production : production.filter((c) => c.id === chosen)} scope={scope} />}
           </div>
         </div>
         <p className={s.added} role="status">{added}</p>
-        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scope} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
-        <Tabs.Content value="production"><ProductionTable orders={active} days={days} locations={locations} /></Tabs.Content>
+        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scope} fresh={arrived} sort={sort} onSort={setSort} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
+        <Tabs.Content value="production"><ProductionTable orders={active} categories={production} scope={scope} chosen={chosen} onChoose={setCategory} /></Tabs.Content>
       </Tabs.Root>
+      <Arrivals
+        orders={orders} arrived={arrived}
+        onShow={() => { setDay('alle'); setLoc('alle'); setSort('laatst'); setTab('orders'); document.querySelector('[role=tablist]')?.scrollIntoView({ block: 'start' }); }}
+      />
     </div>
   );
 }

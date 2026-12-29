@@ -5,13 +5,13 @@ import { hasWeighed, isWeighed, linePrice, orderTotal, qtyLabel, sizeLabel } fro
 import { byNumber, type Order } from '../../store/orders';
 import s from './PrintLists.module.css';
 
-/** On paper: per order one row with its number and contact details, below it the dishes and the total. */
+/** On paper: per order one row with its number and contact details, below it the dishes and the total. In the same order as on the screen. */
 export function OrdersPrint({ orders, scope }: { orders: Order[]; scope: string }) {
   return (
     <table className={s.orders}>
       <colgroup><col /><col /><col /><col /><col /></colgroup>
       <thead><tr><th colSpan={5}>Bestellingen, {scope}</th></tr></thead>
-      {orders.filter((o) => o.status !== 'geannuleerd').sort(byNumber).map((o) => (
+      {orders.filter((o) => o.status !== 'geannuleerd').map((o) => (
         <tbody key={o.no}>
           <tr className={s.who}><th>{o.no}</th><td><b>{o.name}</b></td><td>{o.tel}</td><td>{o.mail}</td><td>{o.date} om {o.time}</td></tr>
           <tr>

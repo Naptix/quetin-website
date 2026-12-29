@@ -145,6 +145,7 @@ test('a cancelled order leaves the production list and a strange line does not b
   expect(before).toBeGreaterThanOrEqual(7);
   await page.getByRole('tab', { name: 'Bestellingen' }).click();
   const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok());
+  await page.getByLabel('Zoek een bestelling').fill(cancelled.data);
   await page.getByLabel(`Status van ${cancelled.data}`).selectOption('geannuleerd');
   await saved;
   await page.getByRole('tab', { name: 'Productielijst' }).click();
@@ -207,6 +208,15 @@ test('the production list has one row per order for each item, from low to high'
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download als pdf' }).click();
   expect((await download).suggestedFilename()).toBe('productielijst 31 december.pdf');
+});
+
+test('orders are listed as they came in, or by pick-up time', async ({ page }) => {
+  for (const [name, time] of [['Eerste', '14:00'], ['Tweede', '09:00'], ['Derde', '11:00']]) await visitor().rpc('place_order', order({ p_name: `${name} volgorde ${run}`, p_time: time })).throwOnError();
+  await signIn(page, boss);
+  await page.getByLabel('Zoek een bestelling').fill(`volgorde ${run}`);
+  await expect(page.getByRole('article')).toHaveText([/Eerste/, /Tweede/, /Derde/]);
+  await page.getByLabel('Volgorde').selectOption('Op afhaalmoment');
+  await expect(page.getByRole('article')).toHaveText([/Tweede/, /Derde/, /Eerste/]);
 });
 
 test('an account outside the shop sees no orders', async ({ page }) => {
@@ -354,14 +364,42 @@ test('visits are counted without anything about the visitor, and only the boss s
   expect((await db.rpc('site_summary', { p_test: true, p_days: 30 })).data).toMatchObject({ since: null, totals: [], days: [] });
 
   await anon.rpc('place_order', order()).throwOnError();
+  await anon.rpc('place_order', order({ p_day: '24/12' })).throwOnError();
   await signIn(page, boss);
-  await page.getByRole('link', { name: 'Analyse' }).click();
+  const menu = page.getByRole('button', { name: 'Analyse' });
+  await page.getByLabel('Zoek een bestelling').focus();
+  await menu.hover();
+  await expect(page.getByRole('menuitem', { name: 'Website' })).toBeVisible();
+  await page.mouse.move(700, 500, { steps: 5 });
+  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  await expect(page.getByLabel('Zoek een bestelling')).toBeFocused();
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Website' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  // Hovering opens it, the click right after leaves it open.
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Website' }).click();
   await expect(page.getByText('5bezoeken')).toBeVisible();
   await expect(page.getByRole('region', { name: /^Meest bekeken/ })).toContainText('Feestdagen (bestellen) 1');
-  await expect(page.getByRole('region', { name: /^Populairste gerechten/ })).toBeVisible();
   await page.getByRole('radio', { name: '7 dagen' }).click();
   await expect(page.getByRole('figure', { name: 'Bezoeken per dag' })).toBeVisible();
+  // The old figures are dimmed until those of the new period are there.
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Analyse' }).click();
+  await page.getByRole('menuitem', { name: 'Bestellingen' }).click();
+  await expect(page.getByRole('heading', { name: 'Analyse van de bestellingen' })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Populairste gerechten/ })).toBeVisible();
+  await expect(page.getByRole('figure', { name: /24 december/ })).not.toHaveCount(0);
+  await page.getByRole('radio', { name: '31 december' }).click();
+  await expect(page.getByRole('figure', { name: /24 december/ })).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+
+  await page.getByRole('button', { name: /^Menu van/ }).click();
+  await expect(page.getByRole('menuitem', { name: /^Naar de website/ })).toHaveAttribute('href', '/');
 });
 
 test('the boss adds, changes and removes a profile', async ({ page, browser }) => {
@@ -419,6 +457,37 @@ test('everyone changes their own name, address and password', async ({ page }) =
   await expect(page.getByLabel(/^E-mailadres/)).toHaveValue(email);
   const { error } = await visitor().auth.signInWithPassword({ email, password: `${PASSWORD}-nieuw` });
   expect(error).toBeNull();
+});
+
+test('a long list stays short on screen, complete on paper, and tells what just came in', async ({ page }) => {
+  await Promise.all(Array.from({ length: 60 }, (_, i) => visitor().rpc('place_order', order({ p_name: `Rij-${run} ${i}` })).throwOnError()));
+  await signIn(page, boss);
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await page.getByLabel('Zoek een bestelling').fill(`Rij-${run}`);
+  await expect(page.getByRole('button', { name: /^Toon meer/ })).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(50);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('rowgroup').filter({ hasText: `Rij-${run}` })).toHaveCount(60);
+  await page.emulateMedia({ media: 'screen' });
+  await expect(page.getByRole('rowgroup')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Toon meer/ }).scrollIntoViewIfNeeded();
+  await expect.poll(() => page.getByRole('article').count()).toBe(60);
+
+  await visitor().rpc('place_order', order({ p_name: `Rij-${run} laatst` })).throwOnError();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByText('Nieuwe bestelling', { exact: true })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  await page.getByRole('button', { name: 'Bekijken' }).click();
+  await expect(page.getByRole('article').first()).toContainText(/laatst.*Net binnen/);
+
+  await page.getByRole('button', { name: /^Bevestigd/ }).click();
+  await expect(page.getByText('Geen bestelling gevonden.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Productielijst' }).click();
+  await page.getByRole('button', { name: 'Soepen' }).click();
+  await expect(page.getByRole('table')).toHaveCount(1);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download als pdf' }).click();
+  expect((await download).suggestedFilename()).toBe('productielijst soepen 24 en 31 december.pdf');
 });
 
 test('orders and the pick-up list print as plain lists', async ({ page }) => {

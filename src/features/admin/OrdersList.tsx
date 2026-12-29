@@ -1,94 +1,89 @@
-import clsx from 'clsx';
-import { useState } from 'react';
-import { ITEMS } from '../../data/menu';
-import { LOCATIONS } from '../../data/shop';
-import { euro } from '../../lib/format';
-import { sizeLabel, hasWeighed, orderTotal, qtyLabel } from '../../lib/pricing';
-import { hasOpenNote, STATUSES, type Order, type OrderChanges, type Status } from '../../store/orders';
-import { Confirm, Modal } from './Modal';
-import { NotesForm } from './NotesForm';
-import { OrderEditor } from './OrderEditor';
+import { useCallback, useMemo, useState } from 'react';
+import { num } from '../../lib/format';
+import { byPickup, byPlaced, hasOpenNote, STATUSES, type Order, type Status } from '../../store/orders';
+import { Chips } from './Chips';
+import { OrderRow, type OrderActions } from './OrderRow';
 import { OrdersPrint } from './PrintLists';
-import { RowButton } from './RowButton';
+import { usePrinting } from './usePrinting';
 import s from './Admin.module.css';
 
-interface Props {
+const SORTS = {
+  besteld: { label: 'Eerst besteld bovenaan', compare: byPlaced },
+  laatst: { label: 'Laatst besteld bovenaan', compare: (a: Order, b: Order) => byPlaced(b, a) },
+  afhalen: { label: 'Op afhaalmoment', compare: byPickup },
+};
+export type Sort = keyof typeof SORTS;
+
+const STATUS_DOTS: Record<Status, string> = { nieuw: '#d97706', bevestigd: '#2563eb', klaargezet: '#7c3aed', afgehaald: '#15803d', geannuleerd: '#9097a1' };
+/** Rows on screen at first; more follow while scrolling. */
+const PAGE = 50;
+
+/** Shows more rows as soon as the end of the list comes near. The button does the same for whoever does not scroll. */
+function More({ left, onMore }: { left: number; onMore: () => void }) {
+  const near = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    const watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) onMore(); }, { rootMargin: '800px' });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [onMore]);
+  return <button type="button" ref={near} className={s.more} onClick={onMore}>Toon meer ({num(left)})</button>;
+}
+
+interface Props extends OrderActions {
   orders: Order[];
   /** The chosen days and place, for the heading on paper. */
   scope: string;
-  onStatus: (no: string, s: Status) => void;
-  onSave: (no: string, changes: OrderChanges) => Promise<void>;
-  onDelete?: (no: string) => Promise<void>;
+  /** Orders that came in while the page was open. */
+  fresh: string[];
+  sort: Sort;
+  onSort: (sort: Sort) => void;
 }
 
-export function OrdersList({ orders, scope, onStatus, onSave, onDelete }: Props) {
+export function OrdersList({ orders, scope, fresh, sort, onSort, onStatus, onSave, onDelete }: Props) {
   const [query, setQuery] = useState('');
   const [onlyNotes, setOnlyNotes] = useState(false);
-  if (!orders.length) return <p className={s.empty}>Geen bestellingen voor deze keuze.</p>;
+  const [status, setStatus] = useState<'alle' | Status>('alle');
+  const [shown, setShown] = useState({ of: '', count: PAGE });
+  const printing = usePrinting();
   const q = query.trim().toLowerCase();
-  const digits = q.replace(/\D/g, '');
-  const openNotes = orders.filter(hasOpenNote).length;
-  // Leaves the filter by itself once the last note is handled.
-  const found = orders.filter((o) => (!onlyNotes || !openNotes || hasOpenNote(o)) && (!q || `${o.no} ${o.name}`.toLowerCase().includes(q) || (digits.length >= 3 && o.tel.replace(/\D/g, '').includes(digits))));
-  const sorted = [...found].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.no.localeCompare(b.no, 'nl', { numeric: true }));
+  const openNotes = useMemo(() => orders.filter(hasOpenNote).length, [orders]);
+  const sorted = useMemo(() => {
+    const digits = q.replace(/\D/g, '');
+    return orders
+      // Leaves the filter by itself once the last note is handled.
+      .filter((o) => (!onlyNotes || !openNotes || hasOpenNote(o)) && (status === 'alle' || o.status === status)
+        && (!q || `${o.no} ${o.name}`.toLowerCase().includes(q) || (digits.length >= 3 && o.tel.replace(/\D/g, '').includes(digits))))
+      .sort(SORTS[sort].compare);
+  }, [orders, q, onlyNotes, openNotes, status, sort]);
+
+  // Another choice starts at the top again.
+  const choice = [scope, q, onlyNotes, status, sort].join('|');
+  const count = shown.of === choice ? shown.count : PAGE;
+
+  if (!orders.length) return <p className={s.empty}>Geen bestellingen voor deze keuze.</p>;
   return (
     <>
-    <div className={s.printOnly}><OrdersPrint orders={found} scope={scope} /></div>
+    {printing && <div className={s.printOnly}><OrdersPrint orders={sorted} scope={scope} /></div>}
     <div className={s.screenOnly}>
-      <input type="search" className={s.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Zoek een bestelling" placeholder="Zoek op naam, telefoon of nummer" />
-      {openNotes > 0 && <button type="button" className={s.noteFilter} aria-pressed={onlyNotes} onClick={() => setOnlyNotes(!onlyNotes)}>Opmerkingen te verdelen ({openNotes})</button>}
+      <div className={s.listTools}>
+        <input type="search" className={s.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Zoek een bestelling" placeholder="Zoek op naam, telefoon of nummer" />
+        {openNotes > 0 && <button type="button" className={s.noteFilter} aria-pressed={onlyNotes} onClick={() => setOnlyNotes(!onlyNotes)}>Opmerkingen te verdelen ({openNotes})</button>}
+        <label className={s.sort}>Volgorde
+          <select value={sort} onChange={(e) => onSort(e.target.value as Sort)}>
+            {Object.entries(SORTS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+      <Chips
+        label="Status" value={status} onChange={setStatus}
+        chips={[{ id: 'alle', label: 'Alle', count: orders.length }, ...STATUSES.map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1), count: orders.filter((o) => o.status === id).length, dot: STATUS_DOTS[id] }))]}
+      />
+      <p className="vh" role="status">{q || status !== 'alle' || onlyNotes ? `${sorted.length} gevonden` : ''}</p>
       {!sorted.length && <p className={s.empty}>Geen bestelling gevonden.</p>}
-      {sorted.map((o) => (
-        <article className={clsx(s.ord, o.status === 'geannuleerd' && s.cancelled)} key={o.no} aria-label={`Bestelling ${o.no}`}>
-          <details>
-            <summary>
-              <span className={s.no}>{o.no}</span>
-              <span><b>{o.name}</b>{o.sample && <span className={s.tag}>voorbeeld</span>}<br /><span className="small">{o.tel}</span>{hasOpenNote(o) && <><br /><span className={s.openNote}>Opmerking te verdelen</span></>}</span>
-              <span className={s.when}><b>{o.date} om {o.time}</b><br /><span className="small">{LOCATIONS[o.loc].label}, {o.lines.length} gerechten</span></span>
-              <span className={s.tot}>{hasWeighed(o.lines) ? '± ' : ''}{euro(orderTotal(o.lines))}</span>
-            </summary>
-            <div className={s.det}>
-              <div className={s.rowActions}>
-                <Modal wide trigger={<RowButton action="edit" of={o.no} />} title={`Bestelling ${o.no} aanpassen`}>
-                  {(close) => <OrderEditor order={o} onSave={({ lines, ...rest }, linesChanged) => onSave(o.no, { ...rest, ...(linesChanged && { lines }) })} onClose={close} />}
-                </Modal>
-                <Modal wide trigger={<RowButton action="note" of={o.no} />} title={`Opmerkingen bij ${o.no}`}>
-                  {(close) => <NotesForm order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}
-                </Modal>
-                {onDelete && (
-                  <Confirm
-                    trigger={<RowButton action="remove" of={o.no} />}
-                    title={`Bestelling ${o.no} verwijderen?`}
-                    description={`De bestelling van ${o.name} verdwijnt voorgoed. Wilt u ze nog kunnen terugzien, kies dan de status geannuleerd.`}
-                    action="Bestelling verwijderen"
-                    onConfirm={() => onDelete(o.no)}
-                  />
-                )}
-              </div>
-              <ul>
-                {o.lines.map((line, i) => {
-                  const [id, qty, precooked, note] = line;
-                  const item = ITEMS[id];
-                  const about = note && <mark className={s.lineNote}>{note}</mark>;
-                  if (!item.roastable) return <li key={i}>{qtyLabel(item, qty)} {item.name}{about}</li>;
-                  return <li key={i}>{item.name}, {sizeLabel(line)}: {precooked ? <b>afbakken</b> : 'niet afbakken'}{about}</li>;
-                })}
-              </ul>
-              {!!o.unreadable?.length && <p className={s.problem}>{o.unreadable.length} {o.unreadable.length === 1 ? 'gerecht staat' : 'gerechten staan'} niet meer op de kaart.</p>}
-              {o.note && <p>Opmerking: {o.note}</p>}
-              <p>
-                Contact: <a href={`tel:${o.tel.replace(/[^\d+]/g, '')}`}>{o.tel}</a>{o.mail && <>, <a href={`mailto:${encodeURIComponent(o.mail)}`}>{o.mail}</a></>}
-                {o.createdAt && <>. Besteld op {new Date(o.createdAt).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })}</>}
-              </p>
-            </div>
-          </details>
-          <div className={s.st}>
-            <select className={clsx(o.status === 'nieuw' && s.new)} value={o.status} aria-label={`Status van ${o.no}`} onChange={(e) => onStatus(o.no, e.target.value as Status)}>
-              {STATUSES.map((st) => <option key={st}>{st}</option>)}
-            </select>
-          </div>
-        </article>
-      ))}
+      <div className={s.rows}>
+        {sorted.slice(0, count).map((o) => <OrderRow key={o.no} order={o} fresh={fresh.includes(o.no)} onStatus={onStatus} onSave={onSave} onDelete={onDelete} />)}
+      </div>
+      {count < sorted.length && <More key={choice + count} left={sorted.length - count} onMore={() => setShown({ of: choice, count: count + PAGE })} />}
     </div>
     </>
   );
