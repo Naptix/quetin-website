@@ -1,12 +1,14 @@
 .chart { --mark: #2370cd; margin: 0; min-width: 0; padding: var(--space-lg); border: var(--hair) solid var(--color-rule); border-radius: var(--radius); background: var(--color-card); }
-.chart figcaption, .chart h3 { margin: 0 0 var(--space-md); font-family: var(--font-body); font-size: var(--text-md); font-weight: 500; }
+.chart figcaption, .chart h2 { margin: 0 0 var(--space-md); font-family: var(--font-body); font-size: var(--text-md); font-weight: 500; }
 .plot { position: relative; height: 13rem; margin-block: var(--space-lg) 1.75rem; padding-inline-start: 2.5rem; border-bottom: 1px solid var(--color-muted); }
 .small { height: 7rem; }
 .grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--color-rule); }
 .grid span { position: absolute; bottom: 2px; font-size: 0.8125rem; line-height: 1; color: var(--color-muted); }
 .bars { position: relative; display: flex; height: 100%; }
 .slot { position: relative; flex: 1; min-width: 0; display: flex; align-items: end; justify-content: center; }
-.bar { width: calc(100% - 2px); max-width: 24px; border-radius: 4px 4px 0 0; background: var(--mark); }
+.bar { width: calc(100% - 2px); max-width: 24px; border-radius: 4px 4px 0 0; background: var(--mark); transform-origin: bottom; animation: up 700ms var(--ease-long) backwards; transition: height 500ms var(--ease-long), background-color var(--dur) var(--ease); }
+@keyframes up { from { scale: 1 0; } }
+@keyframes along { from { scale: 0 1; } }
 .slot[data-active] .bar { background: #0f4a96; }
 .tick { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 0.8125rem; line-height: 1; white-space: nowrap; color: var(--color-muted); }
 .tip { position: absolute; bottom: calc(100% + 4px); transform: translateX(-50%); z-index: 1; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius); background: var(--color-ink); color: var(--color-on-ink); font-size: 0.875rem; line-height: 1.35; white-space: nowrap; pointer-events: none; }
@@ -18,5 +20,5 @@
 .list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-md); line-height: 1.35; }
 .value { font-weight: 500; }
 .track { grid-column: 1 / -1; height: 8px; }
-.track span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--mark); }
+.track span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--mark); transform-origin: left; animation: along 700ms var(--ease-long) backwards; transition: width 500ms var(--ease-long); }
 @media (max-width: 40rem) { .plot:not(.small) .extra { display: none; } }

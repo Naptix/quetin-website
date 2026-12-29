@@ -96,5 +96,6 @@ export async function downloadProductionPdf(categories: ProductionCategory[], sc
     doc.text(`Productielijst van ${printed}`, MARGIN, 292);
     doc.text(`Blad ${page} van ${pages}`, 210 - MARGIN, 292, { align: 'right' });
   }
-  doc.save(`productielijst ${scope.replace(',', '')}.pdf`);
+  const only = categories.length === 1 ? ` ${categories[0].title.toLowerCase()}` : '';
+  doc.save(`productielijst${only} ${scope.replace(',', '')}.pdf`);
 }

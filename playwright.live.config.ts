@@ -9,7 +9,8 @@ process.env.TEST_SUPABASE_SECRET = status.SECRET_KEY;
 
 export default defineConfig({
   testDir: 'tests-live',
-  use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4322', channel: 'chrome' },
+  // Contrast is measured on the settled page, not while something is still fading in.
+  use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:4322', channel: 'chrome', contextOptions: { reducedMotion: 'reduce' } },
   webServer: {
     command: 'npx astro build --outDir dist-live && npx astro preview --outDir dist-live --port 4322 --ignore-lock',
     port: 4322,

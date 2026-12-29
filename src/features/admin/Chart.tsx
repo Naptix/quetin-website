@@ -51,7 +51,7 @@ export function BarList({ title, bars, show = num }: { title: string; bars: Bar[
   const max = Math.max(...bars.map((b) => b.value));
   return (
     <section className={s.chart} aria-labelledby={id}>
-      <h3 id={id}>{title}</h3>
+      <h2 id={id}>{title}</h2>
       <ul className={s.list}>
         {bars.map((b) => (
           <li key={b.title}>
