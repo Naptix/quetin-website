@@ -372,6 +372,8 @@ test('visits are counted without anything about the visitor, and only the boss s
   await expect(page.getByRole('region', { name: /^Meest bekeken/ })).toContainText('Feestdagen (bestellen) 1');
   await page.getByRole('radio', { name: '7 dagen' }).click();
   await expect(page.getByRole('figure', { name: 'Bezoeken per dag' })).toBeVisible();
+  // The old figures are dimmed until those of the new period are there.
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
 
   await page.getByRole('button', { name: 'Analyse' }).click();
