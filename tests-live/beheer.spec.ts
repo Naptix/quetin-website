@@ -366,7 +366,20 @@ test('visits are counted without anything about the visitor, and only the boss s
   await anon.rpc('place_order', order()).throwOnError();
   await anon.rpc('place_order', order({ p_day: '24/12' })).throwOnError();
   await signIn(page, boss);
-  await page.getByRole('button', { name: 'Analyse' }).click();
+  const menu = page.getByRole('button', { name: 'Analyse' });
+  await page.getByLabel('Zoek een bestelling').focus();
+  await menu.hover();
+  await expect(page.getByRole('menuitem', { name: 'Website' })).toBeVisible();
+  await page.mouse.move(700, 500, { steps: 5 });
+  await expect(page.getByRole('menuitem')).toHaveCount(0);
+  await expect(page.getByLabel('Zoek een bestelling')).toBeFocused();
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Website' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  // Hovering opens it, the click right after leaves it open.
+  await menu.click();
   await page.getByRole('menuitem', { name: 'Website' }).click();
   await expect(page.getByText('5bezoeken')).toBeVisible();
   await expect(page.getByRole('region', { name: /^Meest bekeken/ })).toContainText('Feestdagen (bestellen) 1');
