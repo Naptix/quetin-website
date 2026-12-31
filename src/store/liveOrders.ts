@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
 import { inMenuOrder, isValidLine, type Line } from '../lib/pricing';
+import { pushMail } from '../lib/mail';
 import type { NewOrder, Order, OrderChanges, Status } from './orders';
 
 interface Row {
@@ -95,6 +96,7 @@ export function useLiveOrders(db: SupabaseClient) {
     });
     if (error) throw new Error('De bestelling is niet toegevoegd. Controleer de internetverbinding en probeer het opnieuw.');
     await refresh();
+    if (o.mail) void pushMail(id).then(refresh);
     return String(data);
   };
 
@@ -114,6 +116,10 @@ export function useLiveOrders(db: SupabaseClient) {
   /** Sends the customer the confirmation again, with the order as it is now. */
   const mail = async (no: string) => {
     const { data, error } = await db.rpc('send_confirmation', { p_season: ORDER_SEASON, p_code: no });
+    if (data) {
+      const { data: order } = await db.from('orders').select('id').eq('season', ORDER_SEASON).eq('code', no).maybeSingle();
+      if (order) await pushMail(order.id);
+    }
     await refresh();
     if (error || !data) setProblem(`De bevestiging van ${no} is niet verzonden. ${error ? 'Controleer de internetverbinding' : 'Kijk het e-mailadres na'} en probeer het opnieuw.`);
   };

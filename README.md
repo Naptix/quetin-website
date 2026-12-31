@@ -146,7 +146,7 @@ De productielijst toont per categorie elk product met één rij per bestelling, 
 
 Wie bij een bestelling een e-mailadres invult, krijgt meteen een mail met het bestelnummer, het afhaalmoment en de bestelbon als pdf. De tekst staat in `src/mail/orderMail.ts`, de bon in `src/mail/orderSlip.ts`; beide halen gerechten en prijzen uit `src/data/menu.ts`.
 
-De database zet elke mail klaar (`order_mails`) en roept de functie `netlify/functions/bestelmail.mts` op, die de mail verzendt. Lukt dat niet, dan probeert ze het opnieuw, tot 8 keer in twee dagen. In het beheer staat bij elke bestelling of de mail vertrokken is, met een knop om hem opnieuw te sturen, bijvoorbeeld na een wijziging. Hoogstens 400 mails per dag, omdat Gmail bij 500 stopt, en 5 per dag naar hetzelfde adres.
+De database zet elke mail klaar (`order_mails`) en roept de functie `netlify/functions/bestelmail.mts` op, die de mail verzendt. De browser doet dat ook meteen na de bestelling; de eerste van de twee verzendt. Lukt dat niet, dan probeert ze het opnieuw, tot 8 keer in twee dagen. In het beheer staat bij elke bestelling of de mail vertrokken is, met een knop om hem opnieuw te sturen, bijvoorbeeld na een wijziging. Hoogstens 400 mails per dag, omdat Gmail bij 500 stopt, en 5 per dag naar hetzelfde adres.
 
 De mailbox staat in Netlify onder *Site configuration > Environment variables*, nooit in de code. Zet na een wijziging de site opnieuw online (*Deploys > Trigger deploy*).
 
@@ -156,6 +156,8 @@ De mailbox staat in Netlify onder *Site configuration > Environment variables*, 
 | `MAIL_PASSWORD` | een app-wachtwoord van dat Google-account ([myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), met tweestapsverificatie aan) |
 | `MAIL_REPLY_TO` | optioneel: het adres waar antwoorden van klanten aankomen |
 | `MAIL_HOST`, `MAIL_PORT` | enkel voor een andere mailbox dan Gmail |
+
+Zolang de site op Netlify achter een login zit (*Visitor access*), raakt de database er niet bij en vertrekt een mail enkel via de browser. Zet die login af bij de lancering, want anders volgt er geen nieuwe poging als het verzenden mislukt.
 
 De database moet weten waar de site staat. Dat adres zit in de Vault van Supabase; wijzig het in de *SQL Editor* als de site verhuist:
 

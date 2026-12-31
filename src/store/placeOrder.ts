@@ -1,4 +1,5 @@
 import { ORDER_SEASON } from '../data/season';
+import { pushMail } from '../lib/mail';
 import type { NewOrder } from './orders';
 
 interface Backend { url: string; key: string }
@@ -30,5 +31,7 @@ export async function placeOrder({ url, key }: Backend, id: string, o: NewOrder)
     const problem = await res.json().catch(() => null) as { message?: string } | null;
     throw new Error(problem?.message === 'order_closed' ? CLOSED : problem?.message === 'too_many_orders' ? TOO_MANY : FAILED);
   }
-  return String(await res.json());
+  const code = String(await res.json());
+  if (o.mail) void pushMail(id);
+  return code;
 }
