@@ -39,7 +39,7 @@ interface Props extends OrderActions {
   onSort: (sort: Sort) => void;
 }
 
-export function OrdersList({ orders, scope, fresh, sort, onSort, onStatus, onSave, onDelete }: Props) {
+export function OrdersList({ orders, scope, fresh, sort, onSort, onStatus, onSave, onDelete, onMail }: Props) {
   const [query, setQuery] = useState('');
   const [onlyNotes, setOnlyNotes] = useState(false);
   const [status, setStatus] = useState<'alle' | Status>('alle');
@@ -81,7 +81,7 @@ export function OrdersList({ orders, scope, fresh, sort, onSort, onStatus, onSav
       <p className="vh" role="status">{q || status !== 'alle' || onlyNotes ? `${sorted.length} gevonden` : ''}</p>
       {!sorted.length && <p className={s.empty}>Geen bestelling gevonden.</p>}
       <div className={s.rows}>
-        {sorted.slice(0, count).map((o) => <OrderRow key={o.no} order={o} fresh={fresh.includes(o.no)} onStatus={onStatus} onSave={onSave} onDelete={onDelete} />)}
+        {sorted.slice(0, count).map((o) => <OrderRow key={o.no} order={o} fresh={fresh.includes(o.no)} onStatus={onStatus} onSave={onSave} onDelete={onDelete} onMail={onMail} />)}
       </div>
       {count < sorted.length && <More key={choice + count} left={sorted.length - count} onMore={() => setShown({ of: choice, count: count + PAGE })} />}
     </div>

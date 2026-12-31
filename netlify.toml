@@ -39,3 +39,13 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# De bevestigingsmail: lettertypes en logo voor de bestelbon reizen mee met de functie.
+# De mailbox (MAIL_USER en MAIL_PASSWORD) staat enkel in de instellingen van Netlify, nooit hier. Zie README.
+[functions.bestelmail]
+  included_files = [
+    "node_modules/@expo-google-fonts/libre-caslon-text/400Regular/*.ttf",
+    "node_modules/@expo-google-fonts/libre-franklin/400Regular/*.ttf",
+    "node_modules/@expo-google-fonts/libre-franklin/700Bold/*.ttf",
+    "src/assets/logo.png",
+  ]

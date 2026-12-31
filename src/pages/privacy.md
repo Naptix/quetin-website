@@ -13,11 +13,13 @@ U kunt de hele website bekijken zonder ons iets over uzelf te vertellen. Enkel w
 
 ## Waarvoor wij ze gebruiken
 
-Uitsluitend om uw bestelling klaar te maken, u te bellen of te mailen als er een vraag is, en de bestelling aan u mee te geven bij het afhalen. Wij verkopen of verhuren uw gegevens nooit aan anderen en sturen u geen reclame zonder dat u daar uitdrukkelijk om vraagt.
+Uitsluitend om uw bestelling klaar te maken, u een bevestiging met bestelbon te mailen als u een e-mailadres invult, u te bellen of te mailen als er een vraag is, en de bestelling aan u mee te geven bij het afhalen. Wij verkopen of verhuren uw gegevens nooit aan anderen en sturen u geen reclame zonder dat u daar uitdrukkelijk om vraagt.
 
 ## Waar wij ze bewaren
 
 Uw bestelling staat in een beveiligde database bij Supabase, een bedrijf dat die opslag voor ons verzorgt. Enkel de zaak kan de bestellingen bekijken, met een persoonlijke login. Van een aangepaste of verwijderde bestelling bewaren wij de vorige versie nog 30 dagen, zodat wij een vergissing kunnen rechtzetten.
+
+De bevestigingsmail versturen wij via Gmail, de maildienst van Google. Een kopie blijft in onze mailbox staan.
 
 Bij het verzenden van een bestelling onthouden wij ook enkele uren uw internetadres (IP-adres), om misbruik van het bestelformulier tegen te gaan.
 

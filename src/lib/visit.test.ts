@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DATABASE_KEY, DATABASE_URL } from '../../netlify/edge-functions/count-visit';
+import { DATABASE_KEY, DATABASE_URL } from '../../netlify/database';
 import { PAGES } from '../data/pages';
 import { readVisit } from './visit';
 

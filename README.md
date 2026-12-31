@@ -42,10 +42,12 @@ src/
   data/              winkelgegevens, menu en prijzen van de folder, feestseizoen, opwarmingsgids, geschiedenis
   features/order/    de feestbestelling (React)
   features/admin/    het beheer voor de zaak: bestellingen, productielijst en profielen (React)
+  mail/              tekst en opmaak van de bevestigingsmail en de bestelbon
   layouts/           paginasjabloon met SEO (meta, Open Graph)
   lib/               prijsberekening, openingsuren, opslag, bedrijfsgegevens voor zoekmachines (seo.ts)
   pages/             één bestand per pagina; de URL volgt de bestandsnaam
   store/             winkelmandje en bestellingen
+netlify/             bezoekteller en bevestigingsmail, die op de server van Netlify draaien
 tests/               Playwright-tests van de site
 tests-live/          Playwright-tests van bestellingen en login, met database
 supabase/            de database: tabellen, toegangsregels, de functie voor profielen en instellingen voor lokaal testen
@@ -139,6 +141,27 @@ Elke kalkoen of kalkoenrollade is een eigen lijn in de bestelling, met de keuze 
 Een opmerking bij één gerecht staat als vierde deel in de lijn: `["k1", 8, true, "niet ontbeend"]`, of met `null` als derde deel bij gerechten die niet afgebakken worden. Ze komt op de productielijst net onder de rij van dat gerecht. Een algemene opmerking bij de bestelling krijgt in het overzicht het label "Opmerking te verdelen", tot de zaak ze bij *Opmerkingen* aan een gerecht hangt of zo bewaart.
 
 De productielijst toont per categorie elk product met één rij per bestelling, van kleine naar grote hoeveelheid, en onderaan het totaal. Boven elke categorie staan de gekozen afhaaldagen. Op papier en in de pdf begint elke categorie op een nieuw blad. De kleuren staan in `src/lib/production.ts`.
+
+### Bevestigingsmail
+
+Wie bij een bestelling een e-mailadres invult, krijgt meteen een mail met het bestelnummer, het afhaalmoment en de bestelbon als pdf. De tekst staat in `src/mail/orderMail.ts`, de bon in `src/mail/orderSlip.ts`; beide halen gerechten en prijzen uit `src/data/menu.ts`.
+
+De database zet elke mail klaar (`order_mails`) en roept de functie `netlify/functions/bestelmail.mts` op, die de mail verzendt. Lukt dat niet, dan probeert ze het opnieuw, tot 8 keer in twee dagen. In het beheer staat bij elke bestelling of de mail vertrokken is, met een knop om hem opnieuw te sturen, bijvoorbeeld na een wijziging. Hoogstens 400 mails per dag, omdat Gmail bij 500 stopt, en 5 per dag naar hetzelfde adres.
+
+De mailbox staat in Netlify onder *Site configuration > Environment variables*, nooit in de code. Zet na een wijziging de site opnieuw online (*Deploys > Trigger deploy*).
+
+| Naam | Waarde |
+| --- | --- |
+| `MAIL_USER` | het adres waarmee de mail vertrekt |
+| `MAIL_PASSWORD` | een app-wachtwoord van dat Google-account ([myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), met tweestapsverificatie aan) |
+| `MAIL_REPLY_TO` | optioneel: het adres waar antwoorden van klanten aankomen |
+| `MAIL_HOST`, `MAIL_PORT` | enkel voor een andere mailbox dan Gmail |
+
+De database moet weten waar de site staat. Dat adres zit in de Vault van Supabase; wijzig het in de *SQL Editor* als de site verhuist:
+
+```sql
+select vault.update_secret((select id from vault.secrets where name = 'site_url'), 'https://quetin.be');
+```
 
 ### Elk seizoen
 
