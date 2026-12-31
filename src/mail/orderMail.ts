@@ -15,7 +15,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export function orderMail(o: MailOrder, site: string) {
   const d = describeOrder(o);
   const intro = o.again
-    ? 'Hieronder vindt u de recentste versie van uw feestbestelling. Ze vervangt de bestelbon die u eerder van ons kreeg.'
+    ? 'Hieronder vindt u uw feestbestelling zoals ze nu bij ons genoteerd staat. Deze mail en bestelbon vervangen de vorige.'
     : 'Hartelijk bedankt voor uw feestbestelling en het vertrouwen in onze zaak. Wij hebben alles goed ontvangen.';
   const change = 'Klopt er iets niet, of wilt u nog iets wijzigen? Bel ons dan zo snel mogelijk. Tijdens de feestdagen kunnen wij geen wijzigingen meer toestaan.';
   const wishes = [
@@ -23,11 +23,11 @@ export function orderMail(o: MailOrder, site: string) {
     `Op een prachtig ${d.year + 1}, een goede gezondheid en nog veel mooie momenten waarvoor wij met plezier al dat lekkers mogen maken. Geniet van elkaar en laat het smaken!`,
   ];
   const guide = `${site}/feestdagen/opwarmingsgids/`;
-  const subject = `${d.test ? '[Test] ' : ''}Uw ${o.again ? 'aangepaste ' : ''}feestbestelling ${o.code} bij ${SHOP.name}`;
+  const subject = `${d.test ? '[Test] ' : ''}Uw feestbestelling ${o.code} bij ${SHOP.name}`;
 
   const text = [
     ...(d.test ? [TEST, ''] : []),
-    `Beste ${o.name},`, '', intro, '',
+    `Beste ${o.name},`, '', ...(o.message ? [o.message, ''] : []), intro, '',
     `Uw bestelnummer: ${o.code}`, 'Hou dit nummer bij de hand als u uw bestelling komt afhalen.', '',
     `Afhalen: ${d.when}`, `Waar: ${d.where}`, 'Betalen: bij het afhalen', '',
     'UW BESTELLING (prijs per eenheid, btw inbegrepen)',
@@ -67,8 +67,9 @@ ${table(`<tr><td align="center" style="padding:24px 12px">
 ${table(`<tr><td align="center" style="padding:0 0 20px"><img src="cid:${LOGO_CID}" width="104" height="104" alt="Quetin" style="display:block;border:0"></td></tr>
 ${d.test ? `<tr><td style="padding:12px 24px;background:${C.honey};font-size:14px;text-align:center">${TEST}</td></tr>` : ''}
 <tr><td class="pad" style="padding:36px 44px 40px;background:${C.card};border:1px solid ${C.rule};border-top:3px solid ${C.wine};font:400 16px/1.55 ${SANS};color:${C.ink}">
-<h1 style="margin:0 0 20px;font:400 30px/1.2 ${SERIF};color:${C.wine}">${o.again ? 'Uw bestelling is aangepast' : 'Bedankt voor uw bestelling'}</h1>
+<h1 style="margin:0 0 20px;font:400 30px/1.2 ${SERIF};color:${C.wine}">${o.again ? 'Uw bestelling' : 'Bedankt voor uw bestelling'}</h1>
 ${p(`Beste ${esc(o.name)},`)}
+${o.message ? `<p style="margin:0 0 16px;padding:14px 18px;background:${C.honey}">${esc(o.message).replace(/\n/g, '<br>')}</p>` : ''}
 ${p(intro)}
 ${table(`<tr><td align="center" style="padding:20px 16px 22px;background:${C.wine};color:#ffffff"><span style="font-size:14px">Uw bestelnummer</span><br><span class="code" style="font:400 48px/1.25 ${SERIF}">${esc(o.code)}</span><br><span style="font-size:14px">Hou dit nummer bij de hand als u komt afhalen.</span></td></tr>`, 'margin:24px 0 16px')}
 ${table(fact('Afhalen', d.when) + fact('Waar', d.where) + fact('Betalen', 'bij het afhalen'))}
