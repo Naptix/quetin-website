@@ -30,7 +30,7 @@ interface Props {
   /** Left out for staff who may not remove orders. */
   onDelete?: (no: string) => Promise<void>;
   /** Left out in the demo, which cannot send mail. */
-  onMail?: (no: string) => Promise<void>;
+  onMail?: (no: string, message: string) => Promise<void>;
   intro: ReactNode;
   /** Numbers of the orders that came in while the page was open. */
   arrived?: string[];

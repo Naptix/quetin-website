@@ -245,10 +245,29 @@ test('an order with an address gets one confirmation, and the shop can send it a
   await page.getByLabel('Zoek een bestelling').fill(`Mail ${run}`);
   const row = page.getByRole('article');
   await row.locator('summary').click();
-  await expect(row).toContainText('Bevestiging gemaild op');
+  await expect(row).toContainText('Gemaild op');
+  await expect(row.getByRole('combobox')).toHaveValue('bevestigd');
+
+  // Stands in for our mail function, which the test site does not have.
+  let taken: unknown;
+  await page.route('**/.netlify/functions/bestelmail', async (route) => {
+    taken = await claim();
+    await anon.rpc('report_mail', { p_id: mailed.p_id });
+    await route.fulfill({ body: '' });
+  });
   await row.getByRole('button', { name: /^Bevestiging mailen/ }).click();
-  await expect(row).toContainText('vertrekt zo dadelijk');
-  expect(await claim()).toMatchObject({ code, again: true });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText(`klant-${run}@example.com`);
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+  await dialog.getByRole('button', { name: 'Annuleren' }).click();
+  expect(await claim()).toBeNull();
+  await row.getByRole('button', { name: /^Bevestiging mailen/ }).click();
+  await dialog.getByLabel(/^Extra bericht/).fill('Tot donderdag!');
+  await dialog.getByRole('button', { name: 'Mail versturen' }).click();
+  await expect(dialog).toContainText('De mail is verzonden naar');
+  expect(taken).toMatchObject({ code, again: true, message: 'Tot donderdag!' });
+  await dialog.getByRole('button', { name: 'Sluiten' }).click();
+  await expect(row).toContainText('Uw bericht bij de laatste mail: Tot donderdag!');
 });
 
 test('an account outside the shop sees no orders', async ({ page }) => {

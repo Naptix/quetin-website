@@ -31,9 +31,11 @@ it('tells the customer what, when, where and the price per unit, but never a tot
 });
 
 it('says so when it is a test or a newer version', () => {
-  const { subject, html } = orderMail({ ...order, season: 'test', again: true, lines: [['h8', 1]] }, 'https://quetin.be');
-  expect(subject).toBe('[Test] Uw aangepaste feestbestelling W24-7 bij Quetin');
+  const { subject, html } = orderMail({ ...order, season: 'test', again: true, message: 'Wij hebben <de> kalkoen aangepast.\nTot dan!', lines: [['h8', 1]] }, 'https://quetin.be');
+  expect(subject).toBe('[Test] Uw feestbestelling W24-7 bij Quetin');
   expect(html).toContain('De winkel maakt deze bestelling niet klaar');
+  expect(html).toContain('zoals ze nu bij ons genoteerd staat');
+  expect(html).toContain('Wij hebben &lt;de&gt; kalkoen aangepast.<br>Tot dan!');
   expect(html).not.toContain('per gewicht');
 });
 

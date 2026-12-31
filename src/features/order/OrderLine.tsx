@@ -27,7 +27,8 @@ export function OrderLine({ line, note = '', onNote, onRemove }: Props) {
         {item.roastable && <span className={s.q}>{precooked ? 'Vooraf gegaard' : 'Niet vooraf gegaard'}</span>}
         {!onNote && saved && <span className={s.q}>Opmerking: {saved}</span>}
       </div>
-      <span className={s.v}>{isWeighed(item) ? '± ' : ''}{euro(linePrice(line))}</span>
+      {/* No amounts once the order is placed: customers would bring exactly that, while the scales decide at pick-up. */}
+      {onNote && <span className={s.v}>{isWeighed(item) ? '± ' : ''}{euro(linePrice(line))}</span>}
       {writing && (
         <div className={s.note}>
           <label htmlFor={inputId}>Opmerking bij {item.name}</label>

@@ -146,7 +146,7 @@ De productielijst toont per categorie elk product met één rij per bestelling, 
 
 Wie bij een bestelling een e-mailadres invult, krijgt meteen een mail met het bestelnummer, het afhaalmoment en de bestelbon als pdf. De tekst staat in `src/mail/orderMail.ts`, de bon in `src/mail/orderSlip.ts`; beide halen gerechten en prijzen uit `src/data/menu.ts`.
 
-De database zet elke mail klaar (`order_mails`) en roept de functie `netlify/functions/bestelmail.mts` op, die de mail verzendt. De browser doet dat ook meteen na de bestelling; de eerste van de twee verzendt. Lukt dat niet, dan probeert ze het opnieuw, tot 8 keer in twee dagen. In het beheer staat bij elke bestelling of de mail vertrokken is, met een knop om hem opnieuw te sturen, bijvoorbeeld na een wijziging. Hoogstens 400 mails per dag, omdat Gmail bij 500 stopt, en 5 per dag naar hetzelfde adres.
+De database zet elke mail klaar (`order_mails`) en roept de functie `netlify/functions/bestelmail.mts` op, die de mail verzendt. De browser doet dat ook meteen na de bestelling; de eerste van de twee verzendt. Lukt dat niet, dan probeert ze het opnieuw, tot 8 keer in twee dagen. In het beheer staat bij elke bestelling of de mail vertrokken is. Met *Bevestiging mailen* stuurt de zaak hem zelf, bijvoorbeeld na een wijziging, met een eigen bericht erbij als dat nodig is. Zodra een mail vertrekt, gaat een nieuwe bestelling naar *bevestigd*; op *nieuw* blijft enkel wat de zaak zelf nog moet bevestigen. Hoogstens 400 mails per dag, omdat Gmail bij 500 stopt, en 5 per dag naar hetzelfde adres.
 
 De mailbox staat in Netlify onder *Site configuration > Environment variables*, nooit in de code. Zet na een wijziging de site opnieuw online (*Deploys > Trigger deploy*).
 

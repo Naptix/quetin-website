@@ -9,6 +9,8 @@ export interface MailOrder {
   name: string; phone: string; email: string; note: string; lines: Line[];
   /** The customer already received an earlier version. */
   again: boolean;
+  /** What the shop wants to add, when it sends the mail itself. */
+  message?: string;
 }
 
 export interface MailRow { quantity: string; name: string; extras: string[]; price: string; per: string }

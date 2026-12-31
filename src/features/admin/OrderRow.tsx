@@ -5,6 +5,8 @@ import { LOCATIONS } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { sizeLabel, hasWeighed, orderTotal, qtyLabel } from '../../lib/pricing';
 import { hasOpenNote, STATUSES, type Order, type OrderChanges, type Status } from '../../store/orders';
+import { MailForm } from './MailForm';
+import { mailState } from './mailState';
 import { Confirm, Modal } from './Modal';
 import { NotesForm } from './NotesForm';
 import { OrderEditor } from './OrderEditor';
@@ -15,20 +17,12 @@ export interface OrderActions {
   onStatus: (no: string, s: Status) => void;
   onSave: (no: string, changes: OrderChanges) => Promise<void>;
   onDelete?: (no: string) => Promise<void>;
-  onMail?: (no: string) => Promise<void>;
+  onMail?: (no: string, message: string) => Promise<void>;
 }
 
 const placedAt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-/** Whether the customer got the confirmation, so the shop knows whom to call. */
-function MailState({ confirmation: c }: Pick<Order, 'confirmation'>) {
-  if (c?.state === 'mislukt') return <p className={s.problem}>De bevestigingsmail is niet vertrokken. Kijk het e-mailadres na en mail ze opnieuw, of bel de klant.</p>;
-  if (c?.state === 'wacht') return <p>De bevestigingsmail vertrekt zo dadelijk.</p>;
-  return <p>{c?.sentAt ? `Bevestiging gemaild op ${placedAt.format(new Date(c.sentAt))}.` : 'Nog geen bevestiging gemaild.'}</p>;
-}
-
 function Details({ order: o, onSave, onDelete, onMail }: { order: Order } & Omit<OrderActions, 'onStatus'>) {
-  const [mailing, setMailing] = useState(false);
   return (
     <div className={s.det}>
       <div className={s.rowActions}>
@@ -39,7 +33,9 @@ function Details({ order: o, onSave, onDelete, onMail }: { order: Order } & Omit
           {(close) => <NotesForm order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}
         </Modal>
         {onMail && o.mail && o.status !== 'geannuleerd' && (
-          <RowButton action="mail" of={o.no} disabled={mailing || o.confirmation?.state === 'wacht'} onClick={() => { setMailing(true); void onMail(o.no).finally(() => setMailing(false)); }} />
+          <Modal wide trigger={<RowButton action="mail" of={o.no} />} title={`Bevestiging van ${o.no} mailen?`}>
+            {(close) => <MailForm order={o} onMail={(message) => onMail(o.no, message)} onClose={close} />}
+          </Modal>
         )}
         {onDelete && (
           <Confirm
@@ -66,7 +62,8 @@ function Details({ order: o, onSave, onDelete, onMail }: { order: Order } & Omit
         Contact: <a href={`tel:${o.tel.replace(/[^\d+]/g, '')}`}>{o.tel}</a>{o.mail && <>, <a href={`mailto:${encodeURIComponent(o.mail)}`}>{o.mail}</a></>}
         {o.createdAt && <>. Besteld op {new Date(o.createdAt).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })}</>}
       </p>
-      {onMail && o.mail && o.status !== 'geannuleerd' && <MailState confirmation={o.confirmation} />}
+      {o.confirmation?.state === 'mislukt' && <p className={s.problem}>De bevestigingsmail is niet vertrokken. Kijk het e-mailadres na en mail opnieuw, of bel de klant.</p>}
+      {o.confirmation?.message && <p>Uw bericht bij de laatste mail: {o.confirmation.message}</p>}
     </div>
   );
 }
@@ -75,12 +72,13 @@ function Details({ order: o, onSave, onDelete, onMail }: { order: Order } & Omit
 export function OrderRow({ order: o, fresh, onStatus, ...actions }: { order: Order; fresh: boolean } & OrderActions) {
   // The contents are made the first time a row opens. With a thousand orders that is the difference between waiting and not waiting.
   const [opened, setOpened] = useState(false);
+  const mail = actions.onMail && o.status !== 'geannuleerd' && mailState(o);
   return (
     <article className={clsx(s.ord, o.status === 'geannuleerd' && s.cancelled, fresh && s.fresh)} aria-label={`Bestelling ${o.no}`}>
       <details>
         <summary onClick={() => setOpened(true)}>
           <span className={s.no}>{o.no}</span>
-          <span><b>{o.name}</b>{o.sample && <span className={s.tag}>voorbeeld</span>}{fresh && <span className={s.newTag}>Net binnen</span>}<br /><span className="small">{o.tel}{o.createdAt && `, besteld op ${placedAt.format(new Date(o.createdAt))}`}</span>{hasOpenNote(o) && <><br /><span className={s.openNote}>Opmerking te verdelen</span></>}</span>
+          <span><b>{o.name}</b>{o.sample && <span className={s.tag}>voorbeeld</span>}{fresh && <span className={s.newTag}>Net binnen</span>}<br /><span className="small">{o.tel}{o.createdAt && `, besteld op ${placedAt.format(new Date(o.createdAt))}`}</span>{hasOpenNote(o) && <><br /><span className={s.openNote}>Opmerking te verdelen</span></>}{mail && <><br /><span className={s.mailed} data-tone={mail.tone}>{mail.text}</span></>}</span>
           <span className={s.when}><b>{o.date} om {o.time}</b><br /><span className="small">{LOCATIONS[o.loc].label}, {o.lines.length} {o.lines.length === 1 ? 'gerecht' : 'gerechten'}</span></span>
           <span className={s.tot}>{hasWeighed(o.lines) ? '± ' : ''}{euro(orderTotal(o.lines))}</span>
         </summary>

@@ -27,7 +27,7 @@ export interface Order {
   /** Entered by the shop instead of ordered online. */
   byShop?: boolean;
   /** The confirmation by e-mail. Left out when none was ever asked for. */
-  confirmation?: { state: 'wacht' | 'verzonden' | 'mislukt'; sentAt: string | null };
+  confirmation?: { state: 'wacht' | 'verzonden' | 'mislukt'; sentAt: string | null; message: string };
 }
 export type NewOrder = Omit<Order, 'no' | 'status'>;
 /** What the shop can change afterwards. Whatever is left out stays as it is. */
