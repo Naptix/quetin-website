@@ -15,11 +15,20 @@ export interface OrderActions {
   onStatus: (no: string, s: Status) => void;
   onSave: (no: string, changes: OrderChanges) => Promise<void>;
   onDelete?: (no: string) => Promise<void>;
+  onMail?: (no: string) => Promise<void>;
 }
 
 const placedAt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-function Details({ order: o, onSave, onDelete }: { order: Order } & Omit<OrderActions, 'onStatus'>) {
+/** Whether the customer got the confirmation, so the shop knows whom to call. */
+function MailState({ confirmation: c }: Pick<Order, 'confirmation'>) {
+  if (c?.state === 'mislukt') return <p className={s.problem}>De bevestigingsmail is niet vertrokken. Kijk het e-mailadres na en mail ze opnieuw, of bel de klant.</p>;
+  if (c?.state === 'wacht') return <p>De bevestigingsmail vertrekt zo dadelijk.</p>;
+  return <p>{c?.sentAt ? `Bevestiging gemaild op ${placedAt.format(new Date(c.sentAt))}.` : 'Nog geen bevestiging gemaild.'}</p>;
+}
+
+function Details({ order: o, onSave, onDelete, onMail }: { order: Order } & Omit<OrderActions, 'onStatus'>) {
+  const [mailing, setMailing] = useState(false);
   return (
     <div className={s.det}>
       <div className={s.rowActions}>
@@ -29,6 +38,9 @@ function Details({ order: o, onSave, onDelete }: { order: Order } & Omit<OrderAc
         <Modal wide trigger={<RowButton action="note" of={o.no} />} title={`Opmerkingen bij ${o.no}`}>
           {(close) => <NotesForm order={o} onSave={(changes) => onSave(o.no, changes)} onClose={close} />}
         </Modal>
+        {onMail && o.mail && o.status !== 'geannuleerd' && (
+          <RowButton action="mail" of={o.no} disabled={mailing || o.confirmation?.state === 'wacht'} onClick={() => { setMailing(true); void onMail(o.no).finally(() => setMailing(false)); }} />
+        )}
         {onDelete && (
           <Confirm
             trigger={<RowButton action="remove" of={o.no} />}
@@ -54,6 +66,7 @@ function Details({ order: o, onSave, onDelete }: { order: Order } & Omit<OrderAc
         Contact: <a href={`tel:${o.tel.replace(/[^\d+]/g, '')}`}>{o.tel}</a>{o.mail && <>, <a href={`mailto:${encodeURIComponent(o.mail)}`}>{o.mail}</a></>}
         {o.createdAt && <>. Besteld op {new Date(o.createdAt).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })}</>}
       </p>
+      {onMail && o.mail && o.status !== 'geannuleerd' && <MailState confirmation={o.confirmation} />}
     </div>
   );
 }

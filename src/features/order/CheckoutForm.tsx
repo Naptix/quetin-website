@@ -4,6 +4,7 @@ import { dayClosed } from '../../data/season';
 import { LOCATIONS, PICKUP_DAYS, type LocationId, type PickupDay } from '../../data/shop';
 import { euro } from '../../lib/format';
 import { hasWeighed, orderTotal } from '../../lib/pricing';
+import { isMail } from '../../lib/mail';
 import { storage } from '../../lib/storage';
 import { useCart } from '../../store/cart';
 import { Button } from '../../components/Button';
@@ -30,11 +31,14 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
   };
 
   const telOk = v.tel.replace(/\D/g, '').length >= 9;
+  // Optional, but a typing mistake would mean no confirmation.
+  const mailOk = !v.mail.trim() || isMail(v.mail.trim());
   const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTouched(true);
     const missing = [!v.date && 'afhaaldag', !v.loc && 'afhaalplaats', !v.name.trim() && 'naam', !telOk && 'telefoonnummer'].filter(Boolean);
     if (missing.length || !v.date || !v.loc) return setError(`Vul nog in: ${missing.join(', ')}.`);
+    if (!mailOk) return setError('Kijk uw e-mailadres na, of laat het leeg.');
     setError('');
     setSending(true);
     try {
@@ -80,8 +84,8 @@ export function CheckoutForm({ onBack, onSubmit }: { onBack: () => void; onSubmi
       <label className={s.label} htmlFor={`${id}-tel`}>Telefoonnummer</label>
       <input className={s.field} id={`${id}-tel`} maxLength={40} type="tel" autoComplete="tel" value={v.tel} aria-invalid={touched && !telOk} onChange={(e) => update({ tel: e.target.value })} />
 
-      <label className={s.label} htmlFor={`${id}-mail`}>E-mail, voor vragen over uw bestelling</label>
-      <input className={s.field} id={`${id}-mail`} maxLength={200} type="email" autoComplete="email" value={v.mail} onChange={(e) => update({ mail: e.target.value })} />
+      <label className={s.label} htmlFor={`${id}-mail`}>E-mail, voor uw bevestiging en bestelbon</label>
+      <input className={s.field} id={`${id}-mail`} maxLength={200} type="email" autoComplete="email" value={v.mail} aria-invalid={touched && !mailOk} onChange={(e) => update({ mail: e.target.value })} />
 
       <label className={s.label} htmlFor={`${id}-note`}>Opmerking of allergieën, voor de hele bestelling</label>
       <textarea className={s.field} id={`${id}-note`} maxLength={2000} rows={3} value={v.note} aria-describedby={`${id}-noteHint`} onChange={(e) => update({ note: e.target.value })} />

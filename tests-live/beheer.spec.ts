@@ -219,6 +219,38 @@ test('orders are listed as they came in, or by pick-up time', async ({ page }) =
   await expect(page.getByRole('article')).toHaveText([/Tweede/, /Derde/, /Eerste/]);
 });
 
+test('an order with an address gets one confirmation, and the shop can send it again', async ({ page }) => {
+  const anon = visitor();
+  const mailed = order({ p_name: `Mail ${run}`, p_email: `klant-${run}@example.com`, p_lines: [['h8', 2]] });
+  const { data: code } = await anon.rpc('place_order', mailed).throwOnError();
+  const claim = () => anon.rpc('claim_mail', { p_id: mailed.p_id }).throwOnError().then((r) => r.data);
+  // Only one of two requests at the same moment gets the order, so a customer never receives it twice.
+  const claims = await Promise.all([claim(), claim()]);
+  expect(claims.filter(Boolean)).toEqual([expect.objectContaining({ code, email: `klant-${run}@example.com`, lines: [['h8', 2]], again: false })]);
+  await anon.rpc('report_mail', { p_id: mailed.p_id }).throwOnError();
+  expect(await claim()).toBeNull();
+
+  for (const p_email of ['', 'a@example.com, b@example.com', 'geen adres']) {
+    const without = order({ p_email });
+    await anon.rpc('place_order', without).throwOnError();
+    expect((await admin.from('order_mails').select('state').eq('order_id', without.p_id).throwOnError()).data).toEqual([]);
+  }
+  expect((await anon.from('order_mails').select('*')).error).not.toBeNull();
+  expect((await anon.rpc('send_confirmation', { p_season: 'test', p_code: code })).error).not.toBeNull();
+  const other = visitor();
+  await other.auth.signInWithPassword({ email: outsider, password: PASSWORD });
+  expect((await other.rpc('send_confirmation', { p_season: 'test', p_code: code })).error?.message).toBe('forbidden');
+
+  await signIn(page, boss);
+  await page.getByLabel('Zoek een bestelling').fill(`Mail ${run}`);
+  const row = page.getByRole('article');
+  await row.locator('summary').click();
+  await expect(row).toContainText('Bevestiging gemaild op');
+  await row.getByRole('button', { name: /^Bevestiging mailen/ }).click();
+  await expect(row).toContainText('vertrekt zo dadelijk');
+  expect(await claim()).toMatchObject({ code, again: true });
+});
+
 test('an account outside the shop sees no orders', async ({ page }) => {
   await signIn(page, outsider);
   await expect(page.getByRole('heading', { name: 'Geen toegang' })).toBeVisible();

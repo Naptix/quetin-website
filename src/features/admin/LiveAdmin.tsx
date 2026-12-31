@@ -23,7 +23,7 @@ function Message({ children }: { children: React.ReactNode }) {
 }
 
 function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
-  const { orders, arrived, updatedAt, problem, refresh, add, setStatus, save, remove } = useLiveOrders(db);
+  const { orders, arrived, updatedAt, problem, refresh, add, setStatus, save, remove, mail } = useLiveOrders(db);
   if (!orders) {
     return (
       <Message>
@@ -39,6 +39,7 @@ function Orders({ db, isBoss }: { db: SupabaseClient; isBoss: boolean }) {
       onAdd={add}
       onStatus={setStatus}
       onSave={save}
+      onMail={mail}
       onDelete={isBoss ? remove : undefined}
       problem={problem}
       intro={<><span className={s.live} aria-hidden="true" />{SITE_LIVE ? '' : 'Testbestellingen van de voorbeeldsite. '}Bijgewerkt om {updatedAt?.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })}. Nieuwe bestellingen verschijnen vanzelf.</>}

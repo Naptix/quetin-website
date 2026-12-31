@@ -29,6 +29,8 @@ interface Props {
   onSave: (no: string, changes: OrderChanges) => Promise<void>;
   /** Left out for staff who may not remove orders. */
   onDelete?: (no: string) => Promise<void>;
+  /** Left out in the demo, which cannot send mail. */
+  onMail?: (no: string) => Promise<void>;
   intro: ReactNode;
   /** Numbers of the orders that came in while the page was open. */
   arrived?: string[];
@@ -37,7 +39,7 @@ interface Props {
   actions?: ReactNode;
 }
 
-export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, arrived = NONE, problem, actions }: Props) {
+export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, onMail, intro, arrived = NONE, problem, actions }: Props) {
   const [day, setDay] = useState<'alle' | PickupDay>('alle');
   const [loc, setLoc] = useState<'alle' | LocationId>('alle');
   const [tab, setTab] = useState('orders');
@@ -113,7 +115,7 @@ export function AdminPage({ orders, onAdd, onStatus, onSave, onDelete, intro, ar
           </div>
         </div>
         <p className={s.added} role="status">{added}</p>
-        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scope} fresh={arrived} sort={sort} onSort={setSort} onStatus={onStatus} onSave={onSave} onDelete={onDelete} /></Tabs.Content>
+        <Tabs.Content value="orders"><OrdersList orders={filtered} scope={scope} fresh={arrived} sort={sort} onSort={setSort} onStatus={onStatus} onSave={onSave} onDelete={onDelete} onMail={onMail} /></Tabs.Content>
         <Tabs.Content value="production"><ProductionTable orders={active} categories={production} scope={scope} chosen={chosen} onChoose={setCategory} /></Tabs.Content>
       </Tabs.Root>
       <Arrivals

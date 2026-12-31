@@ -3,11 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ORDER_SEASON } from '../data/season';
 import type { LocationId, PickupDay } from '../data/shop';
 import { inMenuOrder, isValidLine, type Line } from '../lib/pricing';
+import { pushMail } from '../lib/mail';
 import type { NewOrder, Order, OrderChanges, Status } from './orders';
 
 interface Row {
   no: number; code: string; created_at: string; day: PickupDay; location: LocationId; time: string;
   name: string; phone: string; email: string; note: string; note_done: boolean; by_shop: boolean; lines: Line[]; status: Status;
+  order_mails: { state: 'wacht' | 'verzonden' | 'mislukt'; sent_at: string | null } | null;
 }
 
 const PAGE = 500;
@@ -18,6 +20,7 @@ const toOrder = (r: Row): Order => {
   return {
     no: r.code, name: r.name, tel: r.phone, mail: r.email, date: r.day, loc: r.location, time: r.time,
     note: r.note, noteDone: r.note_done, byShop: r.by_shop, lines, status: r.status, createdAt: r.created_at, unreadable: r.lines.filter((l) => !isValidLine(l)),
+    confirmation: r.order_mails ? { state: r.order_mails.state, sentAt: r.order_mails.sent_at } : undefined,
   };
 };
 
@@ -27,7 +30,7 @@ async function fetchOrders(db: SupabaseClient): Promise<Order[]> {
   let after = 0;
   for (;;) {
     const { data, error } = await db.from('orders')
-      .select('no, code, created_at, day, location, time, name, phone, email, note, note_done, by_shop, lines, status')
+      .select('no, code, created_at, day, location, time, name, phone, email, note, note_done, by_shop, lines, status, order_mails(state, sent_at)')
       .eq('season', ORDER_SEASON).gt('no', after).order('no').limit(PAGE).overrideTypes<Row[], { merge: false }>();
     if (error) throw error;
     orders.push(...data.map(toOrder));
@@ -93,6 +96,7 @@ export function useLiveOrders(db: SupabaseClient) {
     });
     if (error) throw new Error('De bestelling is niet toegevoegd. Controleer de internetverbinding en probeer het opnieuw.');
     await refresh();
+    if (o.mail) void pushMail(id).then(refresh);
     return String(data);
   };
 
@@ -109,5 +113,16 @@ export function useLiveOrders(db: SupabaseClient) {
     await refresh();
   };
 
-  return { orders, arrived, updatedAt, problem, refresh, add, setStatus, save, remove };
+  /** Sends the customer the confirmation again, with the order as it is now. */
+  const mail = async (no: string) => {
+    const { data, error } = await db.rpc('send_confirmation', { p_season: ORDER_SEASON, p_code: no });
+    if (data) {
+      const { data: order } = await db.from('orders').select('id').eq('season', ORDER_SEASON).eq('code', no).maybeSingle();
+      if (order) await pushMail(order.id);
+    }
+    await refresh();
+    if (error || !data) setProblem(`De bevestiging van ${no} is niet verzonden. ${error ? 'Controleer de internetverbinding' : 'Kijk het e-mailadres na'} en probeer het opnieuw.`);
+  };
+
+  return { orders, arrived, updatedAt, problem, refresh, add, setStatus, save, remove, mail };
 }

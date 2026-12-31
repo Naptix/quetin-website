@@ -1,8 +1,5 @@
 import { readVisit } from '../../src/lib/visit.ts';
-
-// The same public values as in netlify.toml, which an edge function cannot read (src/lib/visit.test.ts keeps them equal).
-export const DATABASE_URL = 'https://wfacvbiktkvpfngzzlqj.supabase.co';
-export const DATABASE_KEY = 'sb_publishable_GSmUz0orgz1ufWiTb2AaIQ_FCG9qk98';
+import { DATABASE_KEY, DATABASE_URL } from '../database.ts';
 
 const LIVE_HOSTS = ['quetin.be', 'www.quetin.be'];
 
