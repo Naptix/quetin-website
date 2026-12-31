@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable, type RowInput } from 'jspdf-autotable';
 import { SHOP } from '../data/shop';
-import { describeOrder, TEST, WEIGHED, type MailOrder } from './order';
+import { describeOrder, TEST, type MailOrder } from './order';
 
 /** The files for the slip, base64. The built-in PDF fonts lack letters such as ş and ł, which do occur in customers' names. */
 export interface SlipAssets { serif: string; regular: string; bold: string; logo: string }
@@ -43,25 +43,22 @@ export function orderSlip(o: MailOrder, assets: SlipAssets): Buffer {
     y += 6.2 + (shown.length - 1) * 4.3;
   }
 
-  const body: RowInput[] = d.rows.map((r) => [r.quantity, [r.name, ...r.extras].join('\n'), r.price]);
+  const body: RowInput[] = d.rows.map((r) => [r.quantity, [r.name, ...r.extras].join('\n'), `${r.price} ${r.per}`.trim()]);
   autoTable(doc, {
     startY: y + 2,
     margin: { left: M, right: M, top: M, bottom: 22 },
     theme: 'plain',
     styles: { font: 'Franklin', fontSize: 10.5, textColor: INK, lineColor: RULE, lineWidth: { bottom: 0.2 }, cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 3 } },
     headStyles: { fontStyle: 'normal', fontSize: 9, textColor: MUTED, lineColor: INK, lineWidth: { bottom: 0.3 } },
-    footStyles: { fontStyle: 'bold', fontSize: 12, textColor: INK, lineColor: INK, lineWidth: { top: 0.3 } },
-    columnStyles: { 0: { cellWidth: 32 }, 2: { cellWidth: 32, halign: 'right', cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 } } },
+    columnStyles: { 0: { cellWidth: 32 }, 2: { cellWidth: 48, halign: 'right', cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 } } },
     rowPageBreak: 'avoid',
-    showFoot: 'lastPage',
-    head: [['Hoeveelheid', 'Gerecht', { content: 'Prijs, btw incl.', styles: { halign: 'right', cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 } } }]],
+    head: [['Hoeveelheid', 'Gerecht', { content: 'Prijs per eenheid, btw incl.', styles: { halign: 'right', cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 } } }]],
     body,
-    foot: [[{ content: 'Te betalen bij het afhalen', colSpan: 2 }, { content: d.total, styles: { halign: 'right', cellPadding: { top: 2.2, bottom: 2.2, left: 0, right: 0 } } }]],
   });
 
   let end = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
   if (end > 270) { doc.addPage(); end = M; }
-  for (const remark of [...(d.weighed ? [WEIGHED] : []), ...(d.test ? [TEST] : [])]) {
+  for (const remark of [d.payment, ...(d.test ? [TEST] : [])]) {
     put(remark, M, end, { size: 9, color: MUTED });
     end += 5;
   }

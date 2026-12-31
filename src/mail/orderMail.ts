@@ -1,5 +1,5 @@
 import { SHOP } from '../data/shop';
-import { describeOrder, TEST, WEIGHED, type MailOrder } from './order';
+import { describeOrder, TEST, type MailOrder } from './order';
 
 /** The colours of src/styles/tokens.css, in the notation every mail program understands. */
 const C = { paper: '#f9f2e6', card: '#fdf9f2', ink: '#1d1815', muted: '#5c534d', rule: '#d3c6b2', gold: '#a98549', wine: '#5a1018', honey: '#f8dfb4' };
@@ -29,11 +29,11 @@ export function orderMail(o: MailOrder, site: string) {
     ...(d.test ? [TEST, ''] : []),
     `Beste ${o.name},`, '', intro, '',
     `Uw bestelnummer: ${o.code}`, 'Hou dit nummer bij de hand als u uw bestelling komt afhalen.', '',
-    `Afhalen: ${d.when}`, `Waar: ${d.where}`, `Te betalen bij het afhalen: ${d.total}`, '',
-    'UW BESTELLING',
-    ...d.rows.flatMap((r) => [`- ${r.quantity} ${r.name}: ${r.price}`, ...r.extras.map((e) => `  ${e}`)]),
+    `Afhalen: ${d.when}`, `Waar: ${d.where}`, 'Betalen: bij het afhalen', '',
+    'UW BESTELLING (prijs per eenheid, btw inbegrepen)',
+    ...d.rows.flatMap((r) => [`- ${r.quantity} ${r.name}: ${`${r.price} ${r.per}`.trim()}`, ...r.extras.map((e) => `  ${e}`)]),
     ...(o.note ? ['', `Uw opmerking: ${o.note}`] : []), '',
-    ...(d.weighed ? [WEIGHED, ''] : []),
+    d.payment, '',
     'Uw bestelbon zit als pdf in de bijlage.', '',
     `${change} ${SHOP.phone}`, '',
     `Zo warmt u alles op: ${guide}`, '',
@@ -47,7 +47,7 @@ export function orderMail(o: MailOrder, site: string) {
   const row = (r: (typeof d.rows)[number]) =>
     `<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid ${C.rule};vertical-align:top;white-space:nowrap;color:${C.muted}">${esc(r.quantity)}</td>`
     + `<td style="padding:10px 12px 10px 0;border-bottom:1px solid ${C.rule};vertical-align:top">${esc(r.name)}${r.extras.map((e) => `<br><span style="font-size:14px;color:${C.muted}">${esc(e)}</span>`).join('')}</td>`
-    + `<td align="right" style="padding:10px 0;border-bottom:1px solid ${C.rule};vertical-align:top;white-space:nowrap">${esc(r.price)}</td></tr>`;
+    + `<td align="right" style="padding:10px 0;border-bottom:1px solid ${C.rule};vertical-align:top;white-space:nowrap">${esc(r.price)}${r.per && `<br><span style="font-size:14px;color:${C.muted}">${r.per}</span>`}</td></tr>`;
   const table = (body: string, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${style}">${body}</table>`;
   const heading = (title: string) => `<h2 style="margin:32px 0 8px;font:400 22px/1.3 ${SERIF};color:${C.wine}">${title}</h2>`;
 
@@ -71,11 +71,11 @@ ${d.test ? `<tr><td style="padding:12px 24px;background:${C.honey};font-size:14p
 ${p(`Beste ${esc(o.name)},`)}
 ${p(intro)}
 ${table(`<tr><td align="center" style="padding:20px 16px 22px;background:${C.wine};color:#ffffff"><span style="font-size:14px">Uw bestelnummer</span><br><span class="code" style="font:400 48px/1.25 ${SERIF}">${esc(o.code)}</span><br><span style="font-size:14px">Hou dit nummer bij de hand als u komt afhalen.</span></td></tr>`, 'margin:24px 0 16px')}
-${table(fact('Afhalen', d.when) + fact('Waar', d.where) + fact('Te betalen bij het afhalen', d.total))}
+${table(fact('Afhalen', d.when) + fact('Waar', d.where) + fact('Betalen', 'bij het afhalen'))}
 ${heading('Uw bestelling')}
-${table(d.rows.map(row).join('\n') + `<tr><td colspan="2" style="padding:14px 12px 0 0"><strong>Totaal, btw inbegrepen</strong></td><td align="right" style="padding:14px 0 0;white-space:nowrap"><strong>${esc(d.total)}</strong></td></tr>`)}
+${table(d.rows.map(row).join('\n'))}
+${p(`Prijzen per eenheid, btw inbegrepen. ${d.payment}`, `margin-top:16px;font-size:14px;color:${C.muted}`)}
 ${o.note ? p(`<span style="color:${C.muted};font-size:14px">Uw opmerking</span><br>${esc(o.note).replace(/\n/g, '<br>')}`, 'margin-top:20px') : ''}
-${d.weighed ? p(WEIGHED, `margin-top:16px;font-size:14px;color:${C.muted}`) : ''}
 ${heading('Goed om te weten')}
 ${p('Uw bestelbon zit als pdf in de bijlage.')}
 ${p(`${change} U bereikt ons op <a href="${SHOP.phoneHref}" style="color:${C.wine}">${SHOP.phone}</a>.`)}
